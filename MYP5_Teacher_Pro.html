@@ -4205,8 +4205,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .st-pill.on { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
     .st-pill.is-sol.on { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
     .st-pill.is-stu { border-color: #c7d2fe; background: #eef2ff; color: #3730a3; }
+    .st-pill.is-room { border-color: #bae6fd; background: #f0f9ff; color: #0369a1; height: 26px; padding: 0 8px; font-size: 11px; }
+    .st-pill.is-room:hover { border-color: #0284c7; background: #e0f2fe; color: #0c4a6e; }
     .st-dot { width: 7px; height: 7px; border-radius: 999px; background: #9ca3af; display: inline-block; flex: none; }
     .st-dot.online { background: #10b981; box-shadow: 0 0 0 2.5px rgba(16,185,129,.22); }
+    .st-dot.connecting { background: #f59e0b; box-shadow: 0 0 0 2.5px rgba(245,158,11,.22); }
 
     /* Gear Menu Popover */
     .st-gear-wrap { position: relative; display: inline-flex; flex: none; }
@@ -23865,6 +23868,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const PRO_CH_NAME = 'myp5_pro_rt_v1';
     const PRO_LIVE_KEY = 'myp5_pro_live_v1';
     const PRO_NOTES_KEY = 'myp5_pro_notes_v1';
+    const PRO_ROOM_KEY = 'myp5_pro_room_v1';
+    const MQTT_BROKERS = [
+      'wss://broker.emqx.io:8084/mqtt',
+      'wss://broker.hivemq.com:8884/mqtt',
+      'wss://test.mosquitto.org:8081/mqtt',
+    ];
 
     function loadJson(k, fb) {
       try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v != null ? v : fb; } catch (_) { return fb; }
@@ -23874,6 +23883,27 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     }
     function sanitizeChan(s) {
       return String(s || 'hs-01').trim().replace(/[^a-zA-Z0-9_-]/g, '_') || 'hs_01';
+    }
+    function sanitizeRoom(s) {
+      const clean = String(s || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      return (clean.length >= 4 && clean.length <= 24) ? clean : '';
+    }
+    function genRoomCode() {
+      const alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = 'M5-';
+      try {
+        if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+          const arr = new Uint8Array(6);
+          crypto.getRandomValues(arr);
+          for (let i = 0; i < 6; i++) code += alpha[arr[i] % alpha.length];
+          return code;
+        }
+      } catch (_) {}
+      for (let i = 0; i < 6; i++) code += alpha[Math.floor(Math.random() * alpha.length)];
+      return code;
+    }
+    function getUrlParam(name) {
+      try { return new URLSearchParams(location.search || '').get(name) || ''; } catch (_) { return ''; }
     }
     function getCloudCfg() {
       try {
@@ -23889,15 +23919,95 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       return { url: '', anonKey: '' };
     }
 
-    window.__PRO_SHARED_KEYS = { CH: PRO_CH_NAME, LIVE: PRO_LIVE_KEY, NOTES: PRO_NOTES_KEY };
+    window.__PRO_SHARED_KEYS = { CH: PRO_CH_NAME, LIVE: PRO_LIVE_KEY, NOTES: PRO_NOTES_KEY, ROOM: PRO_ROOM_KEY };
+    window.__PRO_SYNC_ROOM = { sanitize: sanitizeRoom, generate: genRoomCode, KEY: PRO_ROOM_KEY };
+
+    /* ---- Self-contained Pure-JS MQTT 3.1.1 over WSS Codec ---- */
+    const te = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+    const td = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8') : null;
+    function utf8Enc(str) {
+      if (te) return te.encode(String(str == null ? '' : str));
+      const s = unescape(encodeURIComponent(String(str == null ? '' : str)));
+      const u = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      return u;
+    }
+    function utf8Dec(bytes) {
+      if (td) return td.decode(bytes);
+      let s = '';
+      for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+      try { return decodeURIComponent(escape(s)); } catch (_) { return s; }
+    }
+    function encodeRemLen(len) {
+      const out = [];
+      let x = len;
+      do {
+        let d = x % 128;
+        x = Math.floor(x / 128);
+        if (x > 0) d |= 0x80;
+        out.push(d);
+      } while (x > 0);
+      return out;
+    }
+    function encodeStr(str) {
+      const b = utf8Enc(str);
+      const out = new Uint8Array(2 + b.length);
+      out[0] = (b.length >> 8) & 0xff;
+      out[1] = b.length & 0xff;
+      out.set(b, 2);
+      return out;
+    }
+    function buildPacket(headByte, bodyParts) {
+      let rem = 0;
+      for (let i = 0; i < bodyParts.length; i++) rem += bodyParts[i].length;
+      const rl = encodeRemLen(rem);
+      const out = new Uint8Array(1 + rl.length + rem);
+      out[0] = headByte;
+      for (let i = 0; i < rl.length; i++) out[1 + i] = rl[i];
+      let pos = 1 + rl.length;
+      for (let i = 0; i < bodyParts.length; i++) {
+        out.set(bodyParts[i], pos);
+        pos += bodyParts[i].length;
+      }
+      return out;
+    }
+    function buildConnect(clientId, keepAliveSec) {
+      const proto = encodeStr('MQTT');
+      const flags = new Uint8Array([4, 0x02, (keepAliveSec >> 8) & 0xff, keepAliveSec & 0xff]); // v3.1.1, cleanSession=1
+      const cid = encodeStr(clientId);
+      return buildPacket(0x10, [proto, flags, cid]);
+    }
+    function buildSubscribe(pktId, topic) {
+      const hdr = new Uint8Array([(pktId >> 8) & 0xff, pktId & 0xff]);
+      const tp = encodeStr(topic);
+      const qos = new Uint8Array([0x00]);
+      return buildPacket(0x82, [hdr, tp, qos]);
+    }
+    function buildPublish(topic, payloadStr, retain) {
+      const tp = encodeStr(topic);
+      const pl = utf8Enc(payloadStr);
+      return buildPacket(retain ? 0x31 : 0x30, [tp, pl]);
+    }
+    function buildPing() {
+      return new Uint8Array([0xC0, 0x00]);
+    }
+    function appendBytes(a, b) {
+      if (!a || !a.length) return b;
+      const res = new Uint8Array(a.length + b.length);
+      res.set(a, 0);
+      res.set(b, a.length);
+      return res;
+    }
 
     window.__createProSync = function createProSync(opts) {
       opts = opts || {};
       const role = opts.role || 'teacher';
+      const skipRoomWs = !!opts.skipRoomWs;
       const getStuId = typeof opts.getStuId === 'function' ? opts.getStuId : (() => 'hs-01');
       const onMessage = typeof opts.onMessage === 'function' ? opts.onMessage : (() => {});
       const onCloudPull = typeof opts.onCloudPull === 'function' ? opts.onCloudPull : (() => {});
       const onStatusChange = typeof opts.onStatusChange === 'function' ? opts.onStatusChange : (() => {});
+      const onRoomConnect = typeof opts.onRoomConnect === 'function' ? opts.onRoomConnect : (() => {});
 
       let bc = null;
       try { if (typeof BroadcastChannel !== 'undefined') bc = new BroadcastChannel(PRO_CH_NAME); } catch (_) {}
@@ -23916,6 +24026,32 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         return true;
       }
 
+      /* ---- Room Code Init ---- */
+      let roomCode = '';
+      (function initRoomCode() {
+        const urlRoom = sanitizeRoom(getUrlParam('room'));
+        if (urlRoom) {
+          roomCode = urlRoom;
+          if (!skipRoomWs) {
+            try { localStorage.setItem(PRO_ROOM_KEY, urlRoom); } catch (_) {}
+          }
+          return;
+        }
+        let stored = '';
+        try { stored = sanitizeRoom(localStorage.getItem(PRO_ROOM_KEY) || ''); } catch (_) {}
+        if (stored) {
+          roomCode = stored;
+        } else if (role === 'teacher') {
+          roomCode = genRoomCode();
+          try { localStorage.setItem(PRO_ROOM_KEY, roomCode); } catch (_) {}
+        }
+      })();
+
+      const urlBrokerRaw = getUrlParam('b');
+      const pinnedBroker = urlBrokerRaw !== '' && !isNaN(parseInt(urlBrokerRaw, 10));
+      let brokerIdx = pinnedBroker ? Math.max(0, Math.min(MQTT_BROKERS.length - 1, parseInt(urlBrokerRaw, 10))) : 0;
+
+      /* ---- Layer 2A: Supabase WS State ---- */
       let ws = null;
       let wsOpen = false;
       let wsTopic = '';
@@ -23929,17 +24065,240 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       let pollTimer = null;
       let isActiveCheck = () => true;
 
+      /* ---- Layer 2B: MQTT over WSS Room State ---- */
+      let mqWs = null;
+      let mqConnacked = false;
+      let mqConnecting = false;
+      let mqPingTimer = null;
+      let mqReconTimer = null;
+      let mqAckTimer = null;
+      let mqReconDelay = 1800;
+      let mqPktId = 1;
+      let mqRxBuf = new Uint8Array(0);
+      let mqSubTopic = '';
+      let mqFailedCount = 0;
+      let mqLiveDebounce = null;
+      const mqNoteDebounces = {};
+      let lastRetainedLive = null;
+      let lastRetainedNote = null;
+      let lastStrokePtAt = 0;
+      const mqClientId = 'm5_' + (role[0] || 'u') + '_' + Math.random().toString(36).slice(2, 10);
+
       function getTransportMode() {
         const cfg = getCloudCfg();
-        if (!cfg.url || !cfg.anonKey) return 'local';
-        if (ws && wsOpen) return 'online_ws';
-        return 'online_poll';
+        if (cfg.url && cfg.anonKey) {
+          if (ws && wsOpen) return 'online_ws';
+          return 'online_poll';
+        }
+        if (roomCode && !skipRoomWs) {
+          if (mqWs && mqConnacked && mqWs.readyState === 1) return 'online_room';
+          if (mqConnecting || mqWs || mqReconTimer) return 'connecting_room';
+        }
+        return 'local';
       }
 
       function emitStatus() {
         try { onStatusChange(getTransportMode()); } catch (_) {}
       }
 
+      function mqSendRaw(bytes) {
+        if (mqWs && mqWs.readyState === 1) {
+          try { mqWs.send(bytes); return true; } catch (_) {}
+        }
+        return false;
+      }
+
+      function cleanupMq() {
+        mqConnacked = false;
+        mqConnecting = false;
+        if (mqPingTimer) { clearInterval(mqPingTimer); mqPingTimer = null; }
+        if (mqReconTimer) { clearTimeout(mqReconTimer); mqReconTimer = null; }
+        if (mqAckTimer) { clearTimeout(mqAckTimer); mqAckTimer = null; }
+        mqRxBuf = new Uint8Array(0);
+        if (mqWs) {
+          try { mqWs.onopen = mqWs.onmessage = mqWs.onerror = mqWs.onclose = null; mqWs.close(); } catch (_) {}
+          mqWs = null;
+        }
+      }
+
+      function handleMqPacket(pt, flags, body) {
+        if (pt === 2) { // CONNACK
+          const rc = body.length >= 2 ? body[1] : 1;
+          if (rc === 0) {
+            if (mqAckTimer) { clearTimeout(mqAckTimer); mqAckTimer = null; }
+            mqConnacked = true;
+            mqConnecting = false;
+            mqFailedCount = 0;
+            mqReconDelay = 1800;
+            const subTopic = 'myp5pro/v1/' + roomCode + '/#';
+            mqSubTopic = subTopic;
+            mqSendRaw(buildSubscribe(mqPktId++, subTopic));
+            if (mqPingTimer) clearInterval(mqPingTimer);
+            mqPingTimer = setInterval(() => {
+              if (mqWs && mqWs.readyState === 1 && mqConnacked) mqSendRaw(buildPing());
+            }, 22000);
+            if (role === 'teacher' && lastRetainedLive) {
+              try {
+                mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/live', JSON.stringify(lastRetainedLive), true));
+              } catch (_) {}
+            }
+            if (lastRetainedNote) {
+              try {
+                const payload = JSON.stringify(lastRetainedNote);
+                if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/note', payload, true));
+              } catch (_) {}
+            }
+            emitStatus();
+            try { onRoomConnect(roomCode); } catch (_) {}
+          } else {
+            cleanupMq();
+            emitStatus();
+          }
+          return;
+        }
+        if (pt === 3) { // PUBLISH
+          if (body.length < 2) return;
+          const tlen = (body[0] << 8) | body[1];
+          let off = 2 + tlen;
+          if (off > body.length) return;
+          const topic = utf8Dec(body.subarray(2, off));
+          const qos = (flags >> 1) & 3;
+          if (qos > 0) off += 2;
+          if (off > body.length) return;
+          const payloadStr = utf8Dec(body.subarray(off));
+          if (!payloadStr) return;
+          let pkt = null;
+          try { pkt = JSON.parse(payloadStr); } catch (_) { return; }
+          if (!pkt) return;
+          const pfx = 'myp5pro/v1/' + roomCode + '/';
+          if (!topic.startsWith(pfx)) return;
+          const leaf = topic.slice(pfx.length);
+          if (leaf === 'live') {
+            if (role === 'teacher') return;
+            if (pkt.state) {
+              onMessage({
+                type: 'focus',
+                state: pkt.state,
+                stuId: pkt.stuId,
+                sender: 'teacher',
+                force: false,
+                _fromRetained: true,
+                _mid: 'ret_live_' + (pkt.updatedAt || Date.now()),
+              }, 'mqtt');
+            }
+          } else if (leaf === 'note') {
+            if (pkt.sender === role) return;
+            if (pkt.note && pkt.itemKey) {
+              onCloudPull({
+                live: null,
+                note: pkt.note,
+                itemKey: pkt.itemKey,
+                stuId: pkt.stuId,
+                fromRoom: true,
+              });
+            }
+          } else if (leaf === 'msg') {
+            if (pkt.sender === role) return;
+            if (pkt._mid && !markSeen(pkt._mid)) return;
+            onMessage(pkt, 'mqtt');
+          }
+        }
+      }
+
+      function feedMqBytes(chunk) {
+        mqRxBuf = appendBytes(mqRxBuf, chunk);
+        while (mqRxBuf.length >= 2) {
+          const byte0 = mqRxBuf[0];
+          const pt = (byte0 >> 4) & 0x0f;
+          const flags = byte0 & 0x0f;
+          let mult = 1;
+          let rem = 0;
+          let idx = 1;
+          let completeHeader = false;
+          while (idx < mqRxBuf.length && idx <= 4) {
+            const enc = mqRxBuf[idx++];
+            rem += (enc & 0x7f) * mult;
+            if ((enc & 0x80) === 0) {
+              completeHeader = true;
+              break;
+            }
+            mult *= 128;
+          }
+          if (!completeHeader) break;
+          const totalLen = idx + rem;
+          if (mqRxBuf.length < totalLen) break;
+          const body = mqRxBuf.subarray(idx, totalLen);
+          mqRxBuf = mqRxBuf.subarray(totalLen);
+          try { handleMqPacket(pt, flags, body); } catch (_) {}
+        }
+      }
+
+      function connectMq() {
+        const cfg = getCloudCfg();
+        if (skipRoomWs || !roomCode || (cfg.url && cfg.anonKey) || typeof WebSocket === 'undefined') {
+          cleanupMq();
+          emitStatus();
+          return;
+        }
+        if (mqWs && (mqWs.readyState === 0 || mqWs.readyState === 1) && mqSubTopic === ('myp5pro/v1/' + roomCode + '/#')) {
+          return;
+        }
+        cleanupMq();
+        mqConnecting = true;
+        emitStatus();
+        const url = MQTT_BROKERS[brokerIdx] || MQTT_BROKERS[0];
+        let sock = null;
+        try {
+          sock = new WebSocket(url, 'mqtt');
+          sock.binaryType = 'arraybuffer';
+        } catch (_) {
+          mqConnecting = false;
+          emitStatus();
+          return;
+        }
+        mqWs = sock;
+        mqAckTimer = setTimeout(() => {
+          if (!mqConnacked) {
+            try { sock.close(); } catch (_) {}
+          }
+        }, 4500);
+
+        sock.onopen = () => {
+          if (mqWs !== sock) return;
+          mqSendRaw(buildConnect(mqClientId, 45));
+        };
+        sock.onmessage = (ev) => {
+          if (mqWs !== sock) return;
+          if (ev.data instanceof ArrayBuffer) {
+            feedMqBytes(new Uint8Array(ev.data));
+          } else if (typeof Blob !== 'undefined' && ev.data instanceof Blob) {
+            ev.data.arrayBuffer().then((buf) => {
+              if (mqWs === sock) feedMqBytes(new Uint8Array(buf));
+            }).catch(() => {});
+          }
+        };
+        sock.onerror = () => {};
+        sock.onclose = () => {
+          if (mqWs !== sock) return;
+          const wasAcked = mqConnacked;
+          cleanupMq();
+          if (!wasAcked) {
+            mqFailedCount++;
+            if (role === 'teacher' && !pinnedBroker && MQTT_BROKERS.length > 1) {
+              brokerIdx = (brokerIdx + 1) % MQTT_BROKERS.length;
+            }
+          }
+          emitStatus();
+          const c = getCloudCfg();
+          if (!skipRoomWs && roomCode && !(c.url && c.anonKey)) {
+            if (mqReconTimer) clearTimeout(mqReconTimer);
+            mqReconTimer = setTimeout(() => { connectMq(); }, mqReconDelay);
+            mqReconDelay = Math.min(20000, Math.round(mqReconDelay * 1.6));
+          }
+        };
+      }
+
+      /* ---- Layer 2A: Supabase Realtime WebSocket ---- */
       function cleanupWs() {
         wsOpen = false;
         if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
@@ -23954,9 +24313,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const cfg = getCloudCfg();
         if (!cfg.url || !cfg.anonKey || typeof WebSocket === 'undefined') {
           cleanupWs();
-          emitStatus();
+          connectMq();
           return;
         }
+        cleanupMq();
         if (ws && (ws.readyState === 0 || ws.readyState === 1) && wsTopic === ('realtime:myp5_pro_' + curStuId)) {
           return;
         }
@@ -24049,6 +24409,17 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             }));
           } catch (_) {}
         }
+        if (!skipRoomWs && roomCode && mqWs && mqConnacked && mqWs.readyState === 1) {
+          const isPt = full.type === 'stroke_pt';
+          const now = Date.now();
+          if (!isPt || (now - lastStrokePtAt >= 40)) {
+            if (isPt) lastStrokePtAt = now;
+            try {
+              const payload = JSON.stringify(full);
+              if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/msg', payload, false));
+            } catch (_) {}
+          }
+        }
         return full;
       }
 
@@ -24069,8 +24440,23 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
 
       function pushLive(stuId, liveState) {
+        if (!stuId || !liveState) return;
+        const pkt = { stuId, state: liveState, updatedAt: liveState.updatedAt || Date.now(), sender: role };
+        lastRetainedLive = pkt;
+        if (roomCode && !skipRoomWs && role === 'teacher') {
+          if (mqLiveDebounce) clearTimeout(mqLiveDebounce);
+          mqLiveDebounce = setTimeout(() => {
+            mqLiveDebounce = null;
+            if (mqWs && mqConnacked && mqWs.readyState === 1 && lastRetainedLive) {
+              try {
+                const payload = JSON.stringify(lastRetainedLive);
+                if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/live', payload, true));
+              } catch (_) {}
+            }
+          }, 150);
+        }
         const cfg = getCloudCfg();
-        if (!cfg.url || !cfg.anonKey || !stuId || !liveState) return;
+        if (!cfg.url || !cfg.anonKey) return;
         if (liveDebounce) clearTimeout(liveDebounce);
         liveDebounce = setTimeout(() => {
           liveDebounce = null;
@@ -24087,9 +24473,24 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
 
       function pushNote(stuId, itemKey, noteObj) {
-        const cfg = getCloudCfg();
-        if (!cfg.url || !cfg.anonKey || !stuId || !itemKey || !noteObj) return;
+        if (!stuId || !itemKey || !noteObj) return;
+        const nPkt = { stuId, itemKey, note: noteObj, updatedAt: noteObj.updatedAt || Date.now(), sender: role };
+        lastRetainedNote = nPkt;
         const dk = stuId + '|' + itemKey;
+        if (roomCode && !skipRoomWs) {
+          if (mqNoteDebounces[dk]) clearTimeout(mqNoteDebounces[dk]);
+          mqNoteDebounces[dk] = setTimeout(() => {
+            delete mqNoteDebounces[dk];
+            if (mqWs && mqConnacked && mqWs.readyState === 1) {
+              try {
+                const payload = JSON.stringify(nPkt);
+                if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/note', payload, true));
+              } catch (_) {}
+            }
+          }, 400);
+        }
+        const cfg = getCloudCfg();
+        if (!cfg.url || !cfg.anonKey) return;
         if (noteDebounces[dk]) clearTimeout(noteDebounces[dk]);
         noteDebounces[dk] = setTimeout(() => {
           delete noteDebounces[dk];
@@ -24175,6 +24576,22 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
       }
 
+      function setRoom(nextCode) {
+        const clean = sanitizeRoom(nextCode);
+        if (!clean) return '';
+        roomCode = clean;
+        if (!skipRoomWs) {
+          try { localStorage.setItem(PRO_ROOM_KEY, clean); } catch (_) {}
+        }
+        cleanupMq();
+        connectMq();
+        return roomCode;
+      }
+
+      function regenerateRoom() {
+        return setRoom(genRoomCode());
+      }
+
       function startPolling(getItemKeyFn, activeFn) {
         isActiveCheck = typeof activeFn === 'function' ? activeFn : (() => true);
         if (pollTimer) clearInterval(pollTimer);
@@ -24191,6 +24608,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
       function destroy() {
         cleanupWs();
+        cleanupMq();
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         if (bc) { try { bc.close(); } catch (_) {} bc = null; }
       }
@@ -24207,6 +24625,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         startPolling,
         getTransportMode,
         getCloudCfg,
+        getRoom: () => roomCode,
+        setRoom,
+        regenerateRoom,
+        getBrokerIdx: () => brokerIdx,
         destroy,
       };
     };
@@ -27259,14 +27681,21 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           else rightBox.appendChild(ctl);
         }
 
+        const trMode = (sync && sync.getTransportMode) ? sync.getTransportMode() : 'local';
+        const roomCode = (sync && sync.getRoom) ? sync.getRoom() : '';
+        const roomDotCls = (trMode === 'online_room' || trMode === 'online_ws') ? ' online' : (trMode === 'connecting_room' ? ' connecting' : '');
+        const roomLabel = roomCode ? `🔗 ${roomCode}` : (trMode === 'online_ws' ? '☁ Online' : '🔗 Link HS');
         const isPract = (ST.focus.mode === 'question');
         ctl.innerHTML = `
           <button type="button" class="st-pill is-stu${ST.splitOpen ? ' on' : ''}" id="st-tog-split" title="Bật/tắt Màn hình Học sinh ngay bên cạnh (phím V)"><i class="st-dot${ST.stuConnected ? ' online' : ''}"></i> ◫ Màn ${escH(dispName)}</button>
+          <button type="button" class="st-pill is-room" id="st-copy-live-link" title="Copy link phòng Live (${escH(roomCode || 'Online')}) gửi cho học sinh mở trên máy khác là sync ngay"><i class="st-dot${roomDotCls}"></i> ${escH(roomLabel)}</button>
           ${inStage ? `<button type="button" class="st-pill${ST.boardOpen ? ' on' : ''}" id="st-tog-board" title="Bảng nháp & Ghi chú 2 chiều (phím B)">✏️ Nháp${padStrokes.length ? ` (${padStrokes.length})` : ''}</button>` : ''}
           ${inStage ? `<span class="st-gear-wrap" id="st-gear-wrap">
             <button type="button" class="st-pill" id="st-gear-btn" title="Công cụ nâng cao (Mix, Shuffle, Xen kẽ, Công thức, Desmos, Chọn nhanh)">⚙</button>
             <div class="st-gear-pop" id="st-gear-pop" hidden>
               <div class="st-gear-sec">Điều khiển buổi dạy</div>
+              <button type="button" class="st-gear-opt" data-gear="copylink"><span>🔗 Copy link phòng Live gửi HS</span><small>${escH(roomCode || 'Online')}</small></button>
+              <button type="button" class="st-gear-opt" data-gear="newroom"><span>🔄 Đổi mã phòng Live mới</span><small>Tạo mã mới</small></button>
               <button type="button" class="st-gear-opt" data-gear="live"><span>📡 Tự đồng bộ sang HS</span><small>${ST.liveFollow ? 'Đang bật' : 'Tạm dừng'}</small></button>
               <button type="button" class="st-gear-opt" data-gear="codraw"><span>✍️ Cho phép HS viết bảng nháp</span><small>${ST.allowStuDraw !== false ? 'Đang bật' : 'Đang khóa'}</small></button>
               <button type="button" class="st-gear-opt" data-gear="rail"><span>☰ Cột mục lục trái</span><small>${ST.railOpen ? 'Đang mở' : 'Đang ẩn'}</small></button>
@@ -27377,9 +27806,51 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (stuObj && stuObj.full_name) p.set('name', stuObj.full_name);
       p.set('live', '1');
       if (embed) p.set('embed', '1');
+      const room = (sync && sync.getRoom) ? sync.getRoom() : '';
+      if (room) p.set('room', room);
+      const bIdx = (sync && sync.getBrokerIdx) ? sync.getBrokerIdx() : 0;
+      if (bIdx > 0) p.set('b', String(bIdx));
       const cfg = (window.SAT_TRACK && SAT_TRACK.getCloudConfig) ? SAT_TRACK.getCloudConfig() : {};
       if (cfg.url && cfg.anonKey) { p.set('sb_url', cfg.url); p.set('sb_key', cfg.anonKey); }
       return 'MYP5_Student_Pro.html?' + p.toString();
+    }
+
+    function refreshHdrStuLink(stuId) {
+      const lnk = document.getElementById('hdr-stu-link');
+      const sid = stuId || getActiveStuId();
+      if (lnk && sid) lnk.href = buildStudentUrl(sid, getStuObj(sid), false);
+    }
+
+    function copyLiveRoomLink() {
+      const stuId = getActiveStuId();
+      const stuObj = getStuObj(stuId);
+      if (document.body.classList.contains('st-zen-active')) pushLiveFocus({ force: true });
+      else if (sync) sync.pushLive(stuId, getLiveForStu(stuId));
+      const fullUrl = new URL(buildStudentUrl(stuId, stuObj, false), location.href).href;
+      const room = (sync && sync.getRoom) ? sync.getRoom() : '';
+      const doneMsg = room
+        ? `✓ Đã copy link phòng Live (${room}) — gửi cho HS mở trên máy khác là sync ngay!`
+        : '✓ Đã copy link Màn hình Học sinh!';
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = fullUrl;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast(doneMsg);
+        } catch (_) {
+          window.prompt('Copy link phòng Live gửi học sinh:', fullUrl);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullUrl).then(() => showToast(doneMsg), fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
     }
 
     function applySplitWidth(w) {
@@ -27501,6 +27972,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (ST.splitOpen) pushLiveFocus({ force: true });
         renderUi();
       };
+      const copyLinkBtn = document.getElementById('st-copy-live-link');
+      if (copyLinkBtn) copyLinkBtn.onclick = () => copyLiveRoomLink();
       const togBoard = document.getElementById('st-tog-board');
       if (togBoard) togBoard.onclick = () => { ST.boardOpen = !ST.boardOpen; if (!ST.boardOpen) ST.boardFull = false; pushBoardCfg(); renderUi(); };
       const clsBoard = document.getElementById('st-close-board');
@@ -27517,7 +27990,17 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             e.stopPropagation();
             const g = b.dataset.gear;
             gearPop.hidden = true;
-            if (g === 'live') { ST.liveFollow = !ST.liveFollow; if (ST.liveFollow) pushLiveFocus({ force: true }); else pushBoardCfg(); renderUi(); showToast(ST.liveFollow ? `📡 Đang tự đồng bộ sang ${dispName}` : '👁 Tạm dừng đồng bộ'); }
+            if (g === 'copylink') { copyLiveRoomLink(); }
+            else if (g === 'newroom') {
+              if (sync && sync.regenerateRoom) {
+                const nr = sync.regenerateRoom();
+                refreshHdrStuLink(stuId);
+                pushLiveFocus({ force: true });
+                renderUi();
+                showToast(`🔄 Đã tạo mã phòng mới: ${nr}`);
+              }
+            }
+            else if (g === 'live') { ST.liveFollow = !ST.liveFollow; if (ST.liveFollow) pushLiveFocus({ force: true }); else pushBoardCfg(); renderUi(); showToast(ST.liveFollow ? `📡 Đang tự đồng bộ sang ${dispName}` : '👁 Tạm dừng đồng bộ'); }
             else if (g === 'codraw') { ST.allowStuDraw = !(ST.allowStuDraw !== false); pushBoardCfg(); renderUi(); showToast(ST.allowStuDraw ? '✍️ HS được viết nháp 2 chiều' : '🔒 Đã khóa bút phía HS'); }
             else if (g === 'rail') { ST.railOpen = !ST.railOpen; renderUi(); }
             else if (g === 'pop') { pushLiveFocus({ force: true }); window.open(buildStudentUrl(stuId, stuObj, false), 'myp5_student_pro_' + stuId, 'width=1060,height=840'); }
@@ -27659,8 +28142,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     window.__STUDIO_ON_RAIL = function (activeTid) { injectRailChapterSwitcher(activeTid); };
     window.__STUDIO_ON_STU_CHANGE = function (stuId) {
       if (sync && stuId) sync.switchStudent(stuId);
-      const lnk = document.getElementById('hdr-stu-link');
-      if (lnk && stuId) lnk.href = 'MYP5_Student_Pro.html?student=' + encodeURIComponent(stuId);
+      refreshHdrStuLink(stuId);
       pushLiveFocus({ force: false });
       renderUi();
     };
@@ -28029,9 +28511,23 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             }
           },
           onCloudPull: () => { renderUi(); },
+          onStatusChange: () => { refreshHdrStuLink(getActiveStuId()); renderUi(); },
+          onRoomConnect: () => {
+            const sid = getActiveStuId();
+            refreshHdrStuLink(sid);
+            if (document.body.classList.contains('st-zen-active')) {
+              pushLiveFocus({ force: false });
+            } else {
+              const lv = getLiveForStu(sid);
+              postRt({ type: 'teacher_hello', stuId: sid, state: lv });
+              if (sync) sync.pushLive(sid, lv);
+            }
+            renderUi();
+          },
         });
         sync.startPolling(() => currentItemInfo().itemKey, () => document.body.dataset.view === 'type' || !!document.querySelector('#view .stage-card'));
         sync.pullNow(getActiveStuId(), currentItemInfo().itemKey);
+        refreshHdrStuLink(getActiveStuId());
         postRt({ type: 'teacher_hello', stuId: getActiveStuId(), state: getLiveForStu(getActiveStuId()) });
       }
       if (typeof MutationObserver !== 'undefined') {
