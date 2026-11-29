@@ -22162,10 +22162,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const PRO_LIVE_KEY = 'myp5_pro_live_v1';
     const PRO_NOTES_KEY = 'myp5_pro_notes_v1';
     const PRO_ROOM_KEY = 'myp5_pro_room_v1';
+    const HUB_STORE_KEY = 'myp5_hub_store_v1';
     const MQTT_BROKERS = [
-      'wss://broker.emqx.io:8084/mqtt',
       'wss://broker.hivemq.com:8884/mqtt',
       'wss://test.mosquitto.org:8081/mqtt',
+      'wss://broker.emqx.io:8084/mqtt',
     ];
 
     function loadJson(k, fb) {
@@ -22374,8 +22375,232 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const mqNoteDebounces = {};
       let lastRetainedLive = null;
       let lastRetainedNote = null;
+      let lastRetainedHub = null;
+      let lastRetainedStuHub = null;
+      let mqHubDebounce = null;
+      let mqStuHubDebounce = null;
+      let applyingRemoteHub = false;
+      let lastAppliedHubTs = 0;
+      let trackHooked = false;
+      const seenAttIds = new Set();
       let lastStrokePtAt = 0;
       const mqClientId = 'm5_' + (role[0] || 'u') + '_' + Math.random().toString(36).slice(2, 10);
+
+      function loadHubStore() {
+        const raw = loadJson(HUB_STORE_KEY, {});
+        const st = (raw && typeof raw === 'object') ? raw : {};
+        if (!st.students || typeof st.students !== 'object') st.students = {};
+        if (!Array.isArray(st.attempts)) st.attempts = [];
+        if (!Array.isArray(st.testResults)) st.testResults = [];
+        if (!st.visibility || typeof st.visibility !== 'object') st.visibility = {};
+        if (!Array.isArray(st.assignments)) st.assignments = [];
+        if (!st.queue || typeof st.queue !== 'object') st.queue = { students: {}, attempts: [], tests: [], settingsDirty: false };
+        return st;
+      }
+
+      function notifyHubChanged() {
+        try {
+          window.dispatchEvent(new StorageEvent('storage', { key: HUB_STORE_KEY }));
+        } catch (_) {
+          try {
+            if (typeof BroadcastChannel !== 'undefined') {
+              const tbc = new BroadcastChannel('myp5_telemetry_v1');
+              tbc.postMessage({ type: 'sat_sync', reason: 'remote', ts: Date.now() });
+              tbc.close();
+            }
+          } catch (__) {}
+        }
+      }
+
+      function buildTeacherHubPkt() {
+        const st = loadHubStore();
+        const studentsLite = {};
+        Object.entries(st.students || {}).forEach(([k, v]) => {
+          if (v && typeof v === 'object') {
+            studentsLite[k] = {
+              student_id: v.student_id || k,
+              full_name: v.full_name || k,
+              target_score: v.target_score || 6,
+              exam_date: v.exam_date || '',
+              daily_minutes: v.daily_minutes || 45,
+              updated_at: v.updated_at || new Date().toISOString(),
+            };
+          }
+        });
+        let assigns = Array.isArray(st.assignments) ? st.assignments.slice() : [];
+        let pkt = {
+          sender: 'teacher',
+          ts: Date.now(),
+          settingsUpdatedAt: st.settingsUpdatedAt || new Date().toISOString(),
+          visibility: st.visibility || {},
+          assignments: assigns,
+          students: studentsLite,
+        };
+        if (JSON.stringify(pkt).length >= 52000) {
+          pkt.assignments = assigns.filter((a) => a && !a.is_demo);
+          while (JSON.stringify(pkt).length >= 52000 && pkt.assignments.length > 1) {
+            pkt.assignments.pop();
+          }
+        }
+        return pkt;
+      }
+
+      function buildStudentHubPkt(overrideStuId) {
+        const st = loadHubStore();
+        const prof = (window.SAT_TRACK && typeof SAT_TRACK.getProfile === 'function') ? (SAT_TRACK.getProfile() || {}) : {};
+        const sid = String(overrideStuId || getStuId() || prof.student_id || 'hs-01');
+        const stStu = (st.students && st.students[sid]) || {};
+        const profile = {
+          student_id: sid,
+          full_name: (prof.student_id === sid && prof.full_name) ? prof.full_name : (stStu.full_name || prof.full_name || sid),
+          target_score: prof.target_score || stStu.target_score || 6,
+          exam_date: prof.exam_date || stStu.exam_date || '',
+          daily_minutes: prof.daily_minutes || stStu.daily_minutes || 45,
+          updated_at: prof.updated_at || stStu.updated_at || new Date().toISOString(),
+        };
+        const allAtts = (Array.isArray(st.attempts) ? st.attempts : []).filter((a) => a && a.student_id === sid);
+        for (const cap of [60, 40, 20, 10]) {
+          const pkt = { sender: 'student', stuId: sid, profile, attempts: allAtts.slice(-cap), ts: Date.now() };
+          if (JSON.stringify(pkt).length < 52000) return pkt;
+        }
+        return { sender: 'student', stuId: sid, profile, attempts: allAtts.slice(-5), ts: Date.now() };
+      }
+
+      function applyRemoteTeacherHub(pkt) {
+        if (!pkt || role === 'teacher') return;
+        const pts = +pkt.ts || Date.now();
+        if (pts < lastAppliedHubTs) return;
+        lastAppliedHubTs = pts;
+        try {
+          applyingRemoteHub = true;
+          const st = loadHubStore();
+          if (pkt.visibility && typeof pkt.visibility === 'object') st.visibility = pkt.visibility;
+          if (Array.isArray(pkt.assignments)) st.assignments = pkt.assignments;
+          if (pkt.settingsUpdatedAt) st.settingsUpdatedAt = pkt.settingsUpdatedAt;
+          if (pkt.students && typeof pkt.students === 'object') {
+            Object.entries(pkt.students).forEach(([k, v]) => {
+              if (!v || !k) return;
+              const loc = st.students[k];
+              if (!loc || new Date(v.updated_at || 0).getTime() >= new Date(loc.updated_at || 0).getTime()) {
+                st.students[k] = Object.assign({}, loc || {}, v);
+              }
+            });
+          }
+          saveJson(HUB_STORE_KEY, st);
+          notifyHubChanged();
+        } finally {
+          applyingRemoteHub = false;
+        }
+      }
+
+      function applyRemoteStudentHub(pkt) {
+        if (!pkt || role !== 'teacher') return;
+        const sid = String(pkt.stuId || (pkt.profile && pkt.profile.student_id) || '').trim();
+        if (!sid) return;
+        try {
+          applyingRemoteHub = true;
+          const st = loadHubStore();
+          let changed = false;
+          if (pkt.profile && typeof pkt.profile === 'object') {
+            const loc = st.students[sid];
+            const incName = String(pkt.profile.full_name || '').trim();
+            const isDef = !incName || /^Học sinh \d+$/i.test(incName) || incName === sid;
+            if (!loc) {
+              st.students[sid] = Object.assign({}, pkt.profile, { student_id: sid });
+              changed = true;
+            } else {
+              const incMs = new Date(pkt.profile.updated_at || 0).getTime();
+              const locMs = new Date(loc.updated_at || 0).getTime();
+              if (incMs > locMs && !isDef) {
+                st.students[sid] = Object.assign({}, loc, pkt.profile, { student_id: sid });
+                changed = true;
+              }
+            }
+          }
+          if (Array.isArray(pkt.attempts) && pkt.attempts.length) {
+            const byId = {};
+            st.attempts.forEach((a) => { if (a && a.id) byId[a.id] = a; });
+            let added = 0;
+            pkt.attempts.forEach((a) => {
+              if (a && a.id && !byId[a.id]) {
+                byId[a.id] = a;
+                added++;
+              }
+            });
+            if (added > 0) {
+              st.attempts = Object.values(byId).sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+              if (st.attempts.length > 5000) st.attempts = st.attempts.slice(-5000);
+              changed = true;
+            }
+          }
+          if (changed) {
+            saveJson(HUB_STORE_KEY, st);
+            notifyHubChanged();
+          }
+        } finally {
+          applyingRemoteHub = false;
+        }
+      }
+
+      function pushHub() {
+        if (role !== 'teacher') return;
+        const pkt = buildTeacherHubPkt();
+        lastRetainedHub = pkt;
+        if (!roomCode || skipRoomWs) return;
+        if (mqHubDebounce) clearTimeout(mqHubDebounce);
+        mqHubDebounce = setTimeout(() => {
+          mqHubDebounce = null;
+          if (mqWs && mqConnacked && mqWs.readyState === 1) {
+            try {
+              const fresh = buildTeacherHubPkt();
+              lastRetainedHub = fresh;
+              const payload = JSON.stringify(fresh);
+              if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/hub', payload, true));
+            } catch (_) {}
+          }
+        }, 250);
+      }
+
+      function pushStudentHub(overrideStuId) {
+        if (role !== 'student') return;
+        const pkt = buildStudentHubPkt(overrideStuId);
+        lastRetainedStuHub = pkt;
+        if (!roomCode || skipRoomWs) return;
+        if (mqStuHubDebounce) clearTimeout(mqStuHubDebounce);
+        mqStuHubDebounce = setTimeout(() => {
+          mqStuHubDebounce = null;
+          if (mqWs && mqConnacked && mqWs.readyState === 1) {
+            try {
+              const fresh = buildStudentHubPkt(overrideStuId);
+              lastRetainedStuHub = fresh;
+              const sidSan = sanitizeChan(fresh.stuId);
+              const payload = JSON.stringify(fresh);
+              if (payload.length < 55000) {
+                mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/stu/' + sidSan, payload, true));
+              }
+              const freshAtts = (fresh.attempts || []).filter((a) => a && a.id && !seenAttIds.has(a.id));
+              if (freshAtts.length) {
+                freshAtts.forEach((a) => seenAttIds.add(a.id));
+                const attPkt = JSON.stringify({ sender: 'student', stuId: fresh.stuId, profile: fresh.profile, attempts: freshAtts.slice(-20), ts: Date.now() });
+                if (attPkt.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/att', attPkt, false));
+              }
+            } catch (_) {}
+          }
+        }, 300);
+      }
+
+      function attachTrackHook() {
+        if (trackHooked) return;
+        if (window.SAT_TRACK && typeof SAT_TRACK.subscribe === 'function') {
+          trackHooked = true;
+          SAT_TRACK.subscribe((reason) => {
+            if (applyingRemoteHub) return;
+            if (reason === 'storage' || reason === 'remote' || reason === 'cloud_status' || reason === 'cloud_pulled') return;
+            if (role === 'teacher') pushHub();
+            else if (role === 'student') pushStudentHub();
+          });
+        }
+      }
 
       function getTransportMode() {
         const cfg = getCloudCfg();
@@ -22435,6 +22660,25 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/live', JSON.stringify(lastRetainedLive), true));
               } catch (_) {}
             }
+            if (role === 'teacher') {
+              try {
+                const hubPkt = buildTeacherHubPkt();
+                lastRetainedHub = hubPkt;
+                const hubPl = JSON.stringify(hubPkt);
+                if (hubPl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/hub', hubPl, true));
+              } catch (_) {}
+            } else if (role === 'student') {
+              setTimeout(() => {
+                try {
+                  if (mqWs && mqWs.readyState === 1 && mqConnacked) {
+                    const sPkt = buildStudentHubPkt();
+                    lastRetainedStuHub = sPkt;
+                    const sPl = JSON.stringify(sPkt);
+                    if (sPl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/stu/' + sanitizeChan(sPkt.stuId), sPl, true));
+                  }
+                } catch (_) {}
+              }, 120);
+            }
             if (lastRetainedNote) {
               try {
                 const payload = JSON.stringify(lastRetainedNote);
@@ -22479,6 +22723,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 _mid: 'ret_live_' + (pkt.updatedAt || Date.now()),
               }, 'mqtt');
             }
+          } else if (leaf === 'hub') {
+            applyRemoteTeacherHub(pkt);
+          } else if (leaf === 'att' || leaf.startsWith('stu/')) {
+            applyRemoteStudentHub(pkt);
           } else if (leaf === 'note') {
             if (pkt.sender === role) return;
             if (pkt.note && pkt.itemKey) {
@@ -22493,6 +22741,21 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           } else if (leaf === 'msg') {
             if (pkt.sender === role) return;
             if (pkt._mid && !markSeen(pkt._mid)) return;
+            if (role === 'teacher' && (pkt.type === 'hello' || pkt.type === 'student_hello')) {
+              try {
+                const hp = buildTeacherHubPkt();
+                lastRetainedHub = hp;
+                const hpl = JSON.stringify(hp);
+                if (hpl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/hub', hpl, true));
+              } catch (_) {}
+            } else if (role === 'student' && (pkt.type === 'teacher_hello' || pkt.type === 'hello')) {
+              try {
+                const sp = buildStudentHubPkt();
+                lastRetainedStuHub = sp;
+                const spl = JSON.stringify(sp);
+                if (spl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/stu/' + sanitizeChan(sp.stuId), spl, true));
+              } catch (_) {}
+            }
             onMessage(pkt, 'mqtt');
           }
         }
@@ -22906,6 +23169,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (bc) { try { bc.close(); } catch (_) {} bc = null; }
       }
 
+      attachTrackHook();
       connectWs();
 
       return {
@@ -22913,6 +23177,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         switchStudent,
         pushLive,
         pushNote,
+        pushHub,
+        pushStudentHub,
         pullNow,
         pullAllNotes,
         startPolling,
@@ -23209,7 +23475,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         raw.queue.students = (raw.queue.students && typeof raw.queue.students === 'object') ? raw.queue.students : {};
         raw.queue.attempts = Array.isArray(raw.queue.attempts) ? raw.queue.attempts : [];
 
-        const sId = stu.student_id || 'hs-01';
+        const sId = getLiveStuId();
         const stuRow = Object.assign({}, raw.students[sId] || {}, {
           student_id: sId,
           full_name: stu.full_name || sId,
@@ -23253,6 +23519,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         raw.queue.attempts.push(row);
         if (raw.attempts.length > 5000) raw.attempts = raw.attempts.slice(-5000);
         saveJson(STORE_KEY, raw);
+        if (sproSync && sproSync.pushStudentHub) sproSync.pushStudentHub(sId);
 
         if (window.SAT_TRACK && typeof SAT_TRACK.syncToCloud === 'function') {
           try { SAT_TRACK.syncToCloud(); } catch (_) {}
@@ -23360,7 +23627,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           rBtn.onclick = () => openRoomModal();
           btn.parentNode.insertBefore(rBtn, btn);
         }
-        rBtn.textContent = curRoom ? ('🔗 ' + curRoom) : '🔗 Nhập mã phòng';
+        const trkMode = (sproSync && sproSync.getTransportMode) ? sproSync.getTransportMode() : 'local';
+        rBtn.textContent = curRoom
+          ? (trkMode === 'online_room' ? ('🟢 Phòng ' + curRoom) : (trkMode === 'connecting_room' ? ('🟡 Đang kết nối ' + curRoom) : ('🔗 ' + curRoom)))
+          : '🔗 Nhập mã phòng';
       }
       if (btn) btn.classList.toggle('is-online', !!SUI.connected);
       if (dot) dot.classList.toggle('on', !!SUI.connected);
@@ -24368,7 +24638,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (xBtn) xBtn.onclick = () => { nudgeDismissed = true; box.hidden = true; };
     }
 
-    // Say hello after boot & auto-open if URL ?live=1 / ?room=... / ?view=parent / ?tab=hw
+    // Say hello after boot & auto-open Live only when ?live=1 (while ?room=... keeps Hub sync active in background)
     setTimeout(() => {
       const stuId = getLiveStuId();
       if (sproSync) sproSync.switchStudent(stuId);
@@ -24379,7 +24649,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (vw === 'parent' && !IS_EMBED) { renderParentView(); return; }
         const tab = p.get('tab');
         if (tab && window.SATTEST && SATTEST.nav) SATTEST.nav(tab);
-        if (p.get('live') === '1' || p.get('room')) openLive();
+        if (p.get('live') === '1') openLive();
       } catch (_) {}
       updateOuterHeaderTrigger();
       updateHwNudge();

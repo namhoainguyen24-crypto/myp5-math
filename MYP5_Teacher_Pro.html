@@ -4111,6 +4111,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       background: #0f766e !important; color: #ffffff !important; border-color: #0f766e !important; font-weight: 700 !important;
     }
     header.app.is-teacher .hdr-screen-link.is-pro-teach:hover { background: #115e59 !important; }
+    header.app.is-teacher .hdr-screen-link.is-hdr-room {
+      background: #f0f9ff !important; color: #0369a1 !important; border-color: #bae6fd !important;
+      font-weight: 700 !important; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    header.app.is-teacher .hdr-screen-link.is-hdr-room:hover { background: #e0f2fe !important; border-color: #0284c7 !important; }
     nav.tv-tabs { display: none !important; }
 
     /* ---- Dashboard '▶ Dạy Live' Trigger Buttons ---- */
@@ -21136,6 +21141,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (ex) p.set('exam', ex);
         if (mn) p.set('mins', String(mn));
         if (lockMode) p.set('mode', 'student');
+        const rmCode = (window.__STUDIO_GET_ROOM && window.__STUDIO_GET_ROOM()) || (localStorage.getItem('myp5_pro_room_v1') || '');
+        if (rmCode) p.set('room', rmCode);
         const stuVisCfg = SAT_TRACK.getVisibilityConfig(sIdClean);
         const effCfg = (sIdClean && stuVisCfg && stuVisCfg.useCustom) ? stuVisCfg : SAT_TRACK.getVisibilityConfig('_all');
         p.set('vis', JSON.stringify({
@@ -21170,10 +21177,15 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             <label><span>Ngày thi dự kiến</span><input type="date" id="inv-exam" value="${escH(selStu.exam_date || SAT_TRACK.addDaysISO(45))}"></label>
           </div>
           <label class="tv-chk-line"><input type="checkbox" id="inv-lock" checked> Khóa chế độ Học sinh (ẩn tab Teacher view khỏi link này)</label>
-          <div style="font:600 12px/1.3 var(--font);color:#334155">🎓 Link gửi Học sinh (vào làm BTVN &amp; Học Live):</div>
+          <div style="font:600 12px/1.3 var(--font);color:#334155">🎓 Link học sinh (BTVN + Tự học + Tự đồng bộ Online):</div>
           <div class="tv-copy-box">
             <input id="inv-url" readonly value="${escH(buildLink(selStu.student_id, selStu.full_name, (+selStu.target_score >= 4 && +selStu.target_score <= 7 ? +selStu.target_score : 6), selStu.exam_date || SAT_TRACK.addDaysISO(45), selStu.daily_minutes || 45, true))}">
             <button type="button" class="btn pri pill sm" id="inv-copy">Copy link HS</button>
+          </div>
+          <div style="font:600 12px/1.3 var(--font);color:#0f766e">📡 Link vào thẳng Phòng Live cùng Thầy:</div>
+          <div class="tv-copy-box">
+            <input id="inv-live-url" readonly value="${escH(buildLink(selStu.student_id, selStu.full_name, (+selStu.target_score >= 4 && +selStu.target_score <= 7 ? +selStu.target_score : 6), selStu.exam_date || SAT_TRACK.addDaysISO(45), selStu.daily_minutes || 45, true) + '&live=1')}">
+            <button type="button" class="btn pill sm" id="inv-live-copy">Copy link Live</button>
           </div>
           <div style="font:600 12px/1.3 var(--font);color:#334155">👪 Link gửi Phụ huynh (trang Báo cáo chỉ-xem):</div>
           <div class="tv-copy-box">
@@ -21191,6 +21203,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const refreshUrl = () => {
         const u = buildLink($('#inv-id', m).value, $('#inv-name', m).value, $('#inv-target', m).value, $('#inv-exam', m).value, 45, $('#inv-lock', m).checked);
         $('#inv-url', m).value = u;
+        if ($('#inv-live-url', m)) $('#inv-live-url', m).value = u + '&live=1';
         if ($('#inv-par-url', m)) $('#inv-par-url', m).value = u + '&view=parent';
       };
       ['#inv-name', '#inv-id', '#inv-target', '#inv-exam', '#inv-lock'].forEach((sel) => {
@@ -21203,7 +21216,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         else document.execCommand('copy');
         $('#inv-msg', m).innerHTML = `<b style="color:#16a34a">${okTxt}</b>`;
       };
-      $('#inv-copy', m).onclick = () => copyInp($('#inv-url', m), '✓ Đã sao chép link mời học sinh!');
+      $('#inv-copy', m).onclick = () => copyInp($('#inv-url', m), '✓ Đã sao chép link học sinh!');
+      if ($('#inv-live-copy', m)) $('#inv-live-copy', m).onclick = () => copyInp($('#inv-live-url', m), '✓ Đã sao chép link Phòng Live!');
       if ($('#inv-par-copy', m)) $('#inv-par-copy', m).onclick = () => copyInp($('#inv-par-url', m), '✓ Đã sao chép link Báo cáo Phụ huynh!');
       document.body.appendChild(m);
     };
@@ -21800,10 +21814,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       };
       $('#tv-invite-btn', V).onclick = () => openInviteModal(students);
       $('#tv-cloud-btn', V).onclick = openCloudModal;
-      if ($('#tv-as-stu', V)) $('#tv-as-stu', V).onclick = () => window.open('MYP5_Student_Pro.html?student=' + encodeURIComponent(tvState.dashStu || ''), '_blank', 'noopener');
+      if ($('#tv-as-stu', V)) $('#tv-as-stu', V).onclick = () => window.open((window.__STUDIO_BUILD_STU_URL ? window.__STUDIO_BUILD_STU_URL(tvState.dashStu || '', false, true) : ('MYP5_Student_Pro.html?student=' + encodeURIComponent(tvState.dashStu || '') + '&live=1')), '_blank', 'noopener');
       document.querySelectorAll('.nv[data-tab]').forEach((b) => b.classList.toggle('on', curView === 'book' && (b.dataset.tab === tvState.tab || (b.dataset.tab === 'skills' && tvState.tab === 'bank'))));
       const hdrStuLnk = document.getElementById('hdr-stu-link');
-      if (hdrStuLnk && tvState.dashStu) hdrStuLnk.href = 'MYP5_Student_Pro.html?student=' + encodeURIComponent(tvState.dashStu);
+      if (hdrStuLnk && tvState.dashStu) hdrStuLnk.href = window.__STUDIO_BUILD_STU_URL ? window.__STUDIO_BUILD_STU_URL(tvState.dashStu, false, true) : ('MYP5_Student_Pro.html?student=' + encodeURIComponent(tvState.dashStu) + '&live=1');
       if ($('#st-parent-btn', V) && window.__STUDIO_OPEN_PARENT) $('#st-parent-btn', V).onclick = () => window.__STUDIO_OPEN_PARENT(tvState.dashStu, tvState.dashDate || today());
       V.querySelectorAll('[data-tv-tab]').forEach((b) => {
         b.onclick = () => { tvState.tab = b.dataset.tvTab; tvState.toast = ''; renderTeacherView(); };
@@ -23869,10 +23883,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const PRO_LIVE_KEY = 'myp5_pro_live_v1';
     const PRO_NOTES_KEY = 'myp5_pro_notes_v1';
     const PRO_ROOM_KEY = 'myp5_pro_room_v1';
+    const HUB_STORE_KEY = 'myp5_hub_store_v1';
     const MQTT_BROKERS = [
-      'wss://broker.emqx.io:8084/mqtt',
       'wss://broker.hivemq.com:8884/mqtt',
       'wss://test.mosquitto.org:8081/mqtt',
+      'wss://broker.emqx.io:8084/mqtt',
     ];
 
     function loadJson(k, fb) {
@@ -24081,8 +24096,232 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const mqNoteDebounces = {};
       let lastRetainedLive = null;
       let lastRetainedNote = null;
+      let lastRetainedHub = null;
+      let lastRetainedStuHub = null;
+      let mqHubDebounce = null;
+      let mqStuHubDebounce = null;
+      let applyingRemoteHub = false;
+      let lastAppliedHubTs = 0;
+      let trackHooked = false;
+      const seenAttIds = new Set();
       let lastStrokePtAt = 0;
       const mqClientId = 'm5_' + (role[0] || 'u') + '_' + Math.random().toString(36).slice(2, 10);
+
+      function loadHubStore() {
+        const raw = loadJson(HUB_STORE_KEY, {});
+        const st = (raw && typeof raw === 'object') ? raw : {};
+        if (!st.students || typeof st.students !== 'object') st.students = {};
+        if (!Array.isArray(st.attempts)) st.attempts = [];
+        if (!Array.isArray(st.testResults)) st.testResults = [];
+        if (!st.visibility || typeof st.visibility !== 'object') st.visibility = {};
+        if (!Array.isArray(st.assignments)) st.assignments = [];
+        if (!st.queue || typeof st.queue !== 'object') st.queue = { students: {}, attempts: [], tests: [], settingsDirty: false };
+        return st;
+      }
+
+      function notifyHubChanged() {
+        try {
+          window.dispatchEvent(new StorageEvent('storage', { key: HUB_STORE_KEY }));
+        } catch (_) {
+          try {
+            if (typeof BroadcastChannel !== 'undefined') {
+              const tbc = new BroadcastChannel('myp5_telemetry_v1');
+              tbc.postMessage({ type: 'sat_sync', reason: 'remote', ts: Date.now() });
+              tbc.close();
+            }
+          } catch (__) {}
+        }
+      }
+
+      function buildTeacherHubPkt() {
+        const st = loadHubStore();
+        const studentsLite = {};
+        Object.entries(st.students || {}).forEach(([k, v]) => {
+          if (v && typeof v === 'object') {
+            studentsLite[k] = {
+              student_id: v.student_id || k,
+              full_name: v.full_name || k,
+              target_score: v.target_score || 6,
+              exam_date: v.exam_date || '',
+              daily_minutes: v.daily_minutes || 45,
+              updated_at: v.updated_at || new Date().toISOString(),
+            };
+          }
+        });
+        let assigns = Array.isArray(st.assignments) ? st.assignments.slice() : [];
+        let pkt = {
+          sender: 'teacher',
+          ts: Date.now(),
+          settingsUpdatedAt: st.settingsUpdatedAt || new Date().toISOString(),
+          visibility: st.visibility || {},
+          assignments: assigns,
+          students: studentsLite,
+        };
+        if (JSON.stringify(pkt).length >= 52000) {
+          pkt.assignments = assigns.filter((a) => a && !a.is_demo);
+          while (JSON.stringify(pkt).length >= 52000 && pkt.assignments.length > 1) {
+            pkt.assignments.pop();
+          }
+        }
+        return pkt;
+      }
+
+      function buildStudentHubPkt(overrideStuId) {
+        const st = loadHubStore();
+        const prof = (window.SAT_TRACK && typeof SAT_TRACK.getProfile === 'function') ? (SAT_TRACK.getProfile() || {}) : {};
+        const sid = String(overrideStuId || getStuId() || prof.student_id || 'hs-01');
+        const stStu = (st.students && st.students[sid]) || {};
+        const profile = {
+          student_id: sid,
+          full_name: (prof.student_id === sid && prof.full_name) ? prof.full_name : (stStu.full_name || prof.full_name || sid),
+          target_score: prof.target_score || stStu.target_score || 6,
+          exam_date: prof.exam_date || stStu.exam_date || '',
+          daily_minutes: prof.daily_minutes || stStu.daily_minutes || 45,
+          updated_at: prof.updated_at || stStu.updated_at || new Date().toISOString(),
+        };
+        const allAtts = (Array.isArray(st.attempts) ? st.attempts : []).filter((a) => a && a.student_id === sid);
+        for (const cap of [60, 40, 20, 10]) {
+          const pkt = { sender: 'student', stuId: sid, profile, attempts: allAtts.slice(-cap), ts: Date.now() };
+          if (JSON.stringify(pkt).length < 52000) return pkt;
+        }
+        return { sender: 'student', stuId: sid, profile, attempts: allAtts.slice(-5), ts: Date.now() };
+      }
+
+      function applyRemoteTeacherHub(pkt) {
+        if (!pkt || role === 'teacher') return;
+        const pts = +pkt.ts || Date.now();
+        if (pts < lastAppliedHubTs) return;
+        lastAppliedHubTs = pts;
+        try {
+          applyingRemoteHub = true;
+          const st = loadHubStore();
+          if (pkt.visibility && typeof pkt.visibility === 'object') st.visibility = pkt.visibility;
+          if (Array.isArray(pkt.assignments)) st.assignments = pkt.assignments;
+          if (pkt.settingsUpdatedAt) st.settingsUpdatedAt = pkt.settingsUpdatedAt;
+          if (pkt.students && typeof pkt.students === 'object') {
+            Object.entries(pkt.students).forEach(([k, v]) => {
+              if (!v || !k) return;
+              const loc = st.students[k];
+              if (!loc || new Date(v.updated_at || 0).getTime() >= new Date(loc.updated_at || 0).getTime()) {
+                st.students[k] = Object.assign({}, loc || {}, v);
+              }
+            });
+          }
+          saveJson(HUB_STORE_KEY, st);
+          notifyHubChanged();
+        } finally {
+          applyingRemoteHub = false;
+        }
+      }
+
+      function applyRemoteStudentHub(pkt) {
+        if (!pkt || role !== 'teacher') return;
+        const sid = String(pkt.stuId || (pkt.profile && pkt.profile.student_id) || '').trim();
+        if (!sid) return;
+        try {
+          applyingRemoteHub = true;
+          const st = loadHubStore();
+          let changed = false;
+          if (pkt.profile && typeof pkt.profile === 'object') {
+            const loc = st.students[sid];
+            const incName = String(pkt.profile.full_name || '').trim();
+            const isDef = !incName || /^Học sinh \d+$/i.test(incName) || incName === sid;
+            if (!loc) {
+              st.students[sid] = Object.assign({}, pkt.profile, { student_id: sid });
+              changed = true;
+            } else {
+              const incMs = new Date(pkt.profile.updated_at || 0).getTime();
+              const locMs = new Date(loc.updated_at || 0).getTime();
+              if (incMs > locMs && !isDef) {
+                st.students[sid] = Object.assign({}, loc, pkt.profile, { student_id: sid });
+                changed = true;
+              }
+            }
+          }
+          if (Array.isArray(pkt.attempts) && pkt.attempts.length) {
+            const byId = {};
+            st.attempts.forEach((a) => { if (a && a.id) byId[a.id] = a; });
+            let added = 0;
+            pkt.attempts.forEach((a) => {
+              if (a && a.id && !byId[a.id]) {
+                byId[a.id] = a;
+                added++;
+              }
+            });
+            if (added > 0) {
+              st.attempts = Object.values(byId).sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+              if (st.attempts.length > 5000) st.attempts = st.attempts.slice(-5000);
+              changed = true;
+            }
+          }
+          if (changed) {
+            saveJson(HUB_STORE_KEY, st);
+            notifyHubChanged();
+          }
+        } finally {
+          applyingRemoteHub = false;
+        }
+      }
+
+      function pushHub() {
+        if (role !== 'teacher') return;
+        const pkt = buildTeacherHubPkt();
+        lastRetainedHub = pkt;
+        if (!roomCode || skipRoomWs) return;
+        if (mqHubDebounce) clearTimeout(mqHubDebounce);
+        mqHubDebounce = setTimeout(() => {
+          mqHubDebounce = null;
+          if (mqWs && mqConnacked && mqWs.readyState === 1) {
+            try {
+              const fresh = buildTeacherHubPkt();
+              lastRetainedHub = fresh;
+              const payload = JSON.stringify(fresh);
+              if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/hub', payload, true));
+            } catch (_) {}
+          }
+        }, 250);
+      }
+
+      function pushStudentHub(overrideStuId) {
+        if (role !== 'student') return;
+        const pkt = buildStudentHubPkt(overrideStuId);
+        lastRetainedStuHub = pkt;
+        if (!roomCode || skipRoomWs) return;
+        if (mqStuHubDebounce) clearTimeout(mqStuHubDebounce);
+        mqStuHubDebounce = setTimeout(() => {
+          mqStuHubDebounce = null;
+          if (mqWs && mqConnacked && mqWs.readyState === 1) {
+            try {
+              const fresh = buildStudentHubPkt(overrideStuId);
+              lastRetainedStuHub = fresh;
+              const sidSan = sanitizeChan(fresh.stuId);
+              const payload = JSON.stringify(fresh);
+              if (payload.length < 55000) {
+                mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/stu/' + sidSan, payload, true));
+              }
+              const freshAtts = (fresh.attempts || []).filter((a) => a && a.id && !seenAttIds.has(a.id));
+              if (freshAtts.length) {
+                freshAtts.forEach((a) => seenAttIds.add(a.id));
+                const attPkt = JSON.stringify({ sender: 'student', stuId: fresh.stuId, profile: fresh.profile, attempts: freshAtts.slice(-20), ts: Date.now() });
+                if (attPkt.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/att', attPkt, false));
+              }
+            } catch (_) {}
+          }
+        }, 300);
+      }
+
+      function attachTrackHook() {
+        if (trackHooked) return;
+        if (window.SAT_TRACK && typeof SAT_TRACK.subscribe === 'function') {
+          trackHooked = true;
+          SAT_TRACK.subscribe((reason) => {
+            if (applyingRemoteHub) return;
+            if (reason === 'storage' || reason === 'remote' || reason === 'cloud_status' || reason === 'cloud_pulled') return;
+            if (role === 'teacher') pushHub();
+            else if (role === 'student') pushStudentHub();
+          });
+        }
+      }
 
       function getTransportMode() {
         const cfg = getCloudCfg();
@@ -24142,6 +24381,25 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/live', JSON.stringify(lastRetainedLive), true));
               } catch (_) {}
             }
+            if (role === 'teacher') {
+              try {
+                const hubPkt = buildTeacherHubPkt();
+                lastRetainedHub = hubPkt;
+                const hubPl = JSON.stringify(hubPkt);
+                if (hubPl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/hub', hubPl, true));
+              } catch (_) {}
+            } else if (role === 'student') {
+              setTimeout(() => {
+                try {
+                  if (mqWs && mqWs.readyState === 1 && mqConnacked) {
+                    const sPkt = buildStudentHubPkt();
+                    lastRetainedStuHub = sPkt;
+                    const sPl = JSON.stringify(sPkt);
+                    if (sPl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/stu/' + sanitizeChan(sPkt.stuId), sPl, true));
+                  }
+                } catch (_) {}
+              }, 120);
+            }
             if (lastRetainedNote) {
               try {
                 const payload = JSON.stringify(lastRetainedNote);
@@ -24186,6 +24444,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 _mid: 'ret_live_' + (pkt.updatedAt || Date.now()),
               }, 'mqtt');
             }
+          } else if (leaf === 'hub') {
+            applyRemoteTeacherHub(pkt);
+          } else if (leaf === 'att' || leaf.startsWith('stu/')) {
+            applyRemoteStudentHub(pkt);
           } else if (leaf === 'note') {
             if (pkt.sender === role) return;
             if (pkt.note && pkt.itemKey) {
@@ -24200,6 +24462,21 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           } else if (leaf === 'msg') {
             if (pkt.sender === role) return;
             if (pkt._mid && !markSeen(pkt._mid)) return;
+            if (role === 'teacher' && (pkt.type === 'hello' || pkt.type === 'student_hello')) {
+              try {
+                const hp = buildTeacherHubPkt();
+                lastRetainedHub = hp;
+                const hpl = JSON.stringify(hp);
+                if (hpl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/hub', hpl, true));
+              } catch (_) {}
+            } else if (role === 'student' && (pkt.type === 'teacher_hello' || pkt.type === 'hello')) {
+              try {
+                const sp = buildStudentHubPkt();
+                lastRetainedStuHub = sp;
+                const spl = JSON.stringify(sp);
+                if (spl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/stu/' + sanitizeChan(sp.stuId), spl, true));
+              } catch (_) {}
+            }
             onMessage(pkt, 'mqtt');
           }
         }
@@ -24613,6 +24890,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (bc) { try { bc.close(); } catch (_) {} bc = null; }
       }
 
+      attachTrackHook();
       connectWs();
 
       return {
@@ -24620,6 +24898,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         switchStudent,
         pushLive,
         pushNote,
+        pushHub,
+        pushStudentHub,
         pullNow,
         pullAllNotes,
         startPolling,
@@ -27735,6 +28015,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
 
       /* 2. Relocate Drop Carts, Inject Rail Switcher, Plan Rail, Theory Pill, Agenda Stage Bar, Action Dock + Sol, Siblings, Side-by-Side Pane */
+      refreshHdrStuLink(stuId);
       renderPlanRail(inStage, stuId, dispName);
       relocateCartBadges(inStage);
       injectRailChapterSwitcher();
@@ -27800,11 +28081,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       bindLiveButtons();
     }
 
-    function buildStudentUrl(stuId, stuObj, embed) {
+    function buildStudentUrl(stuId, stuObj, embed, includeLive) {
       const p = new URLSearchParams();
-      p.set('student', stuId);
+      if (stuId) p.set('student', stuId);
       if (stuObj && stuObj.full_name) p.set('name', stuObj.full_name);
-      p.set('live', '1');
+      if (includeLive !== false) p.set('live', '1');
       if (embed) p.set('embed', '1');
       const room = (sync && sync.getRoom) ? sync.getRoom() : '';
       if (room) p.set('room', room);
@@ -27815,18 +28096,38 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       return 'MYP5_Student_Pro.html?' + p.toString();
     }
 
+    window.__STUDIO_GET_ROOM = () => (sync && sync.getRoom) ? sync.getRoom() : '';
+    window.__STUDIO_BUILD_STU_URL = (stuId, embed, includeLive) => buildStudentUrl(stuId || getActiveStuId(), getStuObj(stuId || getActiveStuId()), !!embed, includeLive !== false);
+
     function refreshHdrStuLink(stuId) {
       const lnk = document.getElementById('hdr-stu-link');
       const sid = stuId || getActiveStuId();
-      if (lnk && sid) lnk.href = buildStudentUrl(sid, getStuObj(sid), false);
+      if (lnk && sid) lnk.href = buildStudentUrl(sid, getStuObj(sid), false, true);
+      if (lnk && lnk.parentNode) {
+        let rBtn = document.getElementById('hdr-room-copy');
+        if (!rBtn) {
+          rBtn = document.createElement('button');
+          rBtn.type = 'button';
+          rBtn.id = 'hdr-room-copy';
+          rBtn.className = 'hdr-screen-link is-hdr-room';
+          rBtn.title = 'Copy link gửi Học sinh (tự đồng bộ BTVN, Quyền HS, Điểm số & Dạy Live 2 chiều)';
+          rBtn.onclick = () => copyLiveRoomLink();
+          lnk.parentNode.insertBefore(rBtn, lnk);
+        }
+        const trMode = (sync && sync.getTransportMode) ? sync.getTransportMode() : 'local';
+        const room = (sync && sync.getRoom) ? sync.getRoom() : '';
+        const dotCls = (trMode === 'online_room' || trMode === 'online_ws') ? ' online' : (trMode === 'connecting_room' ? ' connecting' : '');
+        rBtn.innerHTML = `<i class="st-dot${dotCls}"></i><span>${escH(room ? ('🔗 ' + room) : '🔗 Phòng Live')}</span>`;
+      }
     }
 
     function copyLiveRoomLink() {
       const stuId = getActiveStuId();
       const stuObj = getStuObj(stuId);
+      if (sync && sync.pushHub) sync.pushHub();
       if (document.body.classList.contains('st-zen-active')) pushLiveFocus({ force: true });
       else if (sync) sync.pushLive(stuId, getLiveForStu(stuId));
-      const fullUrl = new URL(buildStudentUrl(stuId, stuObj, false), location.href).href;
+      const fullUrl = new URL(buildStudentUrl(stuId, stuObj, false, true), location.href).href;
       const room = (sync && sync.getRoom) ? sync.getRoom() : '';
       const doneMsg = room
         ? `✓ Đã copy link phòng Live (${room}) — gửi cho HS mở trên máy khác là sync ngay!`
@@ -27995,6 +28296,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               if (sync && sync.regenerateRoom) {
                 const nr = sync.regenerateRoom();
                 refreshHdrStuLink(stuId);
+                if (sync.pushHub) sync.pushHub();
                 pushLiveFocus({ force: true });
                 renderUi();
                 showToast(`🔄 Đã tạo mã phòng mới: ${nr}`);
@@ -28515,6 +28817,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           onRoomConnect: () => {
             const sid = getActiveStuId();
             refreshHdrStuLink(sid);
+            if (sync && sync.pushHub) sync.pushHub();
             if (document.body.classList.contains('st-zen-active')) {
               pushLiveFocus({ force: false });
             } else {
