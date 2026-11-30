@@ -4081,6 +4081,43 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     table.tt.ofig tr.is-prov td { background: #fefce8; }
 
 
+    .pro-notation-bar {
+      display: flex; flex-direction: column; gap: 6px;
+      margin: 0 0 10px; padding: 9px 12px; border-radius: 10px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
+      border: 1px solid #bae6fd;
+    }
+    .pro-not-hd {
+      font: 700 11px/1.2 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
+      color: #0369a1; text-transform: uppercase; letter-spacing: .04em;
+    }
+    .pro-not-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+    .pro-not-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 9px; border-radius: 8px;
+      background: #ffffff; border: 1px solid #dbeafe;
+      font: 500 11.5px/1.3 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
+      color: #334155;
+    }
+    .pro-not-sym { font-weight: 700; color: #1d4ed8; }
+    .pro-not-def { color: #475569; }
+    .pro-c02-diag {
+      width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .pro-c02-diag svg {
+      display: block; max-width: 100%; width: 100%; max-height: 215px; height: auto;
+    }
+    .pro-c02-cap {
+      font: 600 12px/1.35 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
+      color: #0f766e; background: #f0fdfa; border: 1px solid #ccfbf1;
+      padding: 4px 10px; border-radius: 999px; text-align: center;
+    }
+    .pro-c02-dual {
+      width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center;
+    }
+    .pro-c02-dual svg { max-height: 150px; }
+
+
     /* ---- Teacher Studio Pro Header (visible on Dashboard / Route) ---- */
     header.app.is-teacher .in {
       flex-wrap: nowrap !important;
@@ -10135,6 +10172,768 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     return ALL_TOPICS_MAP[tid];
   }
   if (window.__MYP5_APPLY_EN_PATCH) { window.__MYP5_APPLY_EN_PATCH(window.MYP5_EXTRA_TOPICS); window.__MYP5_APPLY_EN_PATCH(window.SAT); }
+
+  (function initProC02Enrichment() {
+    let _c02Seq = 0;
+    const FF = "var(--font, system-ui, -apple-system, 'Segoe UI', sans-serif)";
+
+    function escX(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function wrapSvg(w, h, inner) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" style="font-family:${FF}">${inner}</svg>`;
+    }
+
+    function svgSetBox(opts) {
+      const w = 340, h = 186;
+      const box = `<rect x="16" y="14" width="308" height="156" rx="10" fill="#fffdf7" stroke="#1e293b" stroke-width="1.8"/>`;
+      const uLbl = `<text x="26" y="34" font-size="14" font-style="italic" font-weight="700" fill="#0f172a">U</text>`;
+      let inner = '';
+      if (opts.stage === 0) {
+        const nums = [1, 2, 3, 4, 5, 6];
+        inner += `<text x="170" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Test divisors of 6 from integers 1 to 6</text>`;
+        nums.forEach((v, i) => {
+          const cx = 56 + i * 45, cy = 96;
+          const ok = (6 % v === 0);
+          inner += `<circle cx="${cx}" cy="${cy}" r="18" fill="${ok ? '#dcfce7' : '#f1f5f9'}" stroke="${ok ? '#16a34a' : '#cbd5e1'}" stroke-width="1.6"/>`;
+          inner += `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="${ok ? '#166534' : '#94a3b8'}">${v}</text>`;
+          inner += `<text x="${cx}" y="${cy + 30}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${ok ? '#15803d' : '#94a3b8'}">${ok ? '6÷' + v + '=' + (6 / v) : 'rem'}</text>`;
+        });
+      } else {
+        inner += `<ellipse cx="144" cy="96" rx="92" ry="56" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>`;
+        inner += `<text x="64" y="54" font-size="15" font-style="italic" font-weight="700" fill="#1d4ed8">A</text>`;
+        const els = [
+          { x: 108, y: 84, v: '1', hi: false },
+          { x: 170, y: 80, v: '2', hi: !!opts.testMem },
+          { x: 118, y: 122, v: '3', hi: false },
+          { x: 174, y: 122, v: '6', hi: false },
+        ];
+        els.forEach((el) => {
+          if (el.hi) {
+            inner += `<rect x="${el.x - 16}" y="${el.y - 13}" width="32" height="26" rx="13" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>`;
+          }
+          inner += `<text x="${el.x}" y="${el.y}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="${el.hi ? '#15803d' : '#0f172a'}">${el.v}</text>`;
+        });
+        if (opts.testMem) {
+          inner += `<rect x="242" y="72" width="66" height="28" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>`;
+          inner += `<text x="275" y="86" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#b91c1c">5 ∉ A</text>`;
+          inner += `<rect x="148" y="42" width="54" height="22" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>`;
+          inner += `<text x="175" y="53" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="700" fill="#15803d">2 ∈ A</text>`;
+        }
+        if (opts.showCard) {
+          inner += `<rect x="236" y="124" width="76" height="32" rx="8" fill="#1d4ed8"/>`;
+          inner += `<text x="274" y="140" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff">n(A) = 4</text>`;
+        }
+      }
+      return `<div class="pro-c02-diag">${wrapSvg(w, h, box + uLbl + inner)}${opts.cap ? `<div class="pro-c02-cap">${opts.cap}</div>` : ''}</div>`;
+    }
+
+    function svgNumberSets(opts) {
+      const w = 340, h = 194;
+      const hi = opts.highlight || '';
+      const fR = hi === 'R' ? '#dbeafe' : '#f8fafc';
+      const fQ = hi === 'Q' ? '#dcfce7' : '#ffffff';
+      const fZ = hi === 'Z' ? '#fef3c7' : '#ffffff';
+      const fN = hi === 'N' ? '#fde68a' : '#f8fafc';
+      const fI = hi === 'I' ? '#fce7f3' : '#fff1f2';
+      let s = '';
+      // Real frame R
+      s += `<rect x="10" y="10" width="320" height="174" rx="12" fill="${fR}" stroke="#1e293b" stroke-width="1.8"/>`;
+      s += `<text x="22" y="28" font-size="13" font-weight="700" fill="#0f172a">ℝ (Real Numbers)</text>`;
+      // Irrational panel I on right
+      s += `<rect x="232" y="38" width="88" height="134" rx="9" fill="${fI}" stroke="${hi === 'I' ? '#db2777' : '#f472b6'}" stroke-width="${hi === 'I' ? 2.4 : 1.4}"/>`;
+      s += `<text x="276" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="#9d174d">𝕀 (Q')</text>`;
+      s += `<text x="276" y="73" text-anchor="middle" font-size="10.5" fill="#831843">Irrationals</text>`;
+      // Rational box Q on left
+      s += `<rect x="20" y="38" width="202" height="134" rx="10" fill="${fQ}" stroke="${hi === 'Q' ? '#16a34a' : '#2563eb'}" stroke-width="${hi === 'Q' ? 2.4 : 1.5}"/>`;
+      s += `<text x="30" y="55" font-size="12.5" font-weight="700" fill="#166534">ℚ (Rationals: p/q)</text>`;
+      // Integer box Z inside Q
+      s += `<rect x="30" y="64" width="182" height="72" rx="9" fill="${fZ}" stroke="${hi === 'Z' ? '#d97706' : '#64748b'}" stroke-width="${hi === 'Z' ? 2.4 : 1.4}"/>`;
+      s += `<text x="40" y="81" font-size="12" font-weight="700" fill="#b45309">ℤ (Integers)</text>`;
+      // Natural box N inside Z
+      s += `<rect x="40" y="88" width="114" height="40" rx="7" fill="${fN}" stroke="#94a3b8" stroke-width="1.3"/>`;
+      s += `<text x="48" y="105" font-size="11.5" font-weight="700" fill="#475569">ℕ: 0, 1, 2…</text>`;
+      // Concrete examples placed cleanly
+      if (opts.showNeg8 !== false) {
+        s += `<rect x="164" y="86" width="38" height="24" rx="6" fill="${hi === 'Z' ? '#f59e0b' : '#fffbeb'}" stroke="#d97706" stroke-width="1.3"/>`;
+        s += `<text x="183" y="98" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="${hi === 'Z' ? '#ffffff' : '#92400e'}">−8</text>`;
+      }
+      if (opts.showFrac !== false) {
+        s += `<rect x="34" y="141" width="96" height="24" rx="6" fill="${hi === 'Q' ? '#16a34a' : '#f0fdf4'}" stroke="#16a34a" stroke-width="1.3"/>`;
+        s += `<text x="82" y="153" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="${hi === 'Q' ? '#ffffff' : '#166534'}">2⅓ = 7/3, 0.36̅</text>`;
+      }
+      if (opts.showSurd !== false) {
+        s += `<rect x="246" y="86" width="60" height="26" rx="6" fill="${hi === 'I' ? '#db2777' : '#ffffff'}" stroke="#db2777" stroke-width="1.3"/>`;
+        s += `<text x="276" y="99" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="${hi === 'I' ? '#ffffff' : '#9d174d'}">√3, π</text>`;
+        s += `<text x="276" y="130" text-anchor="middle" font-size="10" fill="#831843">1.73205…</text>`;
+      }
+      return `<div class="pro-c02-diag">${wrapSvg(w, h, s)}${opts.cap ? `<div class="pro-c02-cap">${opts.cap}</div>` : ''}</div>`;
+    }
+
+    function svgRecurringAlign(stepIdx, cap) {
+      const w = 340, h = 178;
+      let s = `<rect x="14" y="12" width="312" height="154" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>`;
+      s += `<text x="28" y="34" font-size="11.5" font-weight="700" fill="#0369a1">Why here? Show 0.363636… = p/q ∈ ℚ</text>`;
+      // Highlight matching recurring tail from step 1 onward
+      if (stepIdx >= 1) {
+        s += `<rect x="192" y="52" width="94" height="${stepIdx >= 2 ? 48 : 22}" rx="5" fill="#fef08a" fill-opacity="0.7"/>`;
+        s += `<text x="292" y="70" font-size="10.5" font-weight="700" fill="#b45309">same tail!</text>`;
+      }
+      s += `<text x="128" y="68" text-anchor="end" font-size="14" font-weight="700" fill="#0f172a">${stepIdx >= 1 ? '100x' : 'x'}</text>`;
+      s += `<text x="142" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">=</text>`;
+      if (stepIdx === 0) {
+        s += `<text x="192" y="68" text-anchor="end" font-size="14" font-weight="700" fill="#1d4ed8">0</text>`;
+        s += `<text x="195" y="68" font-size="14" font-weight="600" fill="#1d4ed8">.363636…</text>`;
+      } else {
+        s += `<text x="192" y="68" text-anchor="end" font-size="14" font-weight="700" fill="#1d4ed8">36</text>`;
+        s += `<text x="195" y="68" font-size="14" font-weight="600" fill="#1d4ed8">.363636…</text>`;
+      }
+      if (stepIdx >= 1) {
+        s += `<text x="42" y="92" font-size="14" font-weight="700" fill="#dc2626">${stepIdx >= 2 ? '−' : ''}</text>`;
+        s += `<text x="128" y="92" text-anchor="end" font-size="14" font-weight="700" fill="#475569">x</text>`;
+        s += `<text x="142" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#475569">=</text>`;
+        s += `<text x="192" y="92" text-anchor="end" font-size="14" font-weight="700" fill="#475569">0</text>`;
+        s += `<text x="195" y="92" font-size="14" font-weight="600" fill="#475569">.363636…</text>`;
+      }
+      if (stepIdx >= 2) {
+        s += `<line x1="38" y1="103" x2="294" y2="103" stroke="#1e293b" stroke-width="1.6"/>`;
+        s += `<text x="128" y="122" text-anchor="end" font-size="14.5" font-weight="800" fill="#15803d">99x</text>`;
+        s += `<text x="142" y="122" text-anchor="middle" font-size="14.5" font-weight="800" fill="#15803d">=</text>`;
+        s += `<text x="192" y="122" text-anchor="end" font-size="14.5" font-weight="800" fill="#15803d">36</text>`;
+        s += `<text x="196" y="122" font-size="13" font-weight="700" fill="#15803d">.0000… (cancelled!)</text>`;
+      }
+      if (stepIdx >= 3) {
+        s += `<rect x="44" y="133" width="252" height="25" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>`;
+        s += `<text x="170" y="145.5" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="700" fill="#166534">x = 36/99 = 4/11 = p/q ∈ ℚ</text>`;
+      }
+      return `<div class="pro-c02-diag">${wrapSvg(w, h, s)}${cap ? `<div class="pro-c02-cap">${cap}</div>` : ''}</div>`;
+    }
+
+    function svgNumberLine(opts) {
+      const w = 340, h = 152;
+      const xOf = (v) => 38 + ((v + 4) / 8) * 264;
+      let s = `<rect x="10" y="12" width="320" height="128" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.4"/>`;
+      s += `<text x="170" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">${escX(opts.title || 'Number Line')}</text>`;
+      const yL = 82;
+      s += `<line x1="22" y1="${yL}" x2="318" y2="${yL}" stroke="#475569" stroke-width="1.8"/>`;
+      s += `<polygon points="22,${yL} 29,${yL - 4} 29,${yL + 4}" fill="#475569"/>`;
+      s += `<polygon points="318,${yL} 311,${yL - 4} 311,${yL + 4}" fill="#475569"/>`;
+      for (let v = -4; v <= 4; v++) {
+        const px = xOf(v);
+        s += `<line x1="${px}" y1="${yL - 5}" x2="${px}" y2="${yL + 5}" stroke="#64748b" stroke-width="1.3"/>`;
+        s += `<text x="${px}" y="${yL + 21}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">${v}</text>`;
+      }
+      const xA = xOf(-3), xB = xOf(2);
+      if (opts.continuous) {
+        s += `<line x1="${xA}" y1="${yL}" x2="${xB}" y2="${yL}" stroke="#0f766e" stroke-width="5"/>`;
+      }
+      if (opts.discrete) {
+        [-2, -1, 0, 1, 2].forEach((iv) => {
+          s += `<circle cx="${xOf(iv)}" cy="${yL}" r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.4"/>`;
+        });
+      } else {
+        if (opts.showOpen !== false) {
+          s += `<circle cx="${xA}" cy="${yL}" r="6" fill="#ffffff" stroke="#dc2626" stroke-width="2.4"/>`;
+          s += `<text x="${xA}" y="${yL - 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">-3 ∉</text>`;
+        }
+        if (opts.showClosed) {
+          s += `<circle cx="${xB}" cy="${yL}" r="6" fill="#0f766e" stroke="#0f766e" stroke-width="2"/>`;
+          s += `<text x="${xB}" y="${yL - 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">2 ∈</text>`;
+        }
+      }
+      if (opts.subNote) {
+        s += `<text x="170" y="126" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">${escX(opts.subNote)}</text>`;
+      }
+      return `<div class="pro-c02-diag">${wrapSvg(w, h, s)}${opts.cap ? `<div class="pro-c02-cap">${opts.cap}</div>` : ''}</div>`;
+    }
+
+    function svgSubsetComp(stepIdx, cap) {
+      const w = 340, h = 184;
+      const shComp = stepIdx >= 1;
+      const id = ++_c02Seq;
+      let s = '';
+      if (shComp) {
+        s += `<defs><mask id="c02_cm_${id}"><rect x="16" y="14" width="308" height="156" fill="#fff"/><ellipse cx="148" cy="94" rx="88" ry="52" fill="#000"/></mask></defs>`;
+      }
+      s += `<rect x="16" y="14" width="308" height="156" rx="10" fill="#fffdf7" stroke="#1e293b" stroke-width="1.8"/>`;
+      if (shComp) {
+        s += `<rect x="16" y="14" width="308" height="156" rx="10" fill="#fecdd3" fill-opacity="0.55" mask="url(#c02_cm_${id})"/>`;
+      }
+      s += `<text x="26" y="34" font-size="14" font-style="italic" font-weight="700" fill="#0f172a">U</text>`;
+      // Outer A
+      s += `<ellipse cx="148" cy="94" rx="88" ry="52" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>`;
+      s += `<text x="72" y="60" font-size="14" font-style="italic" font-weight="700" fill="#1d4ed8">A</text>`;
+      // Subset B inside A
+      s += `<ellipse cx="170" cy="98" rx="44" ry="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>`;
+      s += `<text x="136" y="84" font-size="13" font-style="italic" font-weight="700" fill="#15803d">B</text>`;
+      s += `<text x="174" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">2, 5</text>`;
+      s += `<text x="96" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">3</text>`;
+      s += `<text x="108" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">7</text>`;
+      // Elements outside A (in A')
+      [[270, 56, '1'], [290, 86, '4'], [266, 120, '6'], [292, 144, '8']].forEach(([x, y, t]) => {
+        s += `<text x="${x}" y="${y}" text-anchor="middle" font-size="13.5" font-weight="700" fill="${shComp ? '#9f1239' : '#334155'}">${t}</text>`;
+      });
+      if (stepIdx >= 2) {
+        s += `<rect x="242" y="18" width="76" height="22" rx="6" fill="#be123c"/>`;
+        s += `<text x="280" y="29" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff">A' shaded</text>`;
+      }
+      return `<div class="pro-c02-diag">${wrapSvg(w, h, s)}${cap ? `<div class="pro-c02-cap">${cap}</div>` : ''}</div>`;
+    }
+
+    function svgVenn2Raw(opts) {
+      const id = ++_c02Seq;
+      const w = 320, h = 174;
+      const ux = 16, uy = 12, uw = 288, uh = 148;
+      const cxA = 124, cxB = 198, cy = 86, r = 52;
+      const lbls = opts.labels || ['A', 'B'];
+      const mask = opts.shade || [0, 0, 0, 0];
+      const shCol = opts.shadeColor || '#93c5fd';
+      const shOp = opts.shadeOp || '0.58';
+      let sh = '';
+      if (mask.some(Boolean)) {
+        sh += `<defs>
+          <circle id="c2a_${id}" cx="${cxA}" cy="${cy}" r="${r}"/>
+          <circle id="c2b_${id}" cx="${cxB}" cy="${cy}" r="${r}"/>
+          <clipPath id="c2ca_${id}"><use href="#c2a_${id}"/></clipPath>
+          <mask id="c2mo_${id}"><rect x="${ux}" y="${uy}" width="${uw}" height="${uh}" fill="#fff"/><use href="#c2a_${id}" fill="#000"/><use href="#c2b_${id}" fill="#000"/></mask>
+          <mask id="c2mab_${id}"><rect x="${ux}" y="${uy}" width="${uw}" height="${uh}" fill="#fff"/><use href="#c2b_${id}" fill="#000"/></mask>
+          <mask id="c2mba_${id}"><rect x="${ux}" y="${uy}" width="${uw}" height="${uh}" fill="#fff"/><use href="#c2a_${id}" fill="#000"/></mask>
+        </defs>`;
+        if (mask[0]) sh += `<rect x="${ux}" y="${uy}" width="${uw}" height="${uh}" fill="${shCol}" fill-opacity="${shOp}" mask="url(#c2mo_${id})"/>`;
+        if (mask[1]) sh += `<use href="#c2a_${id}" fill="${shCol}" fill-opacity="${shOp}" mask="url(#c2mab_${id})"/>`;
+        if (mask[2]) sh += `<use href="#c2b_${id}" fill="${shCol}" fill-opacity="${shOp}" mask="url(#c2mba_${id})"/>`;
+        if (mask[3]) sh += `<use href="#c2b_${id}" fill="${shCol}" fill-opacity="${shOp}" clip-path="url(#c2ca_${id})"/>`;
+      }
+      const stack = (x, arr) => {
+        if (!arr || !arr.length) return '';
+        const y0 = cy - ((arr.length - 1) * 16) / 2;
+        return arr.map((t, i) => `<text x="${x}" y="${y0 + i * 16}" text-anchor="middle" dominant-baseline="central" font-size="13.5" font-weight="700" fill="#0f172a">${escX(t)}</text>`).join('');
+      };
+      let txt = '';
+      txt += stack(94, opts.left);
+      txt += stack(161, opts.mid);
+      txt += stack(228, opts.right);
+      if (opts.out && opts.out.length) {
+        const ox = 276, oy0 = 56;
+        opts.out.forEach((t, i) => {
+          txt += `<text x="${ox}" y="${oy0 + i * 18}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">${escX(t)}</text>`;
+        });
+      }
+      return wrapSvg(w, h, `
+        <rect x="${ux}" y="${uy}" width="${uw}" height="${uh}" rx="8" fill="#fffdf7" stroke="#1e293b" stroke-width="1.7"/>
+        ${sh}
+        <circle cx="${cxA}" cy="${cy}" r="${r}" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+        <circle cx="${cxB}" cy="${cy}" r="${r}" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+        <text x="68" y="34" font-size="14" font-style="italic" font-weight="700" fill="#1d4ed8">${escX(lbls[0])}</text>
+        <text x="242" y="34" font-size="14" font-style="italic" font-weight="700" fill="#0f766e">${escX(lbls[1])}</text>
+        <text x="24" y="150" font-size="13.5" font-style="italic" font-weight="700" fill="#0f172a">${escX(opts.uLbl || 'U')}</text>
+        ${txt}
+        ${opts.tag ? `<rect x="192" y="132" width="106" height="22" rx="6" fill="#0f172a"/><text x="245" y="143" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff">${escX(opts.tag)}</text>` : ''}
+      `);
+    }
+
+    function svgVenn2(opts) {
+      return `<div class="pro-c02-diag">${svgVenn2Raw(opts)}${opts.cap ? `<div class="pro-c02-cap">${opts.cap}</div>` : ''}</div>`;
+    }
+
+    function svgVenn3(stepIdx, cap) {
+      const w = 340, h = 200;
+      const cxP = 142, cyP = 74, cxF = 200, cyF = 74, cxH = 171, cyH = 124, r = 46;
+      let s = `<rect x="14" y="10" width="312" height="180" rx="10" fill="#fffdf7" stroke="#1e293b" stroke-width="1.7"/>`;
+      s += `<circle cx="${cxP}" cy="${cyP}" r="${r}" fill="#eff6ff" fill-opacity="0.4" stroke="#2563eb" stroke-width="1.7"/>`;
+      s += `<circle cx="${cxF}" cy="${cyF}" r="${r}" fill="#ecfdf5" fill-opacity="0.4" stroke="#059669" stroke-width="1.7"/>`;
+      s += `<circle cx="${cxH}" cy="${cyH}" r="${r}" fill="#fef3c7" fill-opacity="0.4" stroke="#d97706" stroke-width="1.7"/>`;
+      s += `<text x="88" y="42" font-size="13.5" font-weight="700" fill="#1d4ed8">P (50)</text>`;
+      s += `<text x="220" y="42" font-size="13.5" font-weight="700" fill="#047857">F (60)</text>`;
+      s += `<text x="171" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">H (55)</text>`;
+      s += `<text x="24" y="28" font-size="12.5" font-weight="700" fill="#0f172a">U (90)</text>`;
+      // Center triple overlap (step 0+)
+      s += `<circle cx="171" cy="92" r="13" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>`;
+      s += `<text x="171" y="92" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="800" fill="#1e3a8a">20</text>`;
+      if (stepIdx >= 1) {
+        s += `<text x="171" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">10</text>`;
+        s += `<text x="200" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">10</text>`;
+        s += `<text x="142" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">x</text>`;
+      }
+      if (stepIdx >= 2) {
+        s += `<text x="116" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">20−x</text>`;
+        s += `<text x="226" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">20</text>`;
+        s += `<text x="171" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">25−x</text>`;
+      }
+      return `<div class="pro-c02-diag">${wrapSvg(w, h, s)}${cap ? `<div class="pro-c02-cap">${cap}</div>` : ''}</div>`;
+    }
+
+    function fixC02MathStr(str) {
+      if (typeof str !== 'string' || !str) return str;
+      let s = str;
+      // 1. Repair $\{x \mid$ x $\leqslant 5,\$, $x $\in \mathbb{Z}\}\$$ and $\{t \mid ... \mathbb{R}\}\$$ (note trailing \}\$$ has escaped \$ before $)
+      s = s.replace(/\$?\s*\\\{([a-zA-Z])\s*\\mid([\s\S]*?)\\\}(?:\\\$|\$)+/g, (_, v, body) => {
+        const clean = body.replace(/\\\$/g, '').replace(/\$/g, '').replace(/\s+/g, ' ').trim();
+        return '$\\{' + v + ' \\mid ' + clean + '\\}$';
+      });
+      // 2. Repair $\{1/3$, $\sqrt{2}$, $5\} \subseteq \mathbb{Q}$ (spurious $, $ inside escaped braces)
+      s = s.replace(/\$\\\{([^$\n{}]+)\$,\s*\$([^$\n]+?)\$,\s*\$([^$\n{}]+)\\\}/g, '$\\{$1, $2, $3\\}');
+      // 3. Repair unescaped set-builder {x $\mid$ ... $\in \mathbb{Z}^+$} and {x $| x \le 15$, x in $Z^+}$ (never match already-escaped \{)
+      s = s.replace(/(^|[^\\])\{([a-zA-Z])\s*(?:\$\s*(?:\||\\mid)\s*\$\s*|\$\s*\||(?:\||\\mid))([^\n{}]*(?:\{[A-Za-z0-9+]+\}[^\n{}]*)*)\}\$?/g, (_, pre, v, body) => {
+        const clean = body
+          .replace(/\$/g, '')
+          .replace(/(^|\s)in\b/g, '$1\\in')
+          .replace(/(^|[^A-Za-z\\])Z\^/g, '$1\\mathbb{Z}^')
+          .replace(/\s+/g, ' ')
+          .trim();
+        return pre + '$\\{' + v + ' \\mid ' + clean + '\\}$';
+      });
+      // 4. Repair broken unescaped {words $< 10}$ / {words $\le 10} / {multiples of $3 < 20$}
+      s = s.replace(/(^|[^\\])\{([A-Za-z][^$\n{}]{0,44})\$([^$\n{}]{1,28})\$?\}\$?/g, (_, pre, txt, cmp) => pre + '$\\{\\text{' + txt.trim() + ' } ' + cmp.trim() + '\\}$');
+      // 5. Repair \text{ $ or } glitches
+      s = s.replace(/\$\s*\\text\{\s*\$\s*or\s*\}\s*/g, '\\text{ or }');
+      s = s.replace(/\\text\{\s*or\s*\}\$/g, '\\text{ or }');
+      s = s.replace(/\$\s*\\text\{\s*\$\s*/g, '\\text{');
+      // 6. Repair any $\mathbb{Z}^+ = {1$, 2, 3} or $A = {2$, 5, 6} or $\cap B = {2$, 9}
+      s = s.replace(/(\$[^$\n]{0,36}=)\s*\{([^$\n{}]+)\$\s*,\s*([^}\n]+)\}/g, (_, lhs, first, rest) => lhs + ' \\{' + first.trim() + ', ' + rest.replace(/\$/g, '').trim() + '\\}$');
+      s = s.replace(/(\$[^$\n]{0,36}=)\s*\{([^$\n{}]+)\}/g, (_, lhs, inner) => lhs + ' \\{' + inner.trim() + '\\}$');
+      // 7. Repair dangling $ inside {1$, 2, 3} without leading =
+      s = s.replace(/(^|[^\\])\{([^$\n{}]+)\$\s*,\s*([^}\n]+)\}\$?/g, (_, pre, first, rest) => pre + '$\\{' + first.replace(/^\$/, '').trim() + ', ' + rest.replace(/\$/g, '').trim() + '\\}$');
+      // 8. Fix unescaped '}$ -> n(A) = 8$' / '$a $\subseteq B' / '$(ii) n(B)$' / '$n(A \cap$ B)'
+      s = s.replace(/\\\}\$\s*->\s*([^$\n]+)\$/g, '\\} \\Rightarrow $1$');
+      s = s.replace(/\$\s*([a-zA-Z0-9']+)\s*\$\s*\\subseteq/g, '$1 \\subseteq');
+      s = s.replace(/\$\((ii|iii|iv|v)\)\s*/g, '($1) $');
+      s = s.replace(/\$n\(([A-Z])\s*\\(cap|cup)\$\s*([A-Z])\)/g, '$n($1 \\$2 $3)$');
+      s = s.replace(/\$U\\\(([A-Z])\s*\\(cup|cap)\$\s*([A-Z])\)/g, '$U \\setminus ($1 \\$2 $3)$');
+      s = s.replace(/\$([A-Za-z]+)\s*\\(cup|cap)\s*\$/g, '$$$1 \\$2$$ ');
+      return s;
+    }
+
+    window.__MYP5_ENRICH_C02 = function enrichC02(topicsMap) {
+      if (!topicsMap || !topicsMap.C02 || !topicsMap.C02.types) return;
+      const c02 = topicsMap.C02;
+      const tp = c02.types;
+
+      if (tp.C02_2A && tp.C02_2A.ki) {
+        tp.C02_2A.ki.cases = [{
+          tab: 'Case 1 · Set Membership & Cardinality',
+          notation: [
+            { sym: '$A = \\{1, 2, 3, 6\\}$', def: 'Curly braces list elements of a set' },
+            { sym: '$2 \\in A$', def: '"is an element of"' },
+            { sym: '$5 \\notin A$', def: '"is NOT an element of"' },
+            { sym: '$n(A)$', def: 'Number of elements (cardinality)' },
+            { sym: '$\\emptyset$ or $\\{\\}$', def: 'Empty set ($n(\\emptyset)=0$)' },
+          ],
+          ex: 'Let $A = \\{\\text{factors of } 6\\}$. Test whether $2 \\in A$, $5 \\in A$, and find $n(A)$:',
+          steps: [
+            {
+              t: 'Step 1', d: 'Find positive factors of 6',
+              b: ['Rule|Factors of $6$ divide $6$ with no remainder: $1, 2, 3, 6$.'],
+              board: svgSetBox({ stage: 0, cap: 'Divisors of $6$: $1, 2, 3, 6$ (4 and 5 leave remainders)' }),
+            },
+            {
+              t: 'Step 2', d: 'List set A inside curly braces',
+              b: ['Roster|$A = \\{1, 2, 3, 6\\}$'],
+              board: svgSetBox({ stage: 1, cap: 'Set $A = \\{1, 2, 3, 6\\}$ placed inside universal set $U$' }),
+            },
+            {
+              t: 'Step 3', d: 'Test membership with ∈ and ∉',
+              b: ['Check|$2 \\in A$ (2 divides 6), while $5 \\notin A$ (5 does not divide 6).'],
+              board: svgSetBox({ stage: 1, testMem: true, cap: 'Inside circle: $2 \\in A$ · Outside circle: $5 \\notin A$' }),
+            },
+            {
+              t: 'Step 4', d: 'Count elements to find cardinality n(A)',
+              b: ['Count|$n(A) = 4$ (there are 4 distinct elements in $A$).'],
+              board: svgSetBox({ stage: 1, testMem: true, showCard: true, cap: 'Cardinality $n(A) = 4$' }),
+            },
+          ],
+        }];
+      }
+
+      if (tp.C02_2B && tp.C02_2B.ki) {
+        tp.C02_2B.ki.cases = [
+          {
+            tab: 'Case 1 · Classify Special Number Sets (ℕ, ℤ, ℚ, 𝕀, ℝ)',
+            notation: [
+              { sym: '$\\mathbb{N}$', def: 'Naturals $\\{0, 1, 2, 3, \\dots\\}$' },
+              { sym: '$\\mathbb{Z}$', def: 'Integers $\\{\\dots, -2, -1, 0, 1, 2, \\dots\\}$' },
+              { sym: '$\\mathbb{Q}$', def: 'Rationals ($\\frac{p}{q}$ with $p,q\\in\\mathbb{Z}, q\\ne 0$)' },
+              { sym: '$\\mathbb{I}$', def: 'Irrationals (non-repeating decimals: $\\sqrt{3}, \\pi$)' },
+              { sym: '$\\mathbb{R}$', def: 'All Real numbers ($\\mathbb{R} = \\mathbb{Q} \\cup \\mathbb{I}$)' },
+            ],
+            ex: 'Classify $-8$, $2\\frac{1}{3}$, and $\\sqrt{3}$ into $\\mathbb{N}, \\mathbb{Z}, \\mathbb{Q}, \\mathbb{I}, \\mathbb{R}$:',
+            steps: [
+              {
+                t: 'Step 1', d: 'Map the nested hierarchy N ⊂ Z ⊂ Q ⊂ R',
+                b: ['Rule|Notice $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R}$, and $\\mathbb{R}$ splits into $\\mathbb{Q}$ and $\\mathbb{I}$.'],
+                board: svgNumberSets({ highlight: 'R', showNeg8: false, showFrac: false, showSurd: false, cap: 'Hierarchy: $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R}$, alongside $\\mathbb{I}$' }),
+              },
+              {
+                t: 'Step 2', d: 'Classify -8 (negative whole number)',
+                b: ['Result|$-8 \\notin \\mathbb{N}$, but $-8 \\in \\mathbb{Z}$, $-8 = \\frac{-8}{1} \\in \\mathbb{Q}$, and $-8 \\in \\mathbb{R}$.'],
+                board: svgNumberSets({ highlight: 'Z', showNeg8: true, showFrac: false, showSurd: false, cap: '$-8 \\in \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R}$ (not in $\\mathbb{N}$)' }),
+              },
+              {
+                t: 'Step 3', d: 'Classify 2⅓ as a fraction p/q',
+                b: ['Result|$2\\frac{1}{3} = \\frac{7}{3} \\in \\mathbb{Q}$ and $\\mathbb{R}$ (since it is not whole, $2\\frac{1}{3} \\notin \\mathbb{Z}$).'],
+                board: svgNumberSets({ highlight: 'Q', showNeg8: true, showFrac: true, showSurd: false, cap: '$2\\frac{1}{3} = \\frac{7}{3} \\in \\mathbb{Q} \\subset \\mathbb{R}$' }),
+              },
+              {
+                t: 'Step 4', d: 'Classify √3 (non-terminating, non-repeating)',
+                b: ['Result|$\\sqrt{3} \\approx 1.73205\\dots \\notin \\mathbb{Q} \\Rightarrow \\sqrt{3} \\in \\mathbb{I}$ and $\\sqrt{3} \\in \\mathbb{R}$.'],
+                board: svgNumberSets({ highlight: 'I', showNeg8: true, showFrac: true, showSurd: true, cap: '$\\sqrt{3} \\in \\mathbb{I}$ and $\\mathbb{R}$' }),
+              },
+            ],
+          },
+          {
+            tab: 'Case 2 · Recurring Decimals → p/q ∈ ℚ',
+            notation: [
+              { sym: 'Why in 2B?', def: 'Proves every recurring decimal is Rational ($\\in \\mathbb{Q}$) because it equals $\\frac{p}{q}$' },
+              { sym: '$0.\\overline{36} = 0.363636\\dots$', def: '2 repeating digits ($k=2$)' },
+              { sym: '$10^k x - x$', def: 'Multiply by $10^k$ to cancel the infinite tail' },
+            ],
+            ex: 'Show that $0.363636\\dots \\in \\mathbb{Q}$ by converting it to a simplified fraction $\\frac{p}{q}$:',
+            steps: [
+              {
+                t: 'Step 1', d: 'Set x equal to the recurring decimal',
+                b: ['Eq|Let $x = 0.363636\\dots$ (repeating block length $k = 2$).'],
+                board: svgRecurringAlign(0, 'Let $x = 0.363636\\dots$ ($k=2$ repeating digits)'),
+              },
+              {
+                t: 'Step 2', d: 'Multiply both sides by 10² = 100',
+                b: ['Align|$100x = 36.363636\\dots$ so the decimal tails match identically.'],
+                board: svgRecurringAlign(1, 'Both $100x$ and $x$ share the identical $.363636\\dots$ tail'),
+              },
+              {
+                t: 'Step 3', d: 'Subtract to cancel the infinite tail',
+                b: ['Sub|$100x - x = 36.3636\\dots - 0.3636\\dots \\Rightarrow 99x = 36$.'],
+                board: svgRecurringAlign(2, 'Infinite tails cancel: $99x = 36$'),
+              },
+              {
+                t: 'Step 4', d: 'Simplify fraction to verify x ∈ Q',
+                b: ['Ans|$x = \\frac{36}{99} = \\frac{4}{11} \\in \\mathbb{Q}$ (lowest terms).'],
+                board: svgRecurringAlign(3, '$0.\\overline{36} = \\frac{4}{11} \\in \\mathbb{Q}$'),
+              },
+            ],
+          },
+        ];
+      }
+
+      if (tp.C02_2C && tp.C02_2C.ki) {
+        tp.C02_2C.ki.cases = [
+          {
+            tab: 'Case 1 · Read Set-Builder Interval Notation',
+            notation: [
+              { sym: '$\\{x \\mid \\dots\\}$', def: '"The set of all $x$ such that..."' },
+              { sym: '$< \\text{ or } >$', def: 'Strict inequality (endpoint excluded, $\\circ$)' },
+              { sym: '$\\le \\text{ or } \\ge$', def: 'Inclusive inequality (endpoint included, $\\bullet$)' },
+              { sym: '$x \\in \\mathbb{R}$', def: 'Default domain if not stated after comma' },
+            ],
+            ex: 'Explain the meaning of $\\{x \\mid -3 < x \\le 2\\}$:',
+            steps: [
+              {
+                t: 'Step 1', d: 'Check the variable and domain',
+                b: ['Domain|No domain is written after the bar $|$, so $x \\in \\mathbb{R}$ (all real numbers) is assumed.'],
+                board: svgNumberLine({ title: 'Domain: x ∈ ℝ (continuous real line)', continuous: false, showOpen: false, showClosed: false, cap: 'Default domain is all real numbers $x \\in \\mathbb{R}$' }),
+              },
+              {
+                t: 'Step 2', d: 'Read the lower and upper bounds',
+                b: ['Bounds|$-3 < x$ means strictly greater than $-3$ (open $\\circ$); $x \\le 2$ includes $2$ (solid $\\bullet$).'],
+                board: svgNumberLine({ title: 'Strict −3 (open ○) · Inclusive 2 (solid ●)', continuous: false, showOpen: true, showClosed: true, cap: '$-3 \\notin \\text{set}$ (open $\\circ$), $2 \\in \\text{set}$ (closed $\\bullet$)' }),
+              },
+              {
+                t: 'Step 3', d: 'State the full English reading',
+                b: ['Meaning|"The set of all real numbers $x$ such that $-3 < x \\le 2$."'],
+                board: svgNumberLine({ title: '{x | −3 < x ≤ 2, x ∈ ℝ}', continuous: true, showOpen: true, showClosed: true, cap: 'All real values between $-3$ (excluded) and $2$ (included)' }),
+              },
+            ],
+          },
+          {
+            tab: 'Case 2 · Sketch Continuous vs Discrete Lines',
+            notation: [
+              { sym: '$\\circ$ Open', def: 'Excluded endpoint ($<$ or $>$)' },
+              { sym: '$\\bullet$ Solid', def: 'Included endpoint ($\\le$ or $\\ge$)' },
+              { sym: '$x \\in \\mathbb{R}$ vs $x \\in \\mathbb{Z}$', def: 'Solid bar ($\\mathbb{R}$) vs separate integer dots ($\\mathbb{Z}$)' },
+            ],
+            ex: 'Graph $\\{x \\mid -3 < x \\le 2, \\, x \\in \\mathbb{R}\\}$ and compare with $x \\in \\mathbb{Z}$:',
+            steps: [
+              {
+                t: 'Step 1', d: 'Mark boundary circles at -3 and 2',
+                b: ['Endpoints|Open circle $\\circ$ at $-3$, solid dot $\\bullet$ at $2$.'],
+                board: svgNumberLine({ title: 'Step 1: Mark endpoints −3 (○) and 2 (●)', continuous: false, showOpen: true, showClosed: true, cap: 'Open $\\circ$ excludes $-3$; closed $\\bullet$ includes $2$' }),
+              },
+              {
+                t: 'Step 2', d: 'Connect continuously because x ∈ R',
+                b: ['Line|Shade the continuous segment between $-3$ and $2$ for $x \\in \\mathbb{R}$.'],
+                board: svgNumberLine({ title: 'Continuous: {x | −3 < x ≤ 2, x ∈ ℝ}', continuous: true, showOpen: true, showClosed: true, cap: 'Continuous segment includes fractions/irrationals in $(-3, 2]$' }),
+              },
+              {
+                t: 'Step 3', d: 'Compare if domain were integers x ∈ Z',
+                b: ['Compare|If $x \\in \\mathbb{Z}$, only plot discrete integer dots $\\{-2, -1, 0, 1, 2\\}$.'],
+                board: svgNumberLine({ title: 'Compare Discrete: {x | −3 < x ≤ 2, x ∈ ℤ}', discrete: true, subNote: 'Discrete dots: {−2, −1, 0, 1, 2}', cap: 'Discrete domain $\\mathbb{Z}$ gives separate points $\\{-2,-1,0,1,2\\}$' }),
+              },
+            ],
+          },
+        ];
+      }
+
+      if (tp.C02_2D && tp.C02_2D.ki) {
+        tp.C02_2D.ki.cases = [{
+          tab: 'Case 1 · Subsets (⊆) & Complements (A\')',
+          notation: [
+            { sym: '$U$', def: 'Universal set (all elements considered)' },
+            { sym: '$B \\subseteq A$', def: 'Subset: every element of $B$ is in $A$' },
+            { sym: "$A'$", def: 'Complement: elements of $U$ NOT in $A$' },
+            { sym: "$n(A) + n(A') = n(U)$", def: '$A$ and $A\'$ partition $U$' },
+          ],
+          ex: "Let $U = \\{1,2,3,4,5,6,7,8\\}$, $A = \\{2,3,5,7\\}$, $B = \\{2,5\\}$. Test $B \\subseteq A$ and find $A'$:",
+          steps: [
+            {
+              t: 'Step 1', d: 'Test whether B is a subset of A',
+              b: ['Subset|Both $2 \\in A$ and $5 \\in A$, so every element of $B$ lies inside $A \\Rightarrow B \\subseteq A$.'],
+              board: svgSubsetComp(0, 'Set $B = \\{2,5\\}$ sits completely inside $A = \\{2,3,5,7\\} \\Rightarrow B \\subseteq A$'),
+            },
+            {
+              t: 'Step 2', d: 'Find elements in U outside A',
+              b: ['Outside|Removing $A = \\{2,3,5,7\\}$ from $U = \\{1..8\\}$ leaves $\\{1, 4, 6, 8\\}$.'],
+              board: svgSubsetComp(1, 'Elements in $U$ outside $A$: $1, 4, 6, 8$'),
+            },
+            {
+              t: 'Step 3', d: 'Write complement A\' & check totals',
+              b: ['Check|"$A\' = \\{1, 4, 6, 8\\}$. Check: $n(A) + n(A\') = 4 + 4 = 8 = n(U)$."'.replace(/^"|"$/g, '')],
+              board: svgSubsetComp(2, "$A' = \\{1, 4, 6, 8\\}$ and $n(A)+n(A')=8=n(U)$"),
+            },
+          ],
+        }];
+      }
+
+      if (tp.C02_2E && tp.C02_2E.ki) {
+        tp.C02_2E.ki.cases = [{
+          tab: 'Case 1 · Build a Venn Diagram (Center Outward)',
+          notation: [
+            { sym: '$U$', def: 'Outer rectangle bounding all elements' },
+            { sym: '$A \\cap B$', def: 'Fill shared middle overlap FIRST' },
+            { sym: '$(A \\cup B)\'$', def: 'Remaining elements go outside both circles' },
+          ],
+          ex: 'Draw a Venn diagram for $U = \\{1..10\\}$, $A = \\{\\text{primes} \\le 10\\} = \\{2,3,5,7\\}$, $B = \\{\\text{odd} \\le 10\\} = \\{1,3,5,7,9\\}$:',
+          steps: [
+            {
+              t: 'Step 1', d: 'Fill the shared intersection A ∩ B first',
+              b: ['Overlap|Common elements in both $A$ and $B$: $\\{3, 5, 7\\} \\rightarrow$ middle lens.'],
+              board: svgVenn2({ shade: [0, 0, 0, 1], shadeColor: '#fde68a', mid: ['3, 5, 7'], cap: 'Step 1: Place $A \\cap B = \\{3, 5, 7\\}$ in the overlap first' }),
+            },
+            {
+              t: 'Step 2', d: 'Fill A-only (left crescent)',
+              b: ['A only|Elements in $A$ not in $B$: $\\{2\\}$.'],
+              board: svgVenn2({ shade: [0, 1, 0, 0], shadeColor: '#bfdbfe', left: ['2'], mid: ['3, 5, 7'], cap: 'Step 2: Remaining in $A$: $\\{2\\}$' }),
+            },
+            {
+              t: 'Step 3', d: 'Fill B-only (right crescent)',
+              b: ['B only|Elements in $B$ not in $A$: $\\{1, 9\\}$.'],
+              board: svgVenn2({ shade: [0, 0, 1, 0], shadeColor: '#a7f3d0', left: ['2'], mid: ['3, 5, 7'], right: ['1, 9'], cap: 'Step 3: Remaining in $B$: $\\{1, 9\\}$' }),
+            },
+            {
+              t: 'Step 4', d: 'Place remaining elements of U outside',
+              b: ['Outside|Even non-primes in $U$: $\\{4, 6, 8, 10\\}$. Total $= 1+3+2+4 = 10$ elements.'],
+              board: svgVenn2({ shade: [1, 0, 0, 0], shadeColor: '#e2e8f0', left: ['2'], mid: ['3, 5, 7'], right: ['1, 9'], out: ['4, 6', '8, 10'], cap: 'Step 4: Place $\\{4, 6, 8, 10\\}$ outside both circles' }),
+            },
+          ],
+        }];
+      }
+
+      if (tp.C02_2F && tp.C02_2F.ki) {
+        tp.C02_2F.ki.cases = [
+          {
+            tab: 'Case 1 · Union (∪) & Intersection (∩)',
+            notation: [
+              { sym: '$A \\cap B$', def: 'Intersection: in BOTH $A$ AND $B$' },
+              { sym: '$A \\cup B$', def: 'Union: in $A$ OR $B$ (or both)' },
+              { sym: '$A \\cap B = \\emptyset$', def: 'Disjoint sets (no overlap)' },
+            ],
+            ex: 'Let $A = \\{2,3,5,7\\}$ and $B = \\{1,2,4,6,7\\}$. Find $A \\cap B$ and $A \\cup B$:',
+            steps: [
+              {
+                t: 'Step 1', d: 'Locate overlapping & unique elements',
+                b: ['Place|Common elements: $\\{2, 7\\}$; $A$-only: $\\{3, 5\\}$; $B$-only: $\\{1, 4, 6\\}$.'],
+                board: svgVenn2({ left: ['3, 5'], mid: ['2, 7'], right: ['1, 4, 6'], cap: 'Place elements into their 3 regions' }),
+              },
+              {
+                t: 'Step 2', d: 'Read A ∩ B (center overlap only)',
+                b: ['Intersection|$A \\cap B = \\{2, 7\\}$ (elements inside BOTH circles).'],
+                board: svgVenn2({ shade: [0, 0, 0, 1], shadeColor: '#fda4af', left: ['3, 5'], mid: ['2, 7'], right: ['1, 4, 6'], tag: 'A ∩ B = {2, 7}', cap: 'Shaded overlap: $A \\cap B = \\{2, 7\\}$' }),
+              },
+              {
+                t: 'Step 3', d: 'Read A ∪ B (entire two-circle region)',
+                b: ['Union|$A \\cup B = \\{1, 2, 3, 4, 5, 6, 7\\}$ (combine all elements across both circles).'],
+                board: svgVenn2({ shade: [0, 1, 1, 1], shadeColor: '#93c5fd', left: ['3, 5'], mid: ['2, 7'], right: ['1, 4, 6'], tag: 'A ∪ B (7)', cap: 'Shaded union: $A \\cup B = \\{1, 2, 3, 4, 5, 6, 7\\}$' }),
+              },
+            ],
+          },
+          {
+            tab: 'Case 2 · Shade Compound Regions (e.g. A\' ∩ B)',
+            notation: [
+              { sym: "$A'$", def: 'Everything OUTSIDE circle $A$' },
+              { sym: '$\\cap$ (AND)', def: 'Keep only where BOTH shadings overlap' },
+              { sym: '$\\cup$ (OR)', def: 'Keep everything covered by EITHER shading' },
+            ],
+            ex: "Shade the region representing $A' \\cap B$:",
+            steps: [
+              {
+                t: 'Step 1', d: "First visualize A' (outside circle A)",
+                b: ['Part 1|$A\'$ consists of $B$-only plus the outer region outside both circles.'],
+                board: svgVenn2({ shade: [1, 0, 1, 0], shadeColor: '#cbd5e1', tag: "A' (outside A)", cap: "Region $A'$: everything outside circle $A$" }),
+              },
+              {
+                t: 'Step 2', d: 'Next visualize circle B',
+                b: ['Part 2|$B$ consists of $(A \\cap B)$ plus $B$-only.'],
+                board: svgVenn2({ shade: [0, 0, 1, 1], shadeColor: '#bae6fd', tag: 'Set B', cap: 'Circle $B$: both $B$-only and $(A \\cap B)$' }),
+              },
+              {
+                t: 'Step 3', d: "Take intersection (A' AND B)",
+                b: ['Result|Only the right crescent ($B$ excluding $A$) is in both $A\'$ and $B$.'],
+                board: svgVenn2({ shade: [0, 0, 1, 0], shadeColor: '#10b981', tag: "A' ∩ B", cap: "Final region $A' \\cap B$: $B$ only (right crescent)" }),
+              },
+            ],
+          },
+        ];
+      }
+
+      if (tp.C02_2G && tp.C02_2G.ki) {
+        tp.C02_2G.ki.cases = [{
+          tab: 'Case 1 · Numbers in Regions & Addition Rule',
+          notation: [
+            { sym: '$n(P \\cup Q) = n(P)+n(Q)-n(P \\cap Q)$', def: 'Addition rule (subtract overlap once)' },
+            { sym: '$n(P\\text{ only}) = n(P) - n(P \\cap Q)$', def: 'Left crescent count' },
+            { sym: "$n(\\text{neither}) = n(U) - n(P \\cup Q)$", def: 'Outside both circles' },
+          ],
+          ex: 'Given $n(U)=25$, $n(P)=10$, $n(Q)=12$, and $n(P \\cap Q)=3$. Find $n(P \\cup Q)$ and $n(P \\text{ only})$:',
+          steps: [
+            {
+              t: 'Step 1', d: 'Put overlap n(P ∩ Q) = 3 in center',
+              b: ['Center|Start inside: $n(P \\cap Q) = 3$. Subtract from each circle: $P$-only $= 10-3=7$, $Q$-only $= 12-3=9$.'],
+              board: svgVenn2({ labels: ['P', 'Q'], shade: [0, 0, 0, 1], shadeColor: '#fde68a', left: ['7'], mid: ['3'], right: ['9'], uLbl: 'U (25)', cap: 'Inner counts: $P$-only $= 7$, both $= 3$, $Q$-only $= 9$' }),
+            },
+            {
+              t: 'Step 2', d: 'Apply Addition Rule for n(P ∪ Q)',
+              b: ['Rule|$n(P \\cup Q) = n(P) + n(Q) - n(P \\cap Q) = 10 + 12 - 3 = 19$ (same as $7+3+9=19$).'],
+              board: svgVenn2({ labels: ['P', 'Q'], shade: [0, 1, 1, 1], shadeColor: '#93c5fd', left: ['7'], mid: ['3'], right: ['9'], uLbl: 'U (25)', tag: 'n(P∪Q) = 19', cap: '$n(P \\cup Q) = 7 + 3 + 9 = 19$' }),
+            },
+            {
+              t: 'Step 3', d: 'Find neither = n(U) − n(P ∪ Q)',
+              b: ['Outer|$n(\\text{neither}) = 25 - 19 = 6$.'],
+              board: svgVenn2({ labels: ['P', 'Q'], shade: [1, 0, 0, 0], shadeColor: '#fecdd3', left: ['7'], mid: ['3'], right: ['9'], out: ['6'], uLbl: 'U (25)', tag: 'Outside = 6', cap: 'Outside count $= 25 - 19 = 6$' }),
+            },
+          ],
+        }];
+      }
+
+      if (tp.C02_2H && tp.C02_2H.ki) {
+        tp.C02_2H.ki.cases = [
+          {
+            tab: 'Case 1 · Two-Set Word Problem',
+            notation: [
+              { sym: 'Center First', def: 'Always write the "both" overlap ($15$) before subtracting' },
+              { sym: 'Total $P$ vs $P$ only', def: '19 study $P$ includes the 15 studying both' },
+              { sym: 'Check $= n(U)$', def: 'Sum of all 4 regions must equal 30' },
+            ],
+            ex: 'In a class of 30 students, 19 study Physics ($P$), 17 study Chemistry ($C$), and 15 study both. Find how many study neither:',
+            steps: [
+              {
+                t: 'Step 1', d: 'Fill the overlap (both P and C = 15)',
+                b: ['Both|$n(P \\cap C) = 15$ goes into the intersection first.'],
+                board: svgVenn2({ labels: ['Physics (19)', 'Chem (17)'], shade: [0, 0, 0, 1], shadeColor: '#fde68a', mid: ['15'], uLbl: 'U (30)', cap: 'Start with intersection: $15$ students study both' }),
+              },
+              {
+                t: 'Step 2', d: 'Subtract 15 to find P-only and C-only',
+                b: ['Only|Physics only $= 19 - 15 = 4$; Chemistry only $= 17 - 15 = 2$.'],
+                board: svgVenn2({ labels: ['P (19)', 'C (17)'], shade: [0, 1, 1, 0], shadeColor: '#bae6fd', left: ['4'], mid: ['15'], right: ['2'], uLbl: 'U (30)', cap: 'Single subjects: $P$-only $= 4$, $C$-only $= 2$' }),
+              },
+              {
+                t: 'Step 3', d: 'Subtract union from class total 30',
+                b: ['Neither|$n(P \\cup C) = 4 + 15 + 2 = 21 \\Rightarrow \\text{Neither} = 30 - 21 = 9$.'],
+                board: svgVenn2({ labels: ['P (19)', 'C (17)'], shade: [1, 0, 0, 0], shadeColor: '#fecdd3', left: ['4'], mid: ['15'], right: ['2'], out: ['9'], uLbl: 'U (30)', tag: 'Neither = 9', cap: '$30 - (4 + 15 + 2) = 9$ students study neither' }),
+              },
+            ],
+          },
+          {
+            tab: 'Case 2 · Three-Set Survey (Region by Region)',
+            notation: [
+              { sym: '$n(P \\cap F \\cap H) = 20$', def: 'Fill the central 3-circle core FIRST' },
+              { sym: '"$P$ and $F$" vs "$P$ and $F$ only"', def: '"both" total ($30$) includes the $20$ core $\\Rightarrow 30-20=10$' },
+              { sym: 'Use $x$ for unknowns', def: 'Express remaining single regions in terms of $x$ and sum to $n(U)$' },
+            ],
+            ex: '90 students study Physics ($P:50$), French ($F:60$), History ($H:55$). 30 study $P \\& F$, 10 study $F \\& H$ only, 20 study all three. Find $x = n(P \\& H \\text{ only})$:',
+            steps: [
+              {
+                t: 'Step 1', d: 'Place the triple intersection (20) first',
+                b: ['Core|Center region $n(P \\cap F \\cap H) = 20$.'],
+                board: svgVenn3(0, 'Fill center 3-way core $= 20$ first'),
+              },
+              {
+                t: 'Step 2', d: 'Fill the 3 pairwise-only lenses',
+                b: ['Pairs|$P\\&F\\text{ only} = 30-20 = 10$; $F\\&H\\text{ only} = 10$ (given); let $P\\&H\\text{ only} = x$.'],
+                board: svgVenn3(1, '$P\\&F$-only $=10$, $F\\&H$-only $=10$, $P\\&H$-only $=x$'),
+              },
+              {
+                t: 'Step 3', d: 'Fill outer single regions & equate total = 90',
+                b: ['Solve|$F\\text{-only}=60-(10+20+10)=20$; $P\\text{-only}=20-x$; $H\\text{-only}=25-x$. Sum $= 105 - x = 90 \\Rightarrow x = 15$.'],
+                board: svgVenn3(2, 'Total $= (20-x)+10+20+x+20+10+(25-x) = 90 \\Rightarrow x = 15$'),
+              },
+            ],
+          },
+        ];
+      }
+
+      if (tp.C02_2I && tp.C02_2I.ki) {
+        tp.C02_2I.ki.cases = [{
+          tab: 'Case 1 · Prove Identities (Algebra + Venn)',
+          notation: [
+            { sym: 'Distributive', def: '$A \\cup (B \\cap C) = (A \\cup B) \\cap (A \\cup C)$' },
+            { sym: 'Complement', def: '$A \\cup A\' = U$ and $A \\cap A\' = \\emptyset$' },
+            { sym: 'Identity', def: '$X \\cap U = X$ and $X \\cup \\emptyset = X$' },
+          ],
+          ex: "Show that $A \\cup (B \\cap A') = A \\cup B$:",
+          steps: [
+            {
+              t: 'Step 1', d: "Start from LHS & shade B ∩ A'",
+              b: ['LHS|$\\text{LHS} = A \\cup (B \\cap A\')$. Notice $B \\cap A\'$ is the right crescent ($B$ only).'],
+              board: svgVenn2({ shade: [0, 0, 1, 0], shadeColor: '#fde68a', tag: "B ∩ A'", cap: "First part: $B \\cap A'$ ($B$-only crescent)" }),
+            },
+            {
+              t: 'Step 2', d: 'Apply Distributive Law',
+              b: ['Dist|$A \\cup (B \\cap A\') = (A \\cup B) \\cap (A \\cup A\')$.'],
+              board: `<div class="pro-c02-diag"><div class="pro-c02-dual">${svgVenn2Raw({ shade: [0, 1, 1, 1], shadeColor: '#93c5fd', tag: 'A ∪ B' })}${svgVenn2Raw({ shade: [1, 1, 1, 1], shadeColor: '#bbf7d0', tag: "A ∪ A' = U" })}</div><div class="pro-c02-cap">$(A \\cup B) \\cap (A \\cup A\')$</div></div>`,
+            },
+            {
+              t: 'Step 3', d: "Apply Complement Law (A ∪ A' = U)",
+              b: ['Comp|Since $A \\cup A\' = U$, expression simplifies to $(A \\cup B) \\cap U$.'],
+              board: svgVenn2({ shade: [0, 1, 1, 1], shadeColor: '#93c5fd', tag: '(A ∪ B) ∩ U', cap: 'Intersecting $(A \\cup B)$ with universal set $U$ leaves $A \\cup B$' }),
+            },
+            {
+              t: 'Step 4', d: 'Apply Identity Law → LHS = RHS (Proved)',
+              b: ['Identity|$(A \\cup B) \\cap U = A \\cup B = \\text{RHS}$ (Proved!).'],
+              board: `<div class="pro-c02-diag"><div class="pro-c02-dual">${svgVenn2Raw({ shade: [0, 1, 1, 1], shadeColor: '#6ee7b7', tag: "LHS: A∪(B∩A')" })}${svgVenn2Raw({ shade: [0, 1, 1, 1], shadeColor: '#6ee7b7', tag: 'RHS: A ∪ B' })}</div><div class="pro-c02-cap">Visual check confirms $\\text{LHS} = A \\cup B = \\text{RHS}$!</div></div>`,
+            },
+          ],
+        }];
+      }
+
+      // Sanitize broken braces/dollars in all C02 questions (Try it + Practise + Review)
+      if (!c02.__c02Fixed) {
+        c02.__c02Fixed = true;
+        const cleanQ = (q) => {
+          if (!q || typeof q !== 'object') return;
+          if (typeof q.stem === 'string') q.stem = fixC02MathStr(q.stem);
+          if (Array.isArray(q.eqs)) q.eqs = q.eqs.map(fixC02MathStr);
+          if (Array.isArray(q.hints)) q.hints = q.hints.map(fixC02MathStr);
+          if (Array.isArray(q.sol)) q.sol = q.sol.map(fixC02MathStr);
+          if (Array.isArray(q.opts)) q.opts = q.opts.map(fixC02MathStr);
+          if (typeof q.hint === 'string') q.hint = fixC02MathStr(q.hint);
+          if (typeof q.key === 'string') q.key = fixC02MathStr(q.key);
+        };
+        if (Array.isArray(c02.qs)) c02.qs.forEach(cleanQ);
+        if (Array.isArray(c02.own)) c02.own.forEach(cleanQ);
+      }
+    };
+  })();
+
+  if (window.__MYP5_ENRICH_C02) { window.__MYP5_ENRICH_C02(window.MYP5_EXTRA_TOPICS); window.__MYP5_ENRICH_C02(window.SAT && window.SAT.topics); }
   builtTopicIds().forEach(hydrateTopicQuestions);
 
   (function initProVectorFigs() {
@@ -14120,6 +14919,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (needSave) { save(); paintSide(); }
 
         const curCase = cases[activeCase] || cases[0], steps = curCase.steps || [];
+        const notationHTML = (curCase && Array.isArray(curCase.notation) && curCase.notation.length) ? '<div class="pro-notation-bar"><span class="pro-not-hd">📘 Key Notation &amp; Concept</span><div class="pro-not-chips">' + curCase.notation.map((it) => '<span class="pro-not-chip"><span class="pro-not-sym">' + M(it.sym) + '</span><span class="pro-not-def">' + M(it.def) + '</span></span>').join('') + '</div></div>' : '';
         window.__STUDIO_OPEN_THEORY = (ci) => { openTheoryStudioModal(ci != null ? ci : activeCase); return true; };
         if (window.__STUDIO_ON_FOCUS) window.__STUDIO_ON_FOCUS({ mode: 'learn', topic: curTopic, skill: code, caseIdx: activeCase, qRef: '' });
         k = Math.max(0, Math.min(steps.length - 1, k));
@@ -14128,7 +14928,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const theoryHTML = theoryBarHTML(curCase, activeCase);
 
         if (baseGraph || hasBoardVis || curCase.dragQuad) {
-          kc.innerHTML = `${stageBarHTML('')}${theoryHTML}<div class="exb"><span class="t">EXAMPLE</span><span class="ex-txt">${M(curCase.ex)}</span></div><div class="we-vis-grid stage-mid"><div class="we-vis-pane" id="we-vis-pane"></div><div class="board is-we-board we-steps-pane" id="we-steps-pane"></div></div>`;
+          kc.innerHTML = `${stageBarHTML('')}${theoryHTML}${notationHTML}<div class="exb"><span class="t">EXAMPLE</span><span class="ex-txt">${M(curCase.ex)}</span></div><div class="we-vis-grid stage-mid"><div class="we-vis-pane" id="we-vis-pane"></div><div class="board is-we-board we-steps-pane" id="we-steps-pane"></div></div>`;
           bindStageBar(kc);
           paintTabs();
           const visPane = $('#we-vis-pane', kc), stepsPane = $('#we-steps-pane', kc);
@@ -14188,7 +14988,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           return;
         }
 
-        kc.innerHTML = `${stageBarHTML('')}${theoryHTML}<div class="exb"><span class="t">EXAMPLE</span><span class="ex-txt">${M(curCase.ex)}</span></div><div class="kig stage-mid"><div class="ksl is-we-ksl"></div><div class="ki-right"><div class="board is-we-board"></div></div></div>`;
+        kc.innerHTML = `${stageBarHTML('')}${theoryHTML}${notationHTML}<div class="exb"><span class="t">EXAMPLE</span><span class="ex-txt">${M(curCase.ex)}</span></div><div class="kig stage-mid"><div class="ksl is-we-ksl"></div><div class="ki-right"><div class="board is-we-board"></div></div></div>`;
         bindStageBar(kc);
         paintTabs();
         const ksl = $('.ksl', kc), board = $('.board', kc);
@@ -19937,8 +20737,13 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
       return true;
     });
+    const lastPick = window.__mxLastPicked || '';
     const detailChaps = useFastGrid
-      ? filteredChaps.filter((c) => openChaps.has(c.tid)).sort((a, b) => ((b.chOk + b.chMiss) > 0 ? 1 : 0) - ((a.chOk + a.chMiss) > 0 ? 1 : 0))
+      ? filteredChaps.filter((c) => openChaps.has(c.tid)).sort((a, b) => {
+          if (a.tid === lastPick && b.tid !== lastPick) return -1;
+          if (b.tid === lastPick && a.tid !== lastPick) return 1;
+          return ((b.chOk + b.chMiss) > 0 ? 1 : 0) - ((a.chOk + a.chMiss) > 0 ? 1 : 0);
+        })
       : filteredChaps;
 
     let totQ = 0, totOk = 0, totMiss = 0, totTodo = 0, totWeakSum = 0;
@@ -20197,13 +21002,51 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       b.onclick = () => {
         const tid = b.dataset.mxPickchap;
         if (!tid) return;
-        if (openChaps.has(tid)) openChaps.delete(tid);
-        else openChaps.add(tid);
+        if (openChaps.size === 1 && openChaps.has(tid)) {
+          openChaps.delete(tid);
+          window.__mxLastPicked = '';
+        } else {
+          openChaps.clear();
+          openChaps.add(tid);
+          window.__mxLastPicked = tid;
+        }
         refreshMxHost();
+        if (openChaps.has(tid)) {
+          setTimeout(() => {
+            const el = document.querySelector('.pt-mx-chap[data-mx-chap="' + tid + '"]');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 60);
+        }
       };
     });
     const closeAllBtn = rootEl.querySelector('[data-mx-closeall]');
-    if (closeAllBtn) closeAllBtn.onclick = () => { openChaps.clear(); refreshMxHost(); };
+    if (closeAllBtn) closeAllBtn.onclick = () => { openChaps.clear(); window.__mxLastPicked = ''; refreshMxHost(); };
+    rootEl.querySelectorAll('.pt-mx-chap[data-mx-chap]').forEach((det) => {
+      const tid = det.dataset.mxChap;
+      const rightBox = det.querySelector('summary .pt-mx-chap-r');
+      if (!tid || !rightBox || rightBox.querySelector('.st-mx-live-btn')) return;
+      const td = (D && D.topics && D.topics[tid]) || (window.MYP5_EXTRA_TOPICS && window.MYP5_EXTRA_TOPICS[tid]) || null;
+      const firstSkill = (td && Array.isArray(td.lessons) && td.lessons[0] && Array.isArray(td.lessons[0].types) && td.lessons[0].types[0])
+        || (td && td.types && Object.keys(td.types)[0])
+        || '';
+      if (!firstSkill) return;
+      const liveBtn = document.createElement('button');
+      liveBtn.type = 'button';
+      liveBtn.className = 'btn pill sm st-dash-live-btn st-mx-live-btn';
+      liveBtn.textContent = '▶ Dạy Live';
+      liveBtn.title = 'Mở ngay chương này trong màn hình Dạy Live';
+      liveBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.SATTEST) {
+          if (SATTEST.loadTopic) SATTEST.loadTopic(tid);
+          if (SATTEST.nav) SATTEST.nav('type', firstSkill, 0);
+        }
+      };
+      const hintEl = rightBox.querySelector('.pt-mx-chap-hint');
+      if (hintEl) rightBox.insertBefore(liveBtn, hintEl);
+      else rightBox.appendChild(liveBtn);
+    });
     rootEl.querySelectorAll('details.pt-mx-chap').forEach((det) => {
       det.addEventListener('toggle', () => {
         const tid = det.dataset.mxChap;
@@ -27248,6 +28091,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
       dock.innerHTML = `
         <div class="st-dock-grp">
+          <button type="button" class="st-dock-btn${ST.boardOpen ? ' on' : ''}" id="st-dock-board" title="Mở Bảng vẽ &amp; Nháp 2 chiều cùng Học sinh (phím B — hỗ trợ phóng toàn màn hình)">✏️ ${ST.boardOpen ? 'Đang mở Bảng vẽ' : 'Bảng vẽ'}</button>
           ${hintList.length ? `<button type="button" class="st-dock-btn${ST.showHint ? ' on' : ''}" id="st-dock-hint" title="Hiện gợi ý trên cả 2 màn hình">💡 ${ST.showHint ? 'Đang hiện Hint' : 'Đẩy Hint'}</button>` : ''}
           ${hasAnySol ? `<button type="button" class="st-dock-btn is-sol${ST.showStuSol ? ' on' : ''}" id="st-dock-sol" title="Hiện hoặc ẩn Lời giải &amp; Đáp án chuẩn trên màn hình Học sinh">📘 ${ST.showStuSol ? 'Đang hiện Giải' : 'Đẩy Solution'}</button>` : ''}
           <button type="button" class="st-dock-btn is-twin${info.isTwin ? ' on' : (sub && sub.st === 'red' ? ' is-suggest' : '')}" id="st-dock-twin" title="Sinh ngay 1 câu tương tự khác số, khác dấu để học sinh làm lại câu này">↻ ${info.isTwin ? `Đổi số khác (#${info.twinSeq + 1})` : 'Câu tương tự'}</button>
@@ -27287,6 +28131,13 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       `;
 
       /* Bind Action Dock Buttons */
+      const dBoard = document.getElementById('st-dock-board');
+      if (dBoard) dBoard.onclick = () => {
+        ST.boardOpen = !ST.boardOpen;
+        if (!ST.boardOpen) ST.boardFull = false;
+        pushBoardCfg();
+        renderUi();
+      };
       const dHint = document.getElementById('st-dock-hint');
       if (dHint) dHint.onclick = () => {
         ST.showHint = !ST.showHint;
