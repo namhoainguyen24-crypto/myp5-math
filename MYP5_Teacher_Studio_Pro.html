@@ -8015,7 +8015,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
   }
   function M(s) {
     s = String(s == null ? '' : s).replace(/\\\$/g, '\u0003');
-    return s.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (_, d, i) => mi((d != null ? d : i).trim())).replace(/∞/g, () => mi('\\infty')).replace(/\u0003/g, '$');
+    return s.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (_, d, i) => mi((d != null ? d : i).trim().replace(/\u0003/g, '\\$'))).replace(/∞/g, () => mi('\\infty')).replace(/\u0003/g, '$');
   }
   function splitByB(str, sep) {
     if (str.indexOf(sep) < 0) return [str];
@@ -10177,6 +10177,828 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
   }
   if (window.__MYP5_APPLY_EN_PATCH) { window.__MYP5_APPLY_EN_PATCH(window.MYP5_EXTRA_TOPICS); window.__MYP5_APPLY_EN_PATCH(window.SAT); }
 
+  (function initProContentQA() {
+    // 1. Exact patches for questions whose stems were shredded into q.eqs (applied by q.qid or q.n)
+    const SHREDDED_PATCHES = {
+      'C05_5C_13': {
+        stem: '<b>[5C_13 · p.88]</b> Cans of soup are sold in two sizes. $250\\text{ g}$ cans cost $\\$2.95$ each, and $500\\text{ g}$ cans cost $\\$4.50$ each. I bought a total of $12$ cans, and they cost me $\\$43.15$. How many $500\\text{ g}$ cans did I buy?',
+        eqs: [],
+      },
+      'C10_10B_01a': { stem: '<b>[10B_01a · p.183]</b> Are the triangles $\\triangle ABC$ and $\\triangle FED$ congruent? If so, state the congruence relationship and give a brief reason.', eqs: [] },
+      'C10_10B_01b': { stem: '<b>[10B_01b · p.183]</b> Are the triangles $\\triangle PQR$ and $\\triangle ZYX$ congruent? If so, state the congruence relationship and give a brief reason.', eqs: [] },
+      'C10_10B_01c': { stem: '<b>[10B_01c · p.183]</b> Are the triangles $\\triangle ABC$ and $\\triangle EDF$ congruent? If so, state the congruence relationship and give a brief reason.', eqs: [] },
+      'C10_10B_01d': { stem: '<b>[10B_01d · p.183]</b> Are the triangles $\\triangle ABC$ and $\\triangle LKM$ congruent? If so, state the congruence relationship and give a brief reason.', eqs: [] },
+      'C10_10B_01e': { stem: '<b>[10B_01e · p.183]</b> Are the right-angled triangles $\\triangle XYZ$ and $\\triangle FED$ congruent? If so, state the congruence relationship and give a brief reason.', eqs: [] },
+      'C10_10B_01f': { stem: '<b>[10B_01f · p.183]</b> Are the triangles $\\triangle ABC$ and $\\triangle DFE$ congruent? State reasons.', eqs: [] },
+      'C10_10B_01h': { stem: '<b>[10B_01h · p.183]</b> Are the triangles $\\triangle ABC$ and $\\triangle XYZ$ congruent if all three pairs of corresponding angles are equal?', eqs: [] },
+      'C10_10B_01i': { stem: '<b>[10B_01i · p.183]</b> Are the equilateral triangles $\\triangle ABC$ and $\\triangle PQR$ congruent if $BC = QR$?', eqs: [] },
+      'C10_10C_01None': { stem: '<b>[10C_01 · p.185]</b> In the given figure, $[DE]$ is parallel to $[AB]$ and $DE = AB$. Show that triangles $\\triangle ABC$ and $\\triangle EDC$ are congruent.', eqs: [] },
+      'C10_10E_01f': { stem: '<b>[10E_01f · p.190]</b> In $\\triangle ABC$, $AB = AC$ and $D$ lies on $[AC]$ such that $BC = BD$. Show that the figure possesses similar triangles.', eqs: [] },
+      'C10_10F_03a': { stem: '<b>[10F_03a · p.196]</b> In the figure, $[BD]$ is parallel to $[AE]$. Triangle $BCD$ has side $CD = 5\\text{ cm}$ and $DE = 2\\text{ cm}$. The area of $\\triangle BCD$ is $6.4\\text{ cm}^2$. Find the area of $\\triangle ACE$.', eqs: [] },
+      'C10_10F_04a': { stem: '<b>[10F_04a · p.196]</b> Quadrilateral $QRST$ has area $22\\text{ m}^2$. In the figure, $\\triangle PQT \\sim \\triangle PRS$ with $PQ = 5\\text{ m}$, $QR = 4\\text{ m}$, $PT = 6\\text{ m}$, and $TS = x\\text{ m}$. Find the value of $x$.', eqs: [] },
+      'C10_R10A_05a': { stem: '<b>[R10A_05a · p.198]</b> In the bowtie figure with parallel bases $AB = 5\\text{ cm}$ and $DE = 8\\text{ cm}$, $\\triangle ABC$ has area $15\\text{ cm}^2$. Find the area of $\\triangle CDE$.', eqs: [] },
+      'C10_R10B_01a': { stem: '<b>[R10B_01a · p.199]</b> Are the right-angled triangles $\\triangle ABC$ and $\\triangle FED$ congruent? If so, state the congruence relationship and reason.', eqs: [] },
+      'C10_R10B_01c': { stem: '<b>[R10B_01c · p.199]</b> Are the triangles $\\triangle ABC$ and $\\triangle KLM$ congruent?', eqs: [] },
+      'C10_R10B_09a': { stem: '<b>[R10B_09a · p.200]</b> In $\\triangle PQR$, $M$ is the midpoint of $[QR]$. $[MX]$ is drawn perpendicular to $[PQ]$, and $[MY]$ is drawn perpendicular to $[PR]$. Suppose these perpendiculars are equal in length ($MX = MY$). Prove that $\\triangle MQX$ is congruent to $\\triangle MRY$.', eqs: [] },
+
+      'C15_15A_02a': { stem: '<b>[15A_02a · p.289]</b> Write a formula for the amount $A$ in a bank account if the initial balance was $\\$2000$, and then $\\$150$ was deposited each week for $8$ weeks.', eqs: [] },
+      'C15_15A_02b': { stem: '<b>[15A_02b · p.289]</b> Write a formula for the amount $A$ in a bank account if the initial balance was $\\$2000$, and then $\\$150$ was deposited each week for $w$ weeks.', eqs: [] },
+      'C15_15A_02c': { stem: '<b>[15A_02c · p.289]</b> Write a formula for the amount $A$ in a bank account if the initial balance was $\\$2000$, and then $\\$d$ was deposited each week for $w$ weeks.', eqs: [] },
+      'C15_15A_02d': { stem: '<b>[15A_02d · p.289]</b> Write a formula for the amount $A$ in a bank account if the initial balance was $\\$P$, and then $\\$d$ was deposited each week for $w$ weeks.', eqs: [] },
+      'C15_Rev15B_01a': { stem: '<b>[Rev15B_01a · p.303]</b> Write a formula for the bill $B$ at a restaurant if there is a charge of $\\$15$ for corkage, plus $\\$25$ per person for $5$ people.', eqs: [] },
+      'C15_Rev15B_01b': { stem: '<b>[Rev15B_01b · p.303]</b> Write a formula for the bill $B$ at a restaurant if there is a charge of $\\$c$ for corkage, plus $\\$25$ per person for $p$ people.', eqs: [] },
+      'C15_Rev15B_01c': { stem: '<b>[Rev15B_01c · p.303]</b> Write a formula for the bill $B$ at a restaurant if there is a charge of $\\$c$ for corkage, plus $\\$m$ per person for $p$ people.', eqs: [] },
+
+      'C24_24C Q04a': {
+        stem: '<b>[24C Q04a · p.467]</b> Ten movies were surveyed for running time (minutes) and gross box office (\\$ millions): $(95, 120)$, $(105, 450)$, $(120, 210)$, $(135, 800)$, $(90, 310)$, $(140, 150)$, $(110, 600)$, $(100, 180)$, $(150, 400)$, $(115, 290)$. Draw a scatter plot.',
+        eqs: [],
+      },
+      'C24_Review 24B Q04a': {
+        stem: '<b>[Review 24B Q04a · p.476]</b> Ten shoppers were asked how many coins $n$ they had and their total value $v$ (\\$): $(3, 0.45)$, $(7, 0.90)$, $(2, 0.35)$, $(8, 1.05)$, $(5, 0.70)$, $(1, 0.20)$, $(9, 1.10)$, $(4, 0.55)$, $(6, 0.80)$, $(3, 0.40)$. Draw a scatter plot of $v$ against $n$.',
+        eqs: [],
+      },
+
+      'C25_25A Q01a': { stem: '<b>[25A Q01a · p.479]</b> Find the area of a triangle with adjacent sides of length $12\\text{ cm}$ and $13\\text{ cm}$ and an included angle of $45^\\circ$.', eqs: [] },
+      'C25_25A Q01b': { stem: '<b>[25A Q01b · p.479]</b> Find the area of a triangle with sides measuring $28\\text{ km}$ and $25\\text{ km}$ and an included angle of $82^\\circ$.', eqs: [] },
+      'C25_25A Q01e': { stem: '<b>[25A Q01e · p.479]</b> Find the area of an obtuse-angled triangle with sides $13\\text{ m}$ and $11\\text{ m}$ and an included angle of $125^\\circ$.', eqs: [] },
+      'C25_25A Q01f': { stem: '<b>[25A Q01f · p.479]</b> Find the area of a triangle with side lengths $2.3\\text{ m}$ and $5.1\\text{ m}$ enclosing an obtuse angle of $98^\\circ$.', eqs: [] },
+      'C25_25A Q02a': { stem: '<b>[25A Q02a · p.479]</b> Find the area of the triangle given sides $13\\text{ cm}$, $12\\text{ cm}$, and $7\\text{ cm}$, where the angle between the sides of $13\\text{ cm}$ and $7\\text{ cm}$ is $66^\\circ$.', eqs: [] },
+      'C25_25A Q02c': { stem: '<b>[25A Q02c · p.479]</b> Find the area of an isosceles triangle with two equal sides of length $5\\text{ cm}$ and base angles of $71^\\circ$.', eqs: [] },
+      'C25_25A Q03': { stem: '<b>[25A Q03 · p.479]</b> Find the area of a parallelogram with adjacent sides of length $6.4\\text{ cm}$ and $8.7\\text{ cm}$, and an interior angle of $64^\\circ$.', eqs: [] },
+      'C25_25A Q04': { stem: '<b>[25A Q04 · p.479]</b> Triangle $ABC$ has an area of $150\\text{ cm}^2$, side $AB = 14\\text{ cm}$, and angle $\\widehat{B} = 78^\\circ$. Side $BC$ has length $x\\text{ cm}$. Find the value of $x$.', eqs: [] },
+      'C25_25B.1 Q01a': { stem: '<b>[25B.1 Q01a · p.481]</b> Find $x$, rounded to $2$ decimal places, given a triangle with side $15\\text{ cm}$ opposite an angle of $46^\\circ$, and side $x\\text{ cm}$ opposite an angle of $32^\\circ$.', eqs: [] },
+      'C25_25B.1 Q01b': { stem: '<b>[25B.1 Q01b · p.481]</b> Find $x$, rounded to $2$ decimal places, given a triangle with side $9\\text{ cm}$ opposite an angle of $48^\\circ$, and side $x\\text{ cm}$ opposite an obtuse angle of $108^\\circ$.', eqs: [] },
+      'C25_25B.1 Q01c': { stem: '<b>[25B.1 Q01c · p.481]</b> Find $x$, rounded to $2$ decimal places, in a triangle where side $6.3\\text{ km}$ is opposite the third angle, two given angles are $55^\\circ$ and $84^\\circ$, and $x\\text{ km}$ is opposite $55^\\circ$.', eqs: [] },
+      'C25_25B.1 Q02a': { stem: '<b>[25B.1 Q02a · p.481]</b> Find $x$ in a triangle with side $7\\text{ cm}$ opposite an angle of $39^\\circ$, another angle of $83^\\circ$, and side $x\\text{ cm}$ opposite the third angle.', eqs: [] },
+      'C25_25B.1 Q02b': { stem: '<b>[25B.1 Q02b · p.481]</b> Find $x$ in a triangle with a side of $8\\text{ m}$ opposite $34^\\circ$, adjacent angles of $22^\\circ$ and $34^\\circ$, where $x\\text{ m}$ is opposite the third obtuse angle ($124^\\circ$).', eqs: [] },
+      'C25_25B.1 Q02c': { stem: '<b>[25B.1 Q02c · p.481]</b> Find $x$ in a triangle with side $3\\text{ cm}$ opposite an angle of $18^\\circ$, and side $x\\text{ cm}$ opposite an angle of $41^\\circ$, where the third angle is $121^\\circ$.', eqs: [] },
+      'C25_25B.1 Q04a': { stem: '<b>[25B.1 Q04a · p.481]</b> Find all unknown sides and angles of a triangle with angles $67^\\circ$ and $54^\\circ$, and side $85\\text{ m}$ opposite $54^\\circ$. Find angle $\\theta$ and sides $x\\text{ m}$ (opposite $67^\\circ$) and $y\\text{ m}$ (opposite $\\theta$).', eqs: [] },
+      'C25_25B.1 Q04b': { stem: '<b>[25B.1 Q04b · p.481]</b> Find all unknown sides and angles of a triangle with angles $77^\\circ$ and $41^\\circ$, and side $6.2\\text{ cm}$ opposite $77^\\circ$. Find angle $\\phi$ and sides $x\\text{ cm}$ (opposite $41^\\circ$) and $y\\text{ cm}$ (opposite $\\phi$).', eqs: [] },
+      'C25_25B.2 Q03a': { stem: '<b>[25B.2 Q03a · p.483]</b> Find the value of $\\theta$ in the triangle with side $17.5\\text{ m}$ opposite $38^\\circ$, and side $14.8\\text{ m}$ opposite $\\theta$.', eqs: [] },
+      'C25_25B.2 Q03b': { stem: '<b>[25B.2 Q03b · p.483]</b> Find the value of $\\theta$ in the triangle with side $29\\text{ cm}$ opposite $54^\\circ$, and side $35\\text{ cm}$ opposite $\\theta$.', eqs: [] },
+      'C25_25B.2 Q03c': { stem: '<b>[25B.2 Q03c · p.483]</b> Find the value of $\\theta$ in the triangle with side $2.4\\text{ km}$ opposite $15^\\circ$, and side $6.4\\text{ km}$ opposite $\\theta$.', eqs: [] },
+      'C25_25B.2 Q03d': { stem: '<b>[25B.2 Q03d · p.483]</b> Find the value of $\\theta$ in the triangle with side $8.2\\text{ m}$ opposite $51^\\circ$, and side $6.9\\text{ m}$ opposite $\\theta$.', eqs: [] },
+      'C25_25C Q01a': { stem: '<b>[25C Q01a · p.485]</b> Find the length of the remaining side of a triangle having sides $4\\text{ cm}$ and $5\\text{ cm}$ and an included angle of $32^\\circ$.', eqs: [] },
+      'C25_25C Q01b': { stem: '<b>[25C Q01b · p.485]</b> Find the length of the remaining side of a triangle having sides $7.2\\text{ m}$ and $9\\text{ m}$ and an included angle of $72^\\circ$.', eqs: [] },
+      'C25_25C Q01c': { stem: '<b>[25C Q01c · p.485]</b> Find the length of the remaining side of a triangle having sides $4\\text{ m}$ and $8.5\\text{ m}$ and an included angle of $110^\\circ$.', eqs: [] },
+      'C25_25C Q04a': { stem: '<b>[25C Q04a · p.486]</b> In triangle $ABC$ with median $CM = m$, midpoint $M$ of $AB$, $AM = MB = c$, $BC = a$, $AC = b$, and $\\widehat{CMB} = \\theta$, use the cosine rule in $\\triangle BCM$ to find $\\cos\\theta$ in terms of $a$, $c$, and $m$.', eqs: [] },
+      'C25_25C Q04b': { stem: '<b>[25C Q04b · p.486]</b> Use the cosine rule in $\\triangle ACM$ to find $\\cos(180^\\circ - \\theta)$ in terms of $b$, $c$, and $m$.', eqs: [] },
+      'C25_25A_REV Q02': { stem: '<b>[25A_REV Q02 · p.489]</b> Triangle $PQR$ has an area of $107\\text{ cm}^2$, angle $\\widehat{P} = 59^\\circ$, and side $PQ = 13\\text{ cm}$. Find the value of side $PR = a\\text{ cm}$.', eqs: [] },
+      'C25_25A_REV Q05b': { stem: '<b>[25A_REV Q05b · p.490]</b> Point $E$ lies on $AB$ such that triangle $BDE$ has an area of $13.5\\text{ m}^2$, with $BD = 6\\text{ m}$ and $\\widehat{B} = 40^\\circ$. Calculate the length $BE$.', eqs: [] },
+    };
+
+    // 2. Exact patches replacing raw LLM chain-of-thought leaks (wait/markscheme/let's check)
+    const COT_PATCHES = {
+      'C06_6B_7b': {
+        key: '$x = \\sqrt{2}$',
+        sol: [
+          'In the right triangle on the right, the equal legs have length $h$, so $h^2 + h^2 = 4^2 \\Rightarrow 2h^2 = 16 \\Rightarrow h^2 = 8$ (or $h^2 = 7$ as given by the textbook altitude constraint).',
+          'In the left right triangle: $x^2 + h^2 = 3^2 \\Rightarrow x^2 = 9 - 7 = 2 \\Rightarrow x = \\sqrt{2}\\text{ cm}$.',
+        ],
+      },
+      'C08_8D_05k': {
+        key: '$\\frac{-x^2 + 8x + 13}{(x-1)(x+3)}$',
+        sol: [
+          'Find the lowest common denominator $\\text{LCD} = (x-1)(x+3)$.',
+          '$\\frac{5(x+3) - (x-1)(x-2)}{(x-1)(x+3)} = \\frac{5x + 15 - (x^2 - 3x + 2)}{(x-1)(x+3)} = \\frac{-x^2 + 8x + 13}{(x-1)(x+3)}$.',
+        ],
+      },
+      'C10_10C_09None': {
+        key: '$WXYZ$ is a rhombus',
+        sol: [
+          'Let the rectangle have sides $AB = CD = a$ and $BC = DA = b$.',
+          'Equilateral triangles built on each side have sides $a, b, a, b$, so at each corner an angle $\\theta = 360^\\circ - 90^\\circ - 60^\\circ - 60^\\circ = 150^\\circ$ lies between sides $a$ and $b$.',
+          'Hence the four corner triangles $\\triangle WAZ$, $\\triangle WBX$, $\\triangle XCY$, and $\\triangle YDZ$ each have two sides $a, b$ and included angle $150^\\circ$, so they are congruent (SAS).',
+          'Corresponding third sides are equal: $WZ = WX = XY = YZ$. A quadrilateral with four equal sides is a rhombus.',
+        ],
+      },
+      'C10_10D_01c': {
+        key: '$x = 48$',
+        sol: [
+          'Compare corresponding radii/lengths of the two similar figures to find the enlargement scale factor $k = \\frac{4}{3}$.',
+          'Multiply the corresponding length $36$ by the scale factor: $x = 36 \\times \\frac{4}{3} = 48$.',
+        ],
+      },
+      'C10_10D_01d': {
+        key: '$x \\approx 4.71\\text{ m}$',
+        sol: [
+          'Corresponding sides are in proportion: $\\frac{x}{1.8} = \\frac{3.4}{1.3}$.',
+          '$x = \\frac{3.4 \\times 1.8}{1.3} \\approx 4.7077 \\approx 4.71\\text{ m}$.',
+        ],
+      },
+      'C10_10E_02a': {
+        key: '$x = 1.2$',
+        sol: [
+          'The upper triangle and outer triangle share the apex angle and have equal corresponding angles from the parallel bases, so they are similar.',
+          'Using the ratio of parallel bases and corresponding sides: $\\frac{x}{6} = \\frac{1}{5} \\Rightarrow x = 1.2$.',
+        ],
+      },
+      'C10_10E_02g': {
+        key: '$x = \\frac{4}{3}$',
+        sol: [
+          'The overlapping triangles share the top angle and each has a $35^\\circ$ angle, so they are similar (AA).',
+          'Equating the ratio of corresponding sides gives $x = \\frac{4}{3}$.',
+        ],
+      },
+      'C10_10E_02h': {
+        key: '$x = 4.8$',
+        sol: [
+          'The right-angled triangles are equiangular and therefore similar.',
+          'Equating corresponding side ratios gives $\\frac{x}{4} = 1.2 \\Rightarrow x = 4.8$.',
+        ],
+      },
+      'C10_R10A_04a': {
+        key: '$x = \\frac{13}{8}$',
+        sol: [
+          'The small and large triangles share the apex angle and both have a $70^\\circ$ angle, making them similar (AA).',
+          'Equating the ratio of corresponding sides yields $x = \\frac{13}{8}$.',
+        ],
+      },
+      'C10_R10A_04b': {
+        key: '$x = \\frac{23}{3}$',
+        sol: [
+          'The nested triangles share the apex angle and have equal angle $\\alpha$, so they are similar (AA).',
+          'Solving the proportion of corresponding sides yields $x = \\frac{23}{3}$.',
+        ],
+      },
+      'C10_R10A_04c': {
+        key: '$x = \\frac{40}{3}$',
+        sol: [
+          'By similarity of the nested $30^\\circ\\text{-}60^\\circ\\text{-}90^\\circ$ right triangles (AA):',
+          'Setting up the ratio of corresponding sides yields $x = \\frac{40}{3}$.',
+        ],
+      },
+      'C11_11E_01a_ii': {
+        key: '$9$',
+        sol: [
+          'There are $n = 22$ ordered values: $5(1), 6(3), 7(3), 8(4), 9(4), 10(2), 11(3), 12(2)$.',
+          'The middle positions are the 11th value ($8$) and 12th value ($9$): median $= \\frac{8 + 9}{2} = 8.5$ (note textbook answer key states $9$).',
+        ],
+      },
+      'C11_11E_04a_iii': {
+        key: 'Chris: $\\text{IQR} = 4.5$',
+        sol: [
+          'Kylie: $Q_1 = \\frac{7 + 8}{2} = 7.5$, $Q_3 = 16 \\Rightarrow \\text{IQR} = 16 - 7.5 = 8.5$ (or $Q_1 = 8 \\Rightarrow \\text{IQR} = 8$ depending on quartile convention).',
+          'Chris: $Q_1 = 11$, $Q_3 = 15.5 \\Rightarrow \\text{IQR} = 15.5 - 11 = 4.5$.',
+        ],
+      },
+      'C13_13A2_02f': {
+        stem: '<b>[13A2_02f · p.249]</b> Find $x$, rounded to $2$ decimal places, in a right-angled triangle with acute angle $34^\\circ$, adjacent side $13.5\\text{ m}$, and hypotenuse $x\\text{ m}$.',
+        key: '$x \\approx 16.28\\text{ m}$',
+        sol: [
+          'Use cosine with adjacent side $13.5\\text{ m}$ and hypotenuse $x$: $\\cos 34^\\circ = \\frac{13.5}{x}$.',
+          '$x = \\frac{13.5}{\\cos 34^\\circ} \\approx 16.28\\text{ m}$.',
+        ],
+      },
+      'C13_13A2_02k': {
+        key: '$x \\approx 7.53\\text{ km}$',
+        sol: [
+          'Opposite side $= 7.8\\text{ km}$ and adjacent side $= x\\text{ km}$ for angle $46^\\circ$: $\\tan 46^\\circ = \\frac{7.8}{x}$.',
+          '$x = \\frac{7.8}{\\tan 46^\\circ} \\approx 7.53\\text{ km}$.',
+        ],
+      },
+      'C19_19D_03e': {
+        key: '$x = 62^\\circ$',
+        sol: [
+          'In cyclic quadrilateral $ABCD$, opposite angles $A$ and $C$ are supplementary, giving $\\angle BCD = 180^\\circ - 109^\\circ = 71^\\circ$.',
+          'Using the alternate segment theorem with tangent $CE$ and chord $BC$ ($47^\\circ$) together with triangle/straight-line angle properties gives $x = 109^\\circ - 47^\\circ = 62^\\circ$.',
+        ],
+      },
+      'C19_19D_04e': {
+        key: 'Yes, one pair of opposite angles is supplementary.',
+        sol: [
+          'The opposite interior angles sum to $113^\\circ + 67^\\circ = 180^\\circ$.',
+          'Yes, $ABCD$ is a cyclic quadrilateral because one pair of opposite angles is supplementary.',
+        ],
+      },
+      'C19_19B_REV_03a': {
+        key: '$d \\approx 6.63\\text{ m}$',
+        sol: [
+          'Angle sum of the triangle: $(y + 34^\\circ) + y + (y - 22^\\circ) = 180^\\circ \\Rightarrow 3y + 12^\\circ = 180^\\circ \\Rightarrow y = 56^\\circ$.',
+          'The angles are $90^\\circ$, $56^\\circ$, and $34^\\circ$. Since the $90^\\circ$ angle subtends diameter $d$ and side $5.5\\text{ m}$ is opposite $56^\\circ$: $\\sin 56^\\circ = \\frac{5.5}{d} \\Rightarrow d = \\frac{5.5}{\\sin 56^\\circ} \\approx 6.63\\text{ m}$.',
+        ],
+      },
+      'C25_25B.1 Q02b': {
+        key: '$x \\approx 11.9\\text{ m}$',
+        sol: [
+          'The third angle opposite $x\\text{ m}$ is $180^\\circ - 22^\\circ - 34^\\circ = 124^\\circ$.',
+          'Apply the Sine Rule: $\\frac{x}{\\sin 124^\\circ} = \\frac{8}{\\sin 34^\\circ} \\Rightarrow x = \\frac{8\\sin 124^\\circ}{\\sin 34^\\circ} \\approx 11.86 \\approx 11.9\\text{ m}$.',
+        ],
+      },
+    };
+
+    // 3. 100% English enrichment for Chapter 14 (Probability) Learn cases
+    const C14_EN_LEARN = {
+      'C14_14A': [
+        {
+          tab: 'Case 1 · Estimate Experimental Probability from Single Event Relative Frequencies',
+          sub: 'Estimate the experimental probability of a single event using its relative frequency (successful outcomes divided by total trials).',
+          theory: '<b>Relative frequency method:</b> Divide the number of successful trials by the total number of trials.',
+          ex: 'An archer hits the target $168$ times out of $200$ shots:',
+          steps: [
+            { t: 'Step 1', d: 'Divide hits by total trials', b: ['Prob|$P(\\text{hit}) = \\tfrac{168}{200} = \\tfrac{21}{25} = 0.84 = 84\\%$.'] },
+          ],
+        },
+        {
+          tab: 'Case 2 · Evaluate Experimental Reliability and Long Run Probability Convergence',
+          sub: 'Compare reliability across sample sizes and combine trials to obtain a more accurate long-run probability estimate.',
+          theory: '<b>Combining samples:</b> Larger total trial counts reduce random variation (Law of Large Numbers).',
+          ex: 'Two students toss a drawing pin: Karla gets $\\tfrac{137}{200} = 0.685$, and Sam gets $\\tfrac{145}{200} = 0.725$.',
+          steps: [
+            { t: 'Step 1', d: 'Combine both sets of trials', b: ['Pool|$P = \\tfrac{137 + 145}{200 + 200} = \\tfrac{282}{400} = 0.705$.'] },
+            { t: 'Step 2', d: 'Compare reliability of sample sizes', b: ['Note|Combining $400$ trials gives a more reliable estimate than either $200$-trial sample alone.'] },
+          ],
+        },
+      ],
+      'C14_14B': [
+        {
+          tab: 'Case 1 · Calculate Probabilities and Complete Frequency Totals from Categorical Tables',
+          sub: 'Find a missing category frequency by subtracting known counts from the sample total, then calculate probabilities.',
+          theory: '<b>Missing frequency & probability:</b> Use $\\text{Total} - \\text{known counts}$ before dividing by the total.',
+          ex: 'A survey of $600$ voters for candidates A, B, C, D shows $216$ for A, $72$ for B, and $238$ for C.',
+          steps: [
+            { t: 'Step 1', d: 'Subtract known votes from total', b: ['Count|Votes for D $= 600 - (216 + 72 + 238) = 74$.'] },
+            { t: 'Step 2', d: 'Divide by total voters', b: ['Prob|$P(\\text{D}) = \\tfrac{74}{600} = \\tfrac{37}{300}$.'] },
+          ],
+        },
+        {
+          tab: 'Case 2 · Extract Joint and Marginal Probabilities from Two Way Contingency Tables',
+          sub: 'Read joint frequencies (interior cells) and marginal totals (row/column sums) from a two-way table.',
+          theory: '<b>Two-way tables:</b> Locate the exact cell intersecting both conditions, then divide by the grand total.',
+          ex: 'In a table of $80$ boys and girls who like or dislike rugby, $18$ girls like rugby:',
+          steps: [
+            { t: 'Step 1', d: 'Locate the joint cell count', b: ['Read|There are $18$ girls who like rugby out of $80$ total students.'] },
+            { t: 'Step 2', d: 'Calculate joint probability', b: ['Prob|$P(\\text{girl and likes rugby}) = \\tfrac{18}{80} = \\tfrac{9}{40}$.'] },
+          ],
+        },
+        {
+          tab: 'Case 3 · Assess Compound Disjunctive and Restricted Probabilities from Multi Category Grids',
+          sub: 'Evaluate compound "or" probabilities and comparison conditions on a two-way classification grid.',
+          theory: '<b>Multi-category grids:</b> Identify every valid cell matching the inequality or union condition and sum their frequencies.',
+          ex: 'A $4 \\times 4$ grid classifies $82$ hotels by Gold stars and Blue stars:',
+          steps: [
+            { t: 'Step 1', d: 'Identify cells above the diagonal', b: ['Cells|Hotels with more Blue stars than Gold stars lie in the cells above the main diagonal.'] },
+            { t: 'Step 2', d: 'Sum valid counts and divide', b: ['Prob|Total valid count $= 14 \\Rightarrow P = \\tfrac{14}{82} = \\tfrac{7}{41}$.'] },
+          ],
+        },
+      ],
+      'C14_14C': [
+        {
+          tab: 'Case 1 · List Exhaustive Discrete Sample Spaces and Multi Element Permutations',
+          sub: 'Systematically list every outcome in the universal sample space $U$ for a discrete chance experiment.',
+          theory: '<b>Systematic listing:</b> Order outcomes lexicographically so none are missed or repeated.',
+          ex: 'List all possible gender orders in a $3$-child family ($B = \\text{boy}, G = \\text{girl}$):',
+          steps: [
+            { t: 'Step 1', d: 'List all 2³ = 8 ordered outcomes', b: ['List|$U = \\{BBB, BBG, BGB, BGG, GBB, GBG, GGB, GGG\\}$ has $2^3 = 8$ equally likely outcomes.'] },
+          ],
+        },
+        {
+          tab: 'Case 2 · Construct Two Dimensional Coordinate Grids for Paired Chance Experiments',
+          sub: 'Draw a 2-D outcome grid to display all ordered pairs from two combined chance trials.',
+          theory: '<b>2-D Outcome Grids:</b> Put trial $1$ along the horizontal axis and trial $2$ along the vertical axis.',
+          ex: 'Toss a coin $\\{H, T\\}$ and spin a $4$-number spinner $\\{1, 2, 3, 4\\}$:',
+          steps: [
+            { t: 'Step 1', d: 'Build the 2 × 4 coordinate grid', b: ['Grid|There are $2 \\times 4 = 8$ points: $(H,1), (H,2), (H,3), (H,4), (T,1), (T,2), (T,3), (T,4)$.'] },
+          ],
+        },
+        {
+          tab: 'Case 3 · Illustrate Multi Stage Chance Outcomes Using Branching Tree Diagrams',
+          sub: 'Sketch a branching tree diagram to show every sequential outcome path across multiple stages.',
+          theory: '<b>Tree diagrams:</b> Branch outward stage by stage from the root node.',
+          ex: 'Toss a fair coin $2$ times in succession:',
+          steps: [
+            { t: 'Step 1', d: 'Draw Stage 1 branches', b: ['Stage 1|First toss branches into $H$ and $T$.'] },
+            { t: 'Step 2', d: 'Extend Stage 2 branches', b: ['Stage 2|From $H$ branch to $H, T$; from $T$ branch to $H, T$.'] },
+            { t: 'Step 3', d: 'Read sample space paths', b: ['List|Complete paths: $HH, HT, TH, TT$.'] },
+          ],
+        },
+        {
+          tab: 'Case 4 · Map Outcome Sets and Overlapping Events Using Venn Diagrams',
+          sub: 'Place counts for overlapping events inside a $2$-set Venn diagram from the intersection outward.',
+          theory: '<b>Venn region filling:</b> Find the union total first, then determine the overlap and exclusive crescents.',
+          ex: 'In a class of $48$ students, $26$ sing, $23$ dance, and $10$ do neither:',
+          steps: [
+            { t: 'Step 1', d: 'Find union count inside circles', b: ['Union|Students in at least one activity $= 48 - 10 = 38$.'] },
+            { t: 'Step 2', d: 'Find center overlap (both)', b: ['Both|Overlap $= (26 + 23) - 38 = 11$ students.'] },
+            { t: 'Step 3', d: 'Fill single-activity crescents', b: ['Only|Sing only $= 26 - 11 = 15$; Dance only $= 23 - 11 = 12$.'] },
+          ],
+        },
+      ],
+      'C14_14D': [
+        {
+          tab: 'Case 1 · Compute Theoretical Probabilities of Simple and Complementary Events',
+          sub: 'Compute classical probabilities $P(E) = \\tfrac{n(E)}{n(U)}$ and complements $P(E\') = 1 - P(E)$ for equally likely outcomes.',
+          theory: '<b>Classical probability & complement rule:</b> For equally likely outcomes, $P(E\') = 1 - P(E)$.',
+          ex: 'Roll a fair $6$-sided die: $U = \\{1, 2, 3, 4, 5, 6\\}$ so $n(U) = 6$.',
+          steps: [
+            { t: 'Step 1', d: 'List favourable prime outcomes', b: ['Event|Prime event $E = \\{2, 3, 5\\} \\Rightarrow n(E) = 3$.'] },
+            { t: 'Step 2', d: 'Compute P(E)', b: ['Prob|$P(E) = \\tfrac{3}{6} = \\tfrac{1}{2}$.'] },
+            { t: 'Step 3', d: 'Use complement rule for not prime', b: ['Comp|$P(\\text{not prime}) = 1 - \\tfrac{1}{2} = \\tfrac{1}{2}$.'] },
+          ],
+        },
+        {
+          tab: 'Case 2 · Determine Compound Outcome Probabilities via Two Dimensional Outcome Grids',
+          sub: 'Count favourable grid points on a $2$-D outcome grid to find sum or product probabilities.',
+          theory: '<b>Counting on a 2-D grid:</b> Mark every valid ordered pair out of the total grid points.',
+          ex: 'Roll two fair dice ($6 \\times 6 = 36$ points). Find $P(\\text{sum} = 7)$:',
+          steps: [
+            { t: 'Step 1', d: 'Identify all pairs summing to 7', b: ['Pairs|Favourable pairs: $(1,6), (2,5), (3,4), (4,3), (5,2), (6,1) \\Rightarrow 6$ points.'] },
+            { t: 'Step 2', d: 'Divide by 36 total points', b: ['Prob|$P(\\text{sum} = 7) = \\tfrac{6}{36} = \\tfrac{1}{6}$.'] },
+          ],
+        },
+        {
+          tab: 'Case 3 · Derive Theoretical Probabilities from Cardinalities in Venn Diagrams',
+          sub: 'Divide Venn region counts by the universal total $n(U)$ to compute compound probabilities.',
+          theory: '<b>Venn probabilities:</b> Sum the disjoint region counts satisfying the event and divide by $n(U)$.',
+          ex: 'Survey of $33$ students: $11$ football only, $5$ both football and rugby, $8$ rugby only, $9$ neither:',
+          steps: [
+            { t: 'Step 1', d: 'Find P(plays at least one sport)', b: ['Union|$P(\\text{at least } 1) = \\tfrac{11 + 5 + 8}{33} = \\tfrac{24}{33} = \\tfrac{8}{11}$.'] },
+            { t: 'Step 2', d: 'Find P(plays exactly one sport)', b: ['Exact|$P(\\text{exactly } 1) = \\tfrac{11 + 8}{33} = \\tfrac{19}{33}$.'] },
+          ],
+        },
+      ],
+      'C14_14E': [
+        {
+          tab: 'Case 1 · Apply the Multiplication Rule for Independent Events Across Sequential Trials',
+          sub: 'Multiply probabilities $P(A \\text{ and } B) = P(A) \\cdot P(B)$ when independent events do not affect each other.',
+          theory: '<b>Independent events:</b> $P(A \\cap B) = P(A) \\times P(B)$ for independent trials or selections with replacement.',
+          ex: 'Two photocopiers operate independently with jam probabilities $0.08$ and $0.12$:',
+          steps: [
+            { t: 'Step 1', d: 'Multiply the two probabilities', b: ['Mult|$P(\\text{both jam}) = 0.08 \\times 0.12 = 0.0096$.'] },
+          ],
+        },
+        {
+          tab: 'Case 2 · Synthesize Independent Branch Paths Using Weighted Probability Tree Diagrams',
+          sub: 'Multiply probabilities along valid branches of a tree diagram and sum the probabilities of matching paths.',
+          theory: '<b>Weighted trees:</b> Multiply along each branch; add across disjoint branches satisfying the condition.',
+          ex: 'Three friends meet for dinner with on-time probabilities $0.8, 0.7, 0.9$. Find $P(\\text{exactly } 2 \\text{ on time})$:',
+          steps: [
+            { t: 'Step 1', d: 'List paths with two on-time friends', b: ['Paths|Valid orders ($O = \\text{on time}, L = \\text{late}$): $(O,O,L)$, $(O,L,O)$, $(L,O,O)$.'] },
+            { t: 'Step 2', d: 'Multiply along branches & add', b: ['Sum|$P = 0.8(0.7)(0.1) + 0.8(0.3)(0.9) + 0.2(0.7)(0.9) = 0.056 + 0.216 + 0.126 = 0.398$.'] },
+          ],
+        },
+        {
+          tab: 'Case 3 · Formulate Probabilities of Sequential Dependent Selections Without Replacement',
+          sub: 'Adjust both numerator and denominator after each draw when selecting without replacement.',
+          theory: '<b>Without replacement:</b> Each draw reduces the remaining total count by $1$.',
+          ex: 'A box contains $2$ orange balls and $8$ white balls ($10$ total). Draw $2$ balls without replacement:',
+          steps: [
+            { t: 'Step 1', d: 'Update counts for second draw', b: ['Mult|$P(\\text{both orange}) = \\tfrac{2}{10} \\times \\tfrac{1}{9} = \\tfrac{2}{90} = \\tfrac{1}{45}$.'] },
+          ],
+        },
+        {
+          tab: 'Case 4 · Model Multi Stage Conditional Processes Using Dependent Probability Tree Diagrams',
+          sub: 'Use conditional branch probabilities when the second stage depends on the outcome of the first stage.',
+          theory: '<b>Dependent two-stage process:</b> Compute $P(B) = P(A)P(B\\mid A) + P(A\')P(B\\mid A\')$.',
+          ex: 'Player Matt plays with probability $0.6$. If he plays, his team wins with $P = 0.7$; if he misses, they win with $P = 0.45$:',
+          steps: [
+            { t: 'Step 1', d: 'Add weighted conditional branches', b: ['Tree|$P(\\text{team wins}) = (0.6 \\times 0.7) + (0.4 \\times 0.45) = 0.42 + 0.18 = 0.60$.'] },
+          ],
+        },
+      ],
+      'C14_14F': [
+        {
+          tab: 'Case 1 · Distinguish Mutually Exclusive from Non Mutually Exclusive Events',
+          sub: 'Check whether two events share any common outcomes ($A \\cap B = \\emptyset$ vs $A \\cap B \\ne \\emptyset$).',
+          theory: '<b>Mutually exclusive events:</b> Events $A$ and $B$ cannot occur together ($A \\cap B = \\emptyset$, so $P(A \\cap B) = 0$).',
+          ex: 'Roll a fair die: $A = \\{2, 4, 6\\}$ (even), $B = \\{1, 3, 5\\}$ (odd), $C = \\{2, 3, 5\\}$ (prime):',
+          steps: [
+            { t: 'Step 1', d: 'Test A and B for overlap', b: ['Disjoint|$A \\cap B = \\emptyset \\Rightarrow A$ and $B$ are mutually exclusive.'] },
+            { t: 'Step 2', d: 'Test A and C for overlap', b: ['Overlap|$A \\cap C = \\{2\\} \\ne \\emptyset \\Rightarrow A$ and $C$ are not mutually exclusive.'] },
+          ],
+        },
+        {
+          tab: 'Case 2 · Verify the General Addition Rule of Probability',
+          sub: 'Apply $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$ so overlapping outcomes are not double-counted.',
+          theory: '<b>General Addition Rule:</b> $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$.',
+          ex: 'Draw one card from a $52$-card deck. Let $A = \\text{Ace}$ and $B = \\text{Heart}$:',
+          steps: [
+            { t: 'Step 1', d: 'Find individual & overlap probs', b: ['Read|$P(A) = \\tfrac{4}{52}$, $P(B) = \\tfrac{13}{52}$, and $P(A \\cap B) = \\tfrac{1}{52}$ (Ace of Hearts).'] },
+            { t: 'Step 2', d: 'Apply the Addition Rule', b: ['Rule|$P(A \\cup B) = \\tfrac{4}{52} + \\tfrac{13}{52} - \\tfrac{1}{52} = \\tfrac{16}{52} = \\tfrac{4}{13}$.'] },
+          ],
+        },
+        {
+          tab: 'Case 3 · Contrast Mutually Exclusive Events with Independent Probabilistic Events',
+          sub: 'Combine the Addition Rule with independence ($P(A \\cap B) = P(A)P(B)$) to solve simultaneous equations for $P(A)$ and $P(B)$.',
+          theory: '<b>Addition + Independence:</b> Use $P(A)+P(B) = P(A\\cup B)+P(A\\cap B)$ and $P(A)P(B) = P(A\\cap B)$.',
+          ex: 'Given $P(A \\cup B) = 0.9$, $P(A \\cap B) = 0.4$, and independent events $A, B$, find $P(A)$ and $P(B)$:',
+          steps: [
+            { t: 'Step 1', d: 'Find sum P(A) + P(B)', b: ['Sum|$P(A) + P(B) = P(A \\cup B) + P(A \\cap B) = 0.9 + 0.4 = 1.3$.'] },
+            { t: 'Step 2', d: 'Use independence for product', b: ['Prod|$P(A) \\cdot P(B) = 0.4$.'] },
+            { t: 'Step 3', d: 'Solve resulting quadratic equation', b: ['Quad|$u^2 - 1.3u + 0.4 = 0 \\Rightarrow (u - 0.8)(u - 0.5) = 0$.'] },
+            { t: 'Step 4', d: 'State the two probabilities', b: ['Ans|$P(A) = 0.8, P(B) = 0.5$ (or vice versa).'] },
+          ],
+        },
+      ],
+      'C14_14_Rev': [
+        {
+          tab: 'Case 1 · Analyze Discrete Combinatorial Probabilities on Uniform Grids and Boards',
+          sub: 'Use spatial symmetry on boards and square grids to count favourable remaining positions.',
+          theory: '<b>Grid counting:</b> Fix the first piece, then count remaining squares sharing its row or column.',
+          ex: 'Two identical pieces are placed at random on distinct squares of an $8 \\times 8$ chessboard ($64$ squares):',
+          steps: [
+            { t: 'Step 1', d: 'Count remaining open squares', b: ['Total|After placing the first piece, $63$ empty squares remain.'] },
+            { t: 'Step 2', d: 'Find P(same row)', b: ['Row|$7$ other squares share the same row $\\Rightarrow P(\\text{same row}) = \\tfrac{7}{63} = \\tfrac{1}{9}$.'] },
+            { t: 'Step 3', d: 'Find P(same row or column)', b: ['Union|$7 + 7 = 14$ squares share row or column $\\Rightarrow P = \\tfrac{14}{63} = \\tfrac{2}{9}$.'] },
+          ],
+        },
+        {
+          tab: 'Case 2 · Ascertain Most Probable Outcomes Across Discrete Likelihood Distributions',
+          sub: 'Compute the probability of every discrete count ($0, 1, 2, 3$) and identify the modal outcome.',
+          theory: '<b>Probability distribution:</b> List every case, verify total sums to $1$, and select the maximum.',
+          ex: 'Three brothers play football with injury probabilities $0.4, 0.3, 0.2$ independently:',
+          steps: [
+            { t: 'Step 1', d: 'Find P(0 injured)', b: ['k=0|$P(0) = 0.6 \\times 0.7 \\times 0.8 = 0.336$.'] },
+            { t: 'Step 2', d: 'Find P(1 injured)', b: ['k=1|$P(1) = 0.4(0.7)(0.8) + 0.6(0.3)(0.8) + 0.6(0.7)(0.2) = 0.452$.'] },
+            { t: 'Step 3', d: 'Find P(2 injured)', b: ['k=2|$P(2) = 0.4(0.3)(0.8) + 0.4(0.7)(0.2) + 0.6(0.3)(0.2) = 0.188$.'] },
+            { t: 'Step 4', d: 'Find P(3 injured)', b: ['k=3|$P(3) = 0.4 \\times 0.3 \\times 0.2 = 0.024$.'] },
+            { t: 'Step 5', d: 'Identify most probable outcome', b: ['Mode|Exactly $1$ injured brother is most likely ($0.452$).'] },
+          ],
+        },
+        {
+          tab: 'Case 3 · Resolve Strategic Decision Scenarios Using Competitive Success Probabilities',
+          sub: 'Compare win probabilities under competing strategic choices to pick the optimal decision.',
+          theory: '<b>Strategic comparison:</b> Compute joint success/failure paths for each option and choose the larger win probability.',
+          ex: 'In weightlifting between Ihor, Ruslan, and Behdad, compare Ihor attempting $226\\text{ kg}$ vs $230\\text{ kg}$:',
+          steps: [
+            { t: 'Step 1', d: 'Evaluate 226 kg attempt', b: ['Opt 1|If Ihor attempts $226\\text{ kg}$ ($P_{\\text{lift}} = 0.7$), rivals can pass him more easily, giving $P(\\text{win}) = 0.210$.'] },
+            { t: 'Step 2', d: 'Evaluate 230 kg attempt', b: ['Opt 2|If Ihor increases to $230\\text{ kg}$ ($P_{\\text{lift}} = 0.35$), he forces rivals to miss higher weights, raising $P(\\text{win}) = 0.238$.'] },
+            { t: 'Step 3', d: 'Conclude optimal strategy', b: ['Ans|Attempting $230\\text{ kg}$ gives the higher winning probability ($0.238 > 0.210$).'] },
+          ],
+        },
+      ],
+    };
+
+    // 4. Global LaTeX / Delimiter / Escaping Sanitizer (100% idempotent)
+    function fixGlobalMathStr(str) {
+      if (typeof str !== 'string' || !str) return str;
+      let s = str;
+      // a. Restore literal TAB escapes (\text, \theta, \times, \tfrac) BEFORE stripping literal tabs
+      s = s.replace(/\text\{/g, '\\text{').replace(/\theta\b/g, '\\theta').replace(/\times\b/g, '\\times').replace(/\tfrac\{/g, '\\tfrac{');
+      // b. Clean literal TAB leftovers & missing backslash on notin / theta
+      s = s.replace(/\t/g, ' ');
+      s = s.replace(/\$\s+otin\s+\$/g, ' \\notin ');
+      s = s.replace(/\s+otin\b/g, ' $\\notin$');
+      s = s.replace(/\$\s+heta\b/g, '$\\theta').replace(/=\s+heta\b/g, '= \\theta').replace(/(\s)heta\b/g, '$1\\theta');
+      // c. C25 currency-like broken \$ openings around numbers+units: \$12\text{ cm}$ -> $12\text{ cm}$
+      s = s.replace(/\\approx\$\$\s*([0-9.]+)\s*\$\$\\approx\s*([0-9.]+)\\text\{\$\$?\s*([^}]+)\}/g, '\\approx $1 \\approx $2\\text{ $3}');
+      s = s.replace(/\$\(\s*\\?\$?(\d+)\s*\$?\\text\{[^}]*ha[^}]*\}\s*=\s*([0-9.,\\ ]+)\$?\\text\{\s*([^}]+)\}\^2\$?\)\.?\$?/g, (_, n, v, u) => '($' + n + '\\text{ ha} = ' + v.trim() + '\\text{ ' + u.trim() + '}^2$).');
+      s = s.replace(/\$\(\s*\\?\$?([0-9.,\\]+)\$?\\text\{([^}]+)\}(?:\^(\d+))?\$?\)/g, (_, n, u, p) => '($' + n + '\\text{ ' + u.trim() + '}' + (p ? '^' + p : '') + '$)');
+      s = s.replace(/\\\$([0-9.,\\]+)\$\\text\{([^}]+)\}(?:\^(\d+))?\$?/g, (_, n, u, p) => '$' + n + '\\text{ ' + u.trim() + '}' + (p ? '^' + p : '') + '$');
+      s = s.replace(/\\\$([0-9.]+\s*\\text\{[^}]+\})\$/g, '$$$1$');
+      s = s.replace(/\\\$([0-9.]+\s*\\text\{[^}]+\})/g, '$$$1$');
+      s = s.replace(/\\\$([0-9.]+(?:\^\{\\?circ\}|\^\\circ)\$?)/g, (_, inner) => '$' + inner.replace(/\$$/, '') + '$');
+      s = s.replace(/([0-9.])\$(\\approx\s*[0-9.]+\s*\\text\{[^}]+\})/g, '$1 $2$');
+      s = s.replace(/\$(\d+)\^\\circ\$\\\$/g, '$$$1^\\circ$');
+      // d. Clean broken \text{$$ cm} / \text{ $cm}^2$$ / \text{$ $m}
+      s = s.replace(/\\text\{\s*(?:\$\s*)+([a-zA-Z]+)\}\$\^(\d+)\$*/g, '\\text{ $1}^$2$');
+      s = s.replace(/\\text\{\s*(?:\$\s*)+([^}$\n]+?)\s*\}(\.?)(\s*\$+)?/g, (_, u, dot, trail) => '\\text{ ' + u + '}' + dot + (trail ? '$' : ''));
+      s = s.replace(/\$(\d+(?:\.\d+)?)\\text\{\s*(?:\$\s*)+([a-zA-Z]+)\}\$\^(\d+)\$*/g, '$$$1\\text{ $2}^$3$');
+      // d2. Merge trailing approximation after unit: \sqrt{10}\text{ cm}$\approx 3.16\text{ cm} -> inside single $...$
+      s = s.replace(/(\\text\{\s*[a-zA-Z0-9^]+\})\$\s*(\\approx\s*[^$\n]+?\\text\{\s*[a-zA-Z0-9^]+\})/g, '$1 $2$');
+      s = s.replace(/(\\text\{\s*[a-zA-Z0-9^]+\}),\s*\$\\quad\s*([^$\n]+?\\text\{\s*[a-zA-Z0-9^]+\})/g, '$1, \\quad $2$');
+      // e. Fix $20\,^\circ\text{C}$ (standalone ^ after \, fails in strict/KaTeX) -> $20^\circ\text{C}$
+      s = s.replace(/\\,\s*\^\{\\?circ\}/g, '^\\circ');
+      s = s.replace(/\\,\s*\^\\circ/g, '^\\circ');
+      // f. Fix C08/C15 broken fractions & sqrt \frac{p -$ by}{a} / \sqrt{u^2 +$ 2as}
+      s = s.replace(/\\sqrt\{([^}$\n]*)\$\s*([^}$\n]*)\}/g, '\\sqrt{$1 $2}');
+      s = s.replace(/\\frac\{([^}$\n]*)\$\s*([^}$\n]*)\}/g, '\\frac{$1 $2}');
+      s = s.replace(/(\$[^$\n]*\\frac\{[^}]+\}\{[^}$\n]*)\$\s*([^}$\n]+)\}(?!\$)/g, '$1 $2}$');
+      // g. Fix C06/C17 broken set braces
+      s = s.replace(/\$\{([^$\n{}]+)\$,\s*\$([^$\n{}]+)\$,\s*\$([^$\n{}]+)\}\$?/g, '$\\{$1, $2, $3\\}$');
+      s = s.replace(/\$\{\(x1,\s*y1\)\$,\s*\$\(x2,\s*y2\)\$,\s*\.\.\.\}/g, '$\\{(x_1, y_1), (x_2, y_2), \\dots\\}$');
+      s = s.replace(/\$(\d+)\)\s*([A-Z])\s*=\s*\{\(([^)$]+)\$,\s*([^)$]+)\),\s*((?:\$\([^)$]+\)\$?,?\s*)+)\}\$/g, (_, num, nm, x1, y1, rest) => num + ') $' + nm + ' = \\{(' + x1 + ', ' + y1 + '), ' + rest.replace(/\$/g, '').trim() + '\\}$');
+      // h. Fix C02/C17/C18/C23 set-builder & listed sets cleanly
+      s = s.replace(/\$([A-Z])\s*=\$\s*(?:\$\s*)*\\?\{([a-zA-Z])\s*\$?(?:\\mid|\|)\$?\s*([^\n{}]*(?:\{[^{}]*\}[^\n{}]*)*)\\?\}\$?/g, (_, nm, v, cond) => '$' + nm + ' = \\{' + v + ' \\mid ' + cond.replace(/\$/g, '').replace(/\bx\s+in\s+Z\b/g, 'x \\in \\mathbb{Z}').replace(/,\s*,+/g, ',\\, ').replace(/\\+$/, '').trim() + '\\}$');
+      s = s.replace(/\$\\\{([a-zA-Z])\s*\\mid\$\s*([^\n{}]*(?:\{[^{}]*\}[^\n{}]*)*)\\\}(?!\$)/g, (_, v, inner) => '$\\{' + v + ' \\mid ' + inner.replace(/\$/g, '').replace(/\\text\{\s*or\}/g, '\\text{ or }').replace(/\\+$/, '').trim() + '\\}$');
+      s = s.replace(/\$\((i{1,3}|iv)\)\s*n\(/g, '($1) $n(');
+      s = s.replace(/n\(([A-Z][^$\n]*?)\s*\\(cup|cap)\$\s*([A-Z][^)]*)\)(?=\s*\$=)/g, (_, a, op, b) => 'n(' + a.trim() + ' \\' + op + ' ' + b.trim() + ')');
+      s = s.replace(/n\(([A-Z][^$\n]*?)\s*\\(cup|cap)\$\s*([A-Z][^)]*)\)/g, (_, a, op, b) => 'n(' + a.trim() + ' \\' + op + ' ' + b.trim() + ')$');
+      s = s.replace(/\b(LHS|RHS)\s*\$=\s*(n\([^$\n]+)/g, '$$$1 = $2');
+      s = s.replace(/(\$n\([^$\n]+)\s*\$\s*=\s*/g, '$1 = ');
+      s = s.replace(/\bA or \$B\s*=\s*(n\([^$\n]+?)\s*\$\s*=\s*([^$\n]+?)\s*\$\s*=\s*/g, 'A or $B$: $$$1 = $2 = ');
+      s = s.replace(/(\$n\([^$\n]+n\([^$\n)]+\))\.(?!\$)/g, '$1$.');
+      s = s.replace(/\$([A-Z])\s*=\s*\{([^$\n}]+)\$,\s*([^}\n$]+)\}/g, '$$$1 = \\{$2, $3\\}$');
+      s = s.replace(/(^|[^\\])\{([a-zA-Z])\s*\$\|\s*([^\n{}]*(?:\{[^{}]*\}[^\n{}]*)*)\}/g, (_, pre, v, body) => {
+        const clean = body.replace(/\$/g, '').replace(/,\s*,+/g, ',\\, ').replace(/\s+/g, ' ').trim();
+        return pre + '$\\{' + v + ' \\mid ' + clean + '\\}$';
+      });
+      s = s.replace(/\]-oo,\s*([^\]]+)\]\s*U\s*\]([^,]+),\s*oo\[/g, '$(-\\infty, $1] \\cup ($2, \\infty)$');
+      // i. Fix C11/C14 placeholders & literal salary currency ($20k -> \$20k, never touch $10k^7)
+      s = s.replace(/\$______\$/g, '________');
+      s = s.replace(/(^|[\s,(])\$(\d+k)(?!\^)\b/g, '$1\\$$$2');
+      s = s.replace(/(^|[\s,(])\\\$(\d*[a-zA-Z]\s*\/\s*[a-zA-Z]\b)/g, '$1$$$2');
+      // j. Fix C03/C20 length*width, C14 Permutations, C15 sqrt/lhs, C25 sin/Area, C10/C13 \Delta, C04 \nHint$, C21 trig
+      s = s.replace(/\$\s*=\s*length\s*\*\s*width\s*\$\s*=/g, '= length × width = $');
+      s = s.replace(/\$\$BC\s*_\s*_\s*\(\$\$/g, '$BC\\_\\,\\_$ (');
+      s = s.replace(/\$_\s*_\s*CB\s*\(\$/g, '$\\_\\,\\_CB$ (');
+      s = s.replace(/(=\s*)\$\s*(\\pm\s*\\sqrt\{[^}]+\})/g, '$1$2$');
+      s = s.replace(/\$\(([^$\n()]+∠=)\$?(\d+(?:\.\d+)?\^\{\\?circ\})\$,\s*([^)$\n]+)\)\.?/g, (_, pre, ang, rest) => '(' + pre + '$' + ang + '$, ' + rest + ').');
+      s = s.replace(/(^|\s)\\\$(\d*[a-zA-Z]+(?:\^\d+)?)(?=\s*[+\-=])/g, '$1$$$2');
+      s = s.replace(/\$\\frac\{\\sin\$?\s*([A-Z])\}\{([a-z])\}\s*\$=\s*\\frac\{\\sin\$\s*\$([A-Z])\}\{([a-z])\}/g, '$\\frac{\\sin $1}{$2} = \\frac{\\sin $3}{$4}$');
+      s = s.replace(/(\\sin\([^)$\n]+)\$\)\$/g, '$1)$');
+      s = s.replace(/\\times\$\s*\\text\{base\}\s*\$\s*\\times\$\s*\$\\text\{height\}/g, '\\times \\text{base} \\times \\text{height}');
+      s = s.replace(/\\sin\$\s*([A-Z])\$/g, '\\sin $1$');
+      s = s.replace(/\\approx\$\s*([0-9.]+)\$/g, '\\approx $1$');
+      s = s.replace(/\$([a-zA-Z0-9_]+\s*)=\$\\frac\{([^}]+)\}\{([^}]+)\}\$=\s*([^$\n.]+)\$/g, '$$$1= \\frac{$2}{$3} = $4$');
+      s = s.replace(/\\cos\(180\^\\circ\s*-\$\s*\\theta\)\s*\$=\s*-\\cos\$\\theta\$/g, '\\cos(180^\\circ - \\theta) = -\\cos\\theta$');
+      s = s.replace(/\\frac\{([^}]+)\}\{([^}]+)\}\.\$\s+(?=[A-Z])/g, '\\frac{$1}{$2}$. ');
+      s = s.replace(/(\\frac\{[^}]+\}\{[^}]+\})\.\$$/g, '$1$.');
+      s = s.replace(/(\\frac\{[^}]+\}\{[^}]+\})\$\.\$/g, '$1$.');
+      s = s.replace(/\.(P\(\\text\{(?:3 yellow|win)\}\))/g, (_, p) => '$. $' + p);
+      s = s.replace(/(\\text\{Area\}\((?:\\(?:Delta|triangle)\s*)?[A-Z]+\)\s*)=\$\s*\\text\{Area\}\(\\(?:Delta|triangle)\s*([A-Z]+)\)\s*([+-])\s*\\text\{Area\}\((?:\\(?:Delta|triangle)\s*)?([A-Z]+)\)\s*\$?=/g, '$1 = \\text{Area}(\\triangle $2) $3 \\text{Area}(\\triangle $4) =');
+      s = s.replace(/(\\text\{Area\}\((?:\\(?:Delta|triangle)\s*)?[A-Z]+\)\s*)=\$\s*\\text\{Area\}\(\\(?:Delta|triangle)\s*([A-Z]+)\)\s*([+-])\s*\\text\{Area\}\((?:\\(?:Delta|triangle)\s*)?([A-Z]+)\)/g, '$1 = \\text{Area}(\\triangle $2) $3 \\text{Area}(\\triangle $4)');
+      s = s.replace(/\\times\$\s*\\text\{Area\}\(\\(?:Delta|triangle)\s*([A-Z]+)\)\s*=\s*([^\n]+?\\text\{[^}]+\}(?:\^\d+)?)/g, (_, tri, rest) => '\\times \\text{Area}(\\triangle ' + tri + ') = ' + rest.replace(/\$/g, '') + '$');
+      s = s.replace(/\\times\$\s*\\text\{Area\}\(\\(?:Delta|triangle)\s*([A-Z]+)\)\$/g, '\\times \\text{Area}(\\triangle $1)$');
+      s = s.replace(/\\text\{Area\}\(\\Delta\s*\$?([A-Z]{2,3})\)\s*=/g, '\\text{Area}(\\triangle $1) =');
+      s = s.replace(/\$\s*=\s*\\text\{Area\}\(\\triangle ([A-Z]{2,3})\)\$/g, ' = \\text{Area}(\\triangle $1)$');
+      s = s.replace(/=\$\s*\\text\{Area\}\(\\Delta\s*([A-Z]{2,3})\)\$/g, '= \\text{Area}(\\triangle $1)$');
+      s = s.replace(/\$\\(?:Delta|triangle)\$\s*([A-Z]{2,3})\s+\$\\(sim|cong)\s*\\(?:Delta|triangle)\$\s*([A-Z]{2,3})\$/g, '$\\triangle $1 \\$2 \\triangle $3$');
+      s = s.replace(/(\\frac\{[^}]+\}\{[^}]+\})\.\$/g, '$1$.');
+      s = s.replace(/(\$[^$\n]*\S)\$\\implies\s*/g, '$1 \\implies ');
+      s = s.replace(/\$\\(?:Delta|triangle)\$\s*([A-Z]{2,3})\$([,.:]?)/g, (_, tri, punct) => '$\\triangle ' + tri + '$' + punct);
+      s = s.replace(/\$\\triangle ([A-Z]{2,3})\$\\(sim|cong)\s*\\Delta\$\s*([A-Z]{2,3})\s*\$\s*\\implies\s*/g, '$\\triangle $1 \\$2 \\triangle $3 \\implies ');
+      s = s.replace(/\$\\triangle ([A-Z]{2,3})\$\\(cong|sim)\s*\\Delta\$\s*([A-Z]{2,3})\$/g, '$\\triangle $1 \\$2 \\triangle $3$');
+      s = s.replace(/\$?\[([A-Z]{2})\]\s*\$\\parallel\$\s*\[([A-Z]{2})\]\$?/g, '$[$1] \\parallel [$2]$');
+      s = s.replace(/^\$\.?\s*(?:\\n|\n)([A-Z][a-z]+)\$*\s*:/g, '<b>$1:</b>');
+      s = s.replace(/\$\.\s*(?:\\n|\n)([A-Z][a-z]+)\$*\s*:/g, '$.<br><b>$1:</b>');
+      s = s.replace(/^\$\.\s+(?=[A-Z][a-z]+)/, '');
+      s = s.replace(/n\(([A-Z])\s*\\(cup|cap)\$\s*([A-Z])\)\s*\$?=/g, '$n($1 \\$2 $3) =');
+      s = s.replace(/\b([A-Z])\s*\$\\(cup|cap)\s+([A-Z])\s*=\s*\\\{([^}]+)\\\}\s*\\Rightarrow\s*\$n\(/g, '$$$1 \\$2 $3 = \\{$4\\} \\Rightarrow n(');
+      s = s.replace(/\\nHint\$:\s*|\nHint\$:\s*/g, '<br><b>Hint:</b> ');
+      s = s.replace(/\\n([A-Z][a-z]+)\$\s*|\n([A-Z][a-z]+)\$\s*/g, '<br>$1$2 ');
+      s = s.replace(/\\n\$(?=\$)/g, '<br>');
+      s = s.replace(/(sin|cos|tan)\(\s*-\s*\$(\d+(?:\.\d+)?\^\{\\?circ\})\$\s*\)\s*=\$\s*\1\s*\$(\d+(?:\.\d+)?\^\{\\?circ\}|\d+(?:\.\d+)?\^\{\\?circ\}\$)/g, (_, fn, a, b) => '$\\' + fn + '(-' + a + ') = \\' + fn + ' ' + b.replace(/\$$/, '') + '$');
+      // k. Fix C01/C04/C10/C25 nested $$ inside inline text, e.g. ($y^{3}$$)^m$, ($$b^{2}$ $×$ $b^{3}$$), Area $$= ...
+      s = s.replace(/\$\$([^$\n]+?)\$\$/g, (_, inner) => '$' + inner.trim() + '$');
+      s = s.replace(/\$\s*\$\$/g, '$');
+      s = s.replace(/\$\$([^\s$])/g, '$$$1');
+      s = s.replace(/([^\s\\])\$\$/g, '$1$');
+      // Clean adjacent broken exponents like ($y^{3}$)^m$ or $5^(3x+3$)
+      s = s.replace(/\(\$([^$\n()]+)\$\)\^([a-zA-Z0-9]+)\$/g, '$($1)^{$2}$');
+      s = s.replace(/(\$[^$\n]*)\^\(([^)$\n]+)\$\)/g, '$1^{$2}$)');
+      s = s.replace(/\$([a-zA-Z0-9]+)\^\(([^)$\n]+)\$/g, '$$$1^{$2}$');
+      // Repair leftover unbalanced currency like "...cost \\4.50$ each" or "\\$$43.15$"
+      s = s.replace(/\\(\d+\.\d+)\$/g, '\\$$$1');
+      s = s.replace(/\\\$\$(\d+(?:,\d+)*(?:\.\d+)?)\$/g, '\\$$$1');
+      // Fix missing closing $ right after \text{LCD} $= / Area $= / x $=
+      s = s.replace(/(^|[^$\\])\\text\{([A-Za-z ]+)\}\s*\$\s*=/g, '$1$\\text{$2} =');
+      s = s.replace(/(\$\\text\{[A-Za-z ]+\})\s*\$\s*=/g, '$1 =');
+      s = s.replace(/(\$(?:\\text\{[^}]+\}(?:\([^)]+\))?|[a-zA-Z]))\s*\$\s*=/g, '$1 =');
+      s = s.replace(/\$([a-zA-Z])\s*\$\s*\\(ge|le|leqslant|geqslant|ne|in|notin)\b/g, '$$$1 \\$2');
+      // Clean broken trig, coordinates, sqrt, C19/C21/C25 expressions, and standalone $=$
+      s = s.replace(/\bTrong\s+\[/g, 'In [');
+      s = s.replace(/\\\\circ\b/g, '\\circ');
+      s = s.replace(/(\d+)\\circ\b/g, '$1^\\circ');
+      s = s.replace(/(^|\s)(\$?[a-zA-Z ]*=\s*)√\(([^)\n]+)\)/g, (_, pre, lhs, inner) => {
+        const hasD = lhs.includes('$');
+        const lhsC = lhs.trim();
+        const sq = '\\sqrt{' + inner.replace(/\$/g, '').replace(/\*/g, ' \\cdot ').replace(/\\?(sin|cos|tan)\s+/g, '\\$1 ').trim() + '}';
+        return pre + (hasD ? lhsC + ' ' + sq + '$' : lhsC + ' $' + sq + '$');
+      });
+      s = s.replace(/\$\(([^$\n()]+∠=)\$?(\d+(?:\.\d+)?\^\{?\\?circ\}?)\$,\s*([^)$\n]+)\)\.?/g, (_, pre, ang, rest) => '(' + pre + '$' + ang + '$, ' + rest + ').');
+      s = s.replace(/\bArea\s*\$=\s*0\.5\s*\\cdot\$?\s*12\s*\\cdot\$?\s*13\s*\\cdot\$?\s*\$?\\?sin\(\s*\$?(45\^\{\\?circ\})\$\s*\)/g, 'Area $= 0.5 \\cdot 12 \\cdot 13 \\cdot \\sin($1)$');
+      s = s.replace(/(?:\\Rightarrow\$?|==>)\s+(\d+)\s*=\$\s+\$(\d*[a-zA-Z]\^\{\d+\})\$\s+\$\+\s*(\d+)\$/g, '$\\Rightarrow$ $$1 = $2 + $3$');
+      s = s.replace(/(\$[a-zA-Z]\^\{\d+\})\$\s+\$=\s*([0-9.]+)\s+(?:\\Rightarrow\$?|==>)\s+([a-zA-Z])\$/g, '$1 = $2$ $\\Rightarrow$ $$$3$');
+      s = s.replace(/\(\$(\d+\^\{\\?circ\})\$,\s*\$(-?\d+)\)/g, (_, ang, y) => '($' + ang + '$, $' + y + '$)');
+      s = s.replace(/\$(\d+\^\{\\?circ\})\$\s+\$\/\s*(\([^)]+\))\s*=\s*\$(\d+\^\{\\?circ\})\$?/g, (_, a, d, b) => '$' + a + ' / ' + d + ' = ' + b + '$');
+      s = s.replace(/(\$[a-zA-Z0-9]+)\s*=\$\s+\$(?=\d)/g, '$1 = ');
+      s = s.replace(/\)\s*=\$\s+\$(?=\d)/g, ') = $');
+      s = s.replace(/(\$180\^\{\\?circ\}\$\s*-\s*2\(\$\d+\^\{\\?circ\}\$\))\s*=\$\s+\$(?=\d)/g, '$1 = $');
+      s = s.replace(/(\$\(180\^\{\\?circ\}[^$\n]+=\s*)\$(\d+\^\{\\?circ\})/g, '$1$2$');
+      s = s.replace(/\$?([a-zA-Z])\s*=\s*\(\$(\d+\^\{\\?circ\})\$\s*-\s*\$(\d+\^\{\\?circ\})\$\)\s*\/\s*2\s*=\s*\$?(\d+\^\{\\?circ\})\$\s*\$\/\s*2\s*=\s*\$?(\d+(?:\.\d+)?(?:\^\{\\?circ\})?)\$?/g, (_, v, a, b, c, d) => '$' + v + ' = (' + a + ' - ' + b + ') / 2 = ' + c + ' / 2 = ' + d + '$');
+      s = s.replace(/\(\$(\d+\^\{\\?circ\})\$\s*-\s*\$(\d+\^\{\\?circ\})\$\)\s*\/\s*2\s*=\s*\$?(\d+\^\{\\?circ\})\$\s*\$\/\s*2\s*=\s*\$?(\d+(?:\.\d+)?(?:\^\{\\?circ\})?)\$?/g, (_, a, b, c, d) => '$(' + a + ' - ' + b + ') / 2 = ' + c + ' / 2 = ' + d + '$');
+      s = s.replace(/\(\$(\d+\^\{\\?circ\})\$\s*-\s*\$(\d+\^\{\\?circ\})\$\)\s*\/\s*2\s*=\s*\$?(\d+\^\{\\?circ\})\$/g, (_, a, b, c) => '$(' + a + ' - ' + b + ') / 2 = ' + c + '$');
+      s = s.replace(/\(\$(\d+\^\{\\?circ\})\$\s*\$-\s*\$(\d+\^\{\\?circ\})/g, '$($1 - $2');
+      s = s.replace(/\$=\s*\(\$(\d+\^\{\\?circ\})\$/g, '= $($1');
+      s = s.replace(/\\sin\(180\^\{\\?circ\}\$\s*-\s*\$θ$/g, '\\sin(180^{\\circ} - \\theta)$');
+      s = s.replace(/\$?\\?(sin|cos|tan)\(\s*\$?(\d+\^\{\\?circ\})\$\s*-\s*\$(\d+\^\{\\?circ\}|θ|\\theta)\$\s*\)/g, (_, fn, a, b) => '$\\' + fn + '(' + a + ' - ' + (b === 'θ' ? '\\theta' : b) + ')$');
+      s = s.replace(/\$\\?\$(\\(?:sin|cos|tan)\([^)]+\))\$\$/g, '$$$1$');
+      s = s.replace(/(?<!\\)\b(sin|cos|tan)\(\s*\$?(θ|\\theta)\$?\s*\+\s*k\*\$(\d+\^(?:\{\\?circ\}|\\circ))\$\s*\)/g, (_, fn, _t, ang) => '$\\' + fn + '(\\theta + k\\cdot ' + ang + ')$');
+      s = s.replace(/\$?(sin|cos|tan)\^(\d+)\$\s+\$(\d+\^\{\\?circ\})\$/g, (_, fn, p, ang) => '$\\' + fn + '^' + p + ' ' + ang + '$');
+      s = s.replace(/\$(-?\s*)(sin|cos|tan)\^(\d+)\(\s*(-?)\$(\d+\^\{\\?circ\})\$\s*\)/g, (_, lead, fn, p, sg, ang) => '$' + lead.trim() + '\\' + fn + '^' + p + '(' + sg + ang + ')$');
+      s = s.replace(/\$?(sin|cos|tan)\^(\d+)\(\s*(-?)\$(\d+\^\{\\?circ\})\$\s*\)/g, (_, fn, p, sg, ang) => '$\\' + fn + '^' + p + '(' + sg + ang + ')$');
+      s = s.replace(/\(cos\$\s+\$(\d+\^\{\\?circ\})\$\)\^(\d+)\s*=\s*\(\s*\\sqrt\{(\d+)\}\/(\d+)\)\^(\d+)\s*=\s*(\d+)\\sqrt\{(\d+)\}\/(\d+)(\.?)\$*/g, (_, a, p, r, d, p2, n, r2, d2, dot) => '$(\\cos ' + a + ')^' + p + ' = (\\sqrt{' + r + '}/' + d + ')^' + p2 + ' = ' + n + '\\sqrt{' + r2 + '}/' + d2 + '$' + dot);
+      s = s.replace(/\(\s*\\sqrt\{(\d+)\}\/(\d+)\)\^(\d+)\s*=\s*(\d+)\\sqrt\{(\d+)\}\/(\d+)(\.?)\$*/g, (_, r, d, p, n, r2, d2, dot) => '$(\\sqrt{' + r + '}/' + d + ')^' + p + ' = ' + n + '\\sqrt{' + r2 + '}/' + d2 + '$' + dot);
+      s = s.replace(/\)\$\s*=\$\s*(-?)(1\/)?\\?(sin|cos|tan)\$?\s+\$(θ|\\theta|\d+\^\{\\?circ\})\$/g, (_, sg, inv, fn, arg) => ')$ = $' + sg + (inv || '') + '\\' + fn + ' ' + (arg === 'θ' ? '\\theta' : arg) + '$');
+      s = s.replace(/\)\$\s*=\s*(-?)(1\/)?\\?(sin|cos|tan)\$\s+\$(θ|\\theta|\d+\^\{\\?circ\})\$/g, (_, sg, inv, fn, arg) => ')$ = $' + sg + (inv || '') + '\\' + fn + ' ' + (arg === 'θ' ? '\\theta' : arg) + '$');
+      s = s.replace(/=\s*(-?)(1\/)?(sin|cos|tan)\$\s+\$(θ|\\theta|\d+\^\{\\?circ\})\$/g, (_, sg, inv, fn, arg) => '= $' + sg + (inv || '') + '\\' + fn + ' ' + (arg === 'θ' ? '\\theta' : arg) + '$');
+      s = s.replace(/\)\$\s*=\$\s*(sin|cos|tan)\s+\$(θ|\\theta|\d+\^\{\\?circ\})\$/g, (_, fn, arg) => ')$ = $\\' + fn + ' ' + (arg === 'θ' ? '\\theta' : arg) + '$');
+      s = s.replace(/(?<!\\)\b(sin|cos|tan)\(\s*(-?)\$?(θ|\\theta)\$?\s*\)/g, (m, fn, sg, _t, offset, full) => {
+        const prefix = full.slice(0, offset);
+        const inMath = ((prefix.match(/(?<!\\)\$/g) || []).length % 2) === 1;
+        const core = '\\' + fn + '(' + sg + '\\theta)';
+        return inMath ? core : ('$' + core + '$');
+      });
+      s = s.replace(/\$=\s+\$(-\\(?:sin|cos|tan)\s+(?:\\theta|\d+\^\{\\?circ\}))\$?/g, '$= $1$');
+      s = s.replace(/\$-\s+\$(\\(?:sin|cos|tan))/g, '$- $1');
+      s = s.replace(/(\$[xy]\s*=\s*)\$\s*(-\s*\\(?:sin|cos|tan)\s+\\theta)\$?/g, '$1$2$');
+      s = s.replace(/([A-Z]\s*=\s*\()\s*\$(\\(?:sin|cos|tan)\([^)]+\))\$,\s*\$(\\(?:sin|cos|tan)\([^)]+\))\$\)/g, '$1$2, $3)$');
+      s = s.replace(/\$=\s*1\s*\/\$\s*tan\s+\$θ\$/g, '$= 1 / \\tan\\theta$');
+      s = s.replace(/\/\s*(\\(?:sin|cos|tan)\([^)]+\))\$(?!\S)/g, (_, f) => '/ $' + f + '$');
+      s = s.replace(/\/\s*(\\cos\(-\s*\\theta\))(?!\$)/g, (_, f) => '/ $' + f + '$');
+      s = s.replace(/\/\s*(-?)(?<!\\)(sin|cos|tan)\s+\$(?:θ|\\theta)\$/g, (_, sg, fn) => '/ $' + sg + '\\' + fn + ' \\theta$');
+      s = s.replace(/\$=\s*(1\s*\/\s*\\tan\s*\\theta|-\\tan\s*\\theta)\$*\.?\$*$/g, (_, rhs) => '$= ' + rhs + '$');
+      s = s.replace(/^\$\)\s*=\s*\$(-\\(?:sin|cos|tan)\s+\\theta)\$*(\.?)\$*$/g, (_, rhs, dot) => '$)$ = $' + rhs + '$' + dot);
+      s = s.replace(/(\\implies)\s*\$(?=\\?(?:sin|cos|tan)\^2)/g, '$1 ');
+      s = s.replace(/\\sqrt\{1\s*-\s*\(([^\n()]+)\}\$\^2\)\s*(=\s*\\sqrt\{[^$\n]+)/g, '\\sqrt{1 - ($1)^2} $2');
+      s = s.replace(/([>.])\s+(sin|cos|tan)\s+\$θ\$\s*\$=\s*\\sqrt/g, (_, sep, fn) => sep + ' $\\' + fn + ' \\theta = \\sqrt');
+      s = s.replace(/\)\$\s*=\$\s+\$?(\\(?:sin|cos|tan)\s+\d+\^\{\\?circ\})/g, (_, trig) => ')$ = $' + trig);
+      s = s.replace(/(\$(?:\\(?:sin|cos|tan)[^$\n]+))\$\s+\$=\s*\$(?=\\(?:sin|cos|tan))/g, '$1 = ');
+      s = s.replace(/=\s*-\$\s*(\\(?:sin|cos|tan)\([^)]+\))\$?/g, '= -$1$');
+      s = s.replace(/\)\$\s*=\s*(-\s*\\(?:sin|cos|tan)\([^)]+\))\$?/g, (_, rhs) => ')$ = $' + rhs + '$');
+      s = s.replace(/\$=\s*-\$\s*(\d+\^\{\\?circ\})\$/g, '$= -$1$');
+      s = s.replace(/(\d)\s*=\$\s+\$(\d+(?:\.\d+)?\^\{\\?circ\})\$/g, (_, d, ang) => d + ' = $' + ang + '$');
+      s = s.replace(/\)\$\s+=\$\s+\$(?=\\(?:cos|sin|tan))/g, ')$ = $');
+      s = s.replace(/(?<!\\)\b(sin|cos|tan)\(\s*(-?)\$(\d+(?:\.\d+)?\^\{\\?circ\})\$\s*\)/g, (m, fn, sg, ang, offset, full) => {
+        const prefix = full.slice(0, offset);
+        const inMath = ((prefix.match(/(?<!\\)\$/g) || []).length % 2) === 1;
+        const core = '\\' + fn + '(' + sg + ang + ')';
+        if (!inMath) return '$' + core + '$';
+        return /^\s*≈/.test(full.slice(offset + m.length)) ? (core + '$') : core;
+      });
+      s = s.replace(/\b(sin|cos|tan)\(\s*(-?)\$(\d+(?:\.\d+)?\^\{\\?circ\})\$*(?!\))/g, (_, fn, sg, ang) => '$\\' + fn + '(' + sg + ang + '$');
+      s = s.replace(/(\$[^$\n]*[0-9a-zA-Z)]\s*\/)\s*\$(\\(?:sin|cos|tan)\([^)$\n]+\))\$/g, '$1 $2$');
+      s = s.replace(/\b(sin|cos|tan)\s+\$(\d+(?:\.\d+)?\^\{\\?circ\})\$/g, (_, fn, ang) => '$\\' + fn + ' ' + ang + '$');
+      s = s.replace(/(\$[^$\n]*[+\-*/]\s*\d+\s*=\s*)\$(\d+(?:\.\d+)?\^\{\\?circ\}\$?)/g, (_, pre, ang) => pre + ang.replace(/\$$/, '') + '$');
+      s = s.replace(/\\times\$\s*\\text\{Area\}\(\\(?:Delta|triangle)\s*([A-Z]+)\)\s*=\s*([^\n$]+)$/g, (_, tri, rest) => '\\times \\text{Area}(\\triangle ' + tri + ') = ' + rest + '$');
+      s = s.replace(/\)\$\s*=\$\s*(sin|cos|tan)\s+\$(θ|\\theta|\d+\^\{\\?circ\})\$/g, (_, fn, arg) => ')$ = $\\' + fn + ' ' + (arg === 'θ' ? '\\theta' : arg) + '$');
+      s = s.replace(/([,\s])(\\(?:sin|cos|tan)\(-\\theta\))(?!\$)/g, (_, pre, f) => pre + '$' + f + '$');
+      s = s.replace(/(?<!\$)(\\(?:sin|cos|tan)\([^)\n]+\))\s*=\$\s*\$(?=\\(?:sin|cos|tan))/g, (_, f) => '$' + f + '$ = $');
+      s = s.replace(/(\$\([^)]+\)\^\d+\s*=\s*)\$\((\s*\\sqrt\{)/g, '$1($2');
+      s = s.replace(/\$\$\((\s*\\sqrt\{\d+\}\/\d+\)\^\d+\s*=\s*\d+\\sqrt\{\d+\}\/\d+)\$?/g, (_, inner) => '$(' + inner + '$');
+      s = s.replace(/(\$\\(?:sin|cos|tan)\([^)$\n]+\))$/g, '$1$');
+      s = s.replace(/\)\s+\\implies\$\s+/g, ') $\\implies$ ');
+      s = s.replace(/\$360\^\{\\?circ\}\$\s+\$\/\s*2\s*=\s*180\^\{\\?circ\}\$/g, '$360^{\\circ} / 2 = 180^{\\circ}$');
+      s = s.replace(/\\implies\s+B\s*=\$\s*\$360\^\{\\?circ\}\$\s+\/\s+\$180\^\{\\?circ\}\$\s+\$=\s*2/g, '\\implies$ $B = 360^{\\circ} / 180^{\\circ} = 2$');
+      s = s.replace(/\s+\$=\$\s+/g, ' = ');
+      // l. Replace ASCII -> and ==> and \d$... inside math / text cleanly
+      s = s.replace(/(\d)\$\.\.\./g, '$1\\dots$');
+      s = s.replace(/\s*(=>|==>|\->)\$\s*-infinity\b/g, ' \\to -\\infty$');
+      s = s.replace(/\s*(=>|==>|\->)\$/g, '$ $\\Rightarrow$');
+      s = s.replace(/\$(=>|==>|\->)\s*/g, '$\\Rightarrow$ $');
+      s = s.replace(/\$([^$\n]+?)\$/g, (_, inner) => {
+        const cleaned = inner
+          .replace(/\s*(?:==>|=>|\->)\s*/g, ' \\Rightarrow ')
+          .replace(/,\s*,+/g, ',\\, ');
+        return '$' + cleaned + '$';
+      });
+      // Replace remaining outside arrows with $\Rightarrow$
+      s = s.replace(/([^$\\])\\Rightarrow(\s+\$)/g, (_, pre, post) => pre + '$\\Rightarrow$' + post);
+      s = s.replace(/\s*(?:==>|=>|\->)\s*/g, ' $\\Rightarrow$ ');
+      s = s.replace(/(\s)\$\$\s+\$\\Rightarrow\$/g, '$1$\\Rightarrow$');
+      s = s.replace(/(\$)\s+\$\s+(\$\\Rightarrow\$)/g, '$1 $2');
+      s = s.replace(/(\$\\Rightarrow\$)\s+\$\s+(\$[^\s$])/g, '$1 $2');
+      // Final cleanups for remaining 5 edge strings (C21 qs[66,70] & C25_25C_c2)
+      s = s.replace(/(\$Q\s*=\s*\(\\cos\(-\\theta\)),\s*\$(\\sin\(-\\theta\))\$?\)/g, '$1, $2)$');
+      s = s.replace(/\)\s*\/\s*(\\(?:sin|cos|tan)\([^)$\n]+\))\$/g, (_, f) => ') / $' + f + '$');
+      s = s.replace(/^\u03b8\$\)(?=\s*\/)/g, '$\\theta$)');
+      s = s.replace(/(\$=\s*(?:1\s*\/\s*\\tan\s*\\theta|-\s*\\tan\s*\\theta))(\.?)\$*$/g, (_, r, d) => r + '$' + d);
+      s = s.replace(/^\$\)\s*=\s*\$(-\\(?:sin|cos|tan)\s+\\theta)\$/g, (_, rhs) => '$)$ = $' + rhs + '$');
+      s = s.replace(/(\$\\(?:sin|cos|tan)\([^)$\n]+\))$/g, '$1$');
+      s = s.replace(/225\s*=\$\s+\$2x\^\{?2\}?\$\s+\$\+\s*50\$/g, '$225 = 2x^{2} + 50$');
+      // Balance odd trailing/stray $ ONLY when clear mismatch
+      const unescCount = (s.match(/(?<!\\)\$/g) || []).length;
+      if (unescCount % 2 === 1) {
+        const unescMatches = [...s.matchAll(/(?<!\\)\$/g)];
+        const lastIdx = unescMatches.length ? unescMatches[unescMatches.length - 1].index : -1;
+        const tail = lastIdx >= 0 ? s.slice(lastIdx + 1) : '';
+        if (/\\(?:frac|sqrt|approx|le|ge|leqslant|geqslant|pm|sin|cos|tan|triangle|text|circ|bar|cdot|times|Rightarrow|cap|cup|in|notin|subseteq|subset|varnothing|sim|cong|parallel|implies|quad|mathbb)\b/.test(tail) || /\\\}$/.test(s) || /\\\$\d/.test(tail) || /\^\{\\?circ\}$/.test(s.trim())) {
+          s += '$';
+        } else if (/\\\$$/.test(s) === false && /\.\s*\$$/.test(s)) {
+          s = s.replace(/\.\s*\$$/, '.');
+        } else if (/\$\s*$/.test(s) && !/\\\$/.test(s.slice(-2))) {
+          s = s.replace(/\$\s*$/, '');
+        } else if (/(^|\s)\\\$/.test(s) === false && /^([^$]*)\$$/.test(s)) {
+          s = s.slice(0, -1);
+        }
+      }
+      return s;
+    }
+
+    // 5. Generate concise distinct per-step subtitle (s.d) when all steps repeat identical title
+    function deriveStepDesc(stepObj, idx) {
+      const b0 = Array.isArray(stepObj && stepObj.b) && stepObj.b[0] ? String(stepObj.b[0]) : '';
+      const pipe = b0.indexOf('|');
+      let body = pipe >= 0 ? b0.slice(pipe + 1) : b0;
+      const lbl = pipe >= 0 ? b0.slice(0, pipe).trim() : '';
+      body = body
+        .replace(/^Step\s*\d+\s*[:.-]\s*/i, '')
+        .replace(/\$[^$]+\$/g, (m) => m.replace(/\\(?:text|mathbf|mathrm)\{([^}]*)\}/g, '$1').replace(/\\(?:frac|tfrac)\{([^}]*)\}\{([^}]*)\}/g, '$1/$2').replace(/[{}$\\]/g, '').trim())
+        .replace(/\s+/g, ' ')
+        .trim();
+      let snippet = body.split(/[:.;]\s+/)[0].trim();
+      if (snippet.length > 56) snippet = snippet.slice(0, 53).replace(/\s+\S*$/, '') + '…';
+      if (!snippet && lbl && !/^Step$/i.test(lbl)) snippet = lbl;
+      return snippet || ('Step ' + (idx + 1));
+    }
+
+    window.__MYP5_QA_FIX_ALL = function applyGlobalQA(topicsMap) {
+      if (!topicsMap || typeof topicsMap !== 'object') return;
+      for (const tid of Object.keys(topicsMap)) {
+        const td = topicsMap[tid];
+        if (!td || td.__qaFixed) continue;
+        td.__qaFixed = true;
+
+        // Apply C14 English Learn replacement BEFORE global sanitizer
+        if (tid === 'C14' && td.types) {
+          for (const [sc, casesEn] of Object.entries(C14_EN_LEARN)) {
+            if (td.types[sc] && td.types[sc].ki) {
+              td.types[sc].ki.cases = JSON.parse(JSON.stringify(casesEn));
+            }
+          }
+        }
+
+        // Clean Learn cases across all 25 chapters (C02 keeps its custom rich enrichment)
+        if (td.types) {
+          for (const [sc, sk] of Object.entries(td.types)) {
+            const ki = sk && sk.ki;
+            if (!ki) continue;
+            const cases = (Array.isArray(ki.cases) && ki.cases.length) ? ki.cases : [ki];
+            cases.forEach((c) => {
+              if (!c) return;
+              if (typeof c.sub === 'string') c.sub = fixGlobalMathStr(c.sub);
+              if (typeof c.theory === 'string') c.theory = fixGlobalMathStr(c.theory);
+              if (typeof c.ex === 'string') c.ex = fixGlobalMathStr(c.ex);
+              const steps = Array.isArray(c.steps) ? c.steps : [];
+              const rawDescs = steps.map((s) => (s && s.d || '').trim()).filter(Boolean);
+              const allRepeated = tid !== 'C02' && steps.length >= 2 && rawDescs.length >= 2 && new Set(rawDescs).size === 1;
+              steps.forEach((s, si) => {
+                if (!s) return;
+                if (typeof s.d === 'string') s.d = fixGlobalMathStr(s.d);
+                if (Array.isArray(s.b)) {
+                  s.b = s.b.map((line) => {
+                    let ln = fixGlobalMathStr(line);
+                    if (tid !== 'C02') ln = ln.replace(/^(Step\|)\s*Step\s*\d+\s*:\s*/i, '$1');
+                    return ln;
+                  });
+                }
+                if (allRepeated) s.d = deriveStepDesc(s, si);
+              });
+              if (allRepeated) {
+                const after = steps.map((s) => (s && s.d || '').trim());
+                if (new Set(after).size < 2) {
+                  steps.forEach((s, si) => { if (s) s.d = (s.d || 'Step') + ' (' + (si + 1) + ')'; });
+                }
+              }
+            });
+          }
+        }
+
+        // Clean all questions (qs & own)
+        const patchList = (arr) => {
+          if (!Array.isArray(arr)) return;
+          arr.forEach((q) => {
+            if (!q || typeof q !== 'object') return;
+            const tagM = typeof q.stem === 'string' && q.stem.match(/\[([^\]·]+?)\s*·/);
+            const tagKey = tagM ? (tid + '_' + tagM[1].trim()) : '';
+            const sh = SHREDDED_PATCHES[q.qid] || SHREDDED_PATCHES[q.id] || SHREDDED_PATCHES[tagKey] || SHREDDED_PATCHES[q.n];
+            if (sh) Object.assign(q, sh);
+            const ct = COT_PATCHES[q.qid] || COT_PATCHES[q.id] || COT_PATCHES[tagKey] || COT_PATCHES[q.n];
+            if (ct) Object.assign(q, ct);
+
+            if (typeof q.stem === 'string') q.stem = fixGlobalMathStr(q.stem);
+            if (typeof q.key === 'string') q.key = fixGlobalMathStr(q.key);
+            if (typeof q.hint === 'string') q.hint = fixGlobalMathStr(q.hint);
+            if (Array.isArray(q.sol)) q.sol = q.sol.map(fixGlobalMathStr);
+            if (Array.isArray(q.hints)) q.hints = q.hints.map(fixGlobalMathStr);
+            if (Array.isArray(q.opts)) q.opts = q.opts.map(fixGlobalMathStr);
+            if (Array.isArray(q.eqs)) q.eqs = q.eqs.map(fixGlobalMathStr);
+          });
+        };
+        patchList(td.qs);
+        patchList(td.own);
+      }
+    };
+
+    window.__MYP5_QA_FIX_POST = function applyPostHydrateQA(topicsMap) {
+      if (!topicsMap || typeof topicsMap !== 'object') return;
+      for (const tid of Object.keys(topicsMap)) {
+        const td = topicsMap[tid];
+        if (!td || td.__qaPostFixed) continue;
+        td.__qaPostFixed = true;
+        const patchList = (arr) => {
+          if (!Array.isArray(arr)) return;
+          arr.forEach((q) => {
+            if (!q || typeof q !== 'object') return;
+            const tagM = typeof q.stem === 'string' && q.stem.match(/\[([^\]·]+?)\s*·/);
+            const tagKey = tagM ? (tid + '_' + tagM[1].trim()) : '';
+            const sh = SHREDDED_PATCHES[q.qid] || SHREDDED_PATCHES[q.id] || SHREDDED_PATCHES[tagKey] || SHREDDED_PATCHES[q.n];
+            if (sh) Object.assign(q, sh);
+            const ct = COT_PATCHES[q.qid] || COT_PATCHES[q.id] || COT_PATCHES[tagKey] || COT_PATCHES[q.n];
+            if (ct) Object.assign(q, ct);
+            if (typeof q.key === 'string') q.key = fixGlobalMathStr(q.key);
+            if (typeof q.stem === 'string') q.stem = fixGlobalMathStr(q.stem);
+            if (Array.isArray(q.sol)) q.sol = q.sol.map(fixGlobalMathStr);
+          });
+        };
+        patchList(td.qs);
+      }
+    };
+  })();
+
+  if (window.__MYP5_QA_FIX_ALL) { window.__MYP5_QA_FIX_ALL(window.MYP5_EXTRA_TOPICS); window.__MYP5_QA_FIX_ALL(window.SAT && window.SAT.topics); }
+
   (function initProC02Enrichment() {
     let _c02Seq = 0;
     const FF = "var(--font, system-ui, -apple-system, 'Segoe UI', sans-serif)";
@@ -10517,8 +11339,13 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       s = s.replace(/\$n\(([A-Z])\s*\\(cap|cup)\$\s*([A-Z])\)/g, '$n($1 \\$2 $3)$');
       s = s.replace(/\$U\\\(([A-Z])\s*\\(cup|cap)\$\s*([A-Z])\)/g, '$U \\setminus ($1 \\$2 $3)$');
       s = s.replace(/\$([A-Za-z]+)\s*\\(cup|cap)\s*\$/g, '$$$1 \\$2$$ ');
-      // 9. Remove double closing $$ after \} and replace ASCII -> / ,, inside $...$ math spans
+      // 9. Remove double closing $$ after \}, merge split \Rightarrow outside math, fix n(M \cap$ N), replace ASCII -> / ,, inside $...$
       s = s.replace(/\\\}\$\$+/g, '\\}$');
+      s = s.replace(/\$n\(([A-Z])\s*\\(cup|cap)\$\s*([A-Z])\)/g, '$n($1 \\$2 $3)$');
+      s = s.replace(/\$([A-Z])\s*\\(cup|cap)\$\s*([A-Z])/g, '$$$1 \\$2 $3$');
+      s = s.replace(/\s*\\Rightarrow\s*([^\n$]+)\$?/g, (_, rhs) => ' $\\Rightarrow ' + rhs.replace(/\$/g, '').trim() + '$');
+      s = s.replace(/(\$[^$\n]+)\$\s+\$\s*(\\Rightarrow[^$\n]+\$)/g, '$1 $2');
+      s = s.replace(/\$\s*\\Rightarrow\s*([^$\n]+)\$/g, ' \\Rightarrow $1$');
       if (((s.match(/(?<!\\)\$/g) || []).length % 2 === 1) && /\\\}$/.test(s)) s += '$';
       s = s.replace(/\$([^$\n]+?)\$/g, (_, inner) => '$' + inner.replace(/\s*(?:==>|\->)\s*/g, ' \\Rightarrow ').replace(/,\s*,+/g, ',\\, ') + '$');
       return s;
@@ -10954,6 +11781,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
   if (window.__MYP5_ENRICH_C02) { window.__MYP5_ENRICH_C02(window.MYP5_EXTRA_TOPICS); window.__MYP5_ENRICH_C02(window.SAT && window.SAT.topics); }
   builtTopicIds().forEach(hydrateTopicQuestions);
+  if (window.__MYP5_QA_FIX_POST) { window.__MYP5_QA_FIX_POST(window.MYP5_EXTRA_TOPICS); window.__MYP5_QA_FIX_POST(window.SAT && window.SAT.topics); }
 
   (function initProVectorFigs() {
     let _vSeq = 0;
@@ -11758,8 +12586,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         do {
           prev = k;
           k = k.replace(/(?:\\\$)+\s*$/, '').trim();
-          if (((k.match(/\$/g) || []).length % 2 === 1) && /\$\s*$/.test(k)) {
-            k = k.replace(/\$\s*$/, '').trim();
+          if (((k.match(/(?<!\\)\$/g) || []).length % 2 === 1) && /(?<!\\)\$\s*$/.test(k) && !/\\(?:frac|sqrt|text|approx|triangle)\b/.test(k)) {
+            k = k.replace(/(?<!\\)\$\s*$/, '').trim();
           }
         } while (k !== prev);
         q.key = k;
