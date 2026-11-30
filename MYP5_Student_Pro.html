@@ -4094,13 +4094,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .pro-not-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
     .pro-not-chip {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 9px; border-radius: 8px;
+      padding: 5px 10px; border-radius: 8px;
       background: #ffffff; border: 1px solid #dbeafe;
-      font: 500 11.5px/1.3 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
+      font: 500 11.5px/1.45 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
       color: #334155;
     }
+    .pro-not-chip .katex { font-size: 0.96em; }
     .pro-not-sym { font-weight: 700; color: #1d4ed8; }
     .pro-not-def { color: #475569; }
+    #we-steps-pane .blines { line-height: 1.9; }
+    #we-steps-pane .blines .katex { font-size: 0.98em; }
     .pro-c02-diag {
       width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px;
     }
@@ -4108,9 +4111,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       display: block; max-width: 100%; width: 100%; max-height: 215px; height: auto;
     }
     .pro-c02-cap {
-      font: 600 12px/1.35 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
+      font: 600 12px/1.45 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
       color: #0f766e; background: #f0fdfa; border: 1px solid #ccfbf1;
-      padding: 4px 10px; border-radius: 999px; text-align: center;
+      padding: 5px 11px; border-radius: 999px; text-align: center;
     }
     .pro-c02-dual {
       width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center;
@@ -9494,8 +9497,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         s += `<text x="183" y="98" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="${hi === 'Z' ? '#ffffff' : '#92400e'}">−8</text>`;
       }
       if (opts.showFrac !== false) {
-        s += `<rect x="34" y="141" width="96" height="24" rx="6" fill="${hi === 'Q' ? '#16a34a' : '#f0fdf4'}" stroke="#16a34a" stroke-width="1.3"/>`;
-        s += `<text x="82" y="153" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="${hi === 'Q' ? '#ffffff' : '#166534'}">2⅓ = 7/3, 0.36̅</text>`;
+        s += `<rect x="34" y="141" width="84" height="24" rx="6" fill="${hi === 'Q' ? '#16a34a' : '#f0fdf4'}" stroke="#16a34a" stroke-width="1.3"/>`;
+        s += `<text x="76" y="153" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="${hi === 'Q' ? '#ffffff' : '#166534'}">2⅓ = 7/3</text>`;
       }
       if (opts.showSurd !== false) {
         s += `<rect x="246" y="86" width="60" height="26" rx="6" fill="${hi === 'I' ? '#db2777' : '#ffffff'}" stroke="#db2777" stroke-width="1.3"/>`;
@@ -9509,33 +9512,36 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const w = 340, h = 178;
       let s = `<rect x="14" y="12" width="312" height="154" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>`;
       s += `<text x="28" y="34" font-size="11.5" font-weight="700" fill="#0369a1">Why here? Show 0.363636… = p/q ∈ ℚ</text>`;
-      // Highlight matching recurring tail from step 1 onward
+      // Highlight matching recurring tail from step 1 onward (all coordinates cleanly inside x=326)
       if (stepIdx >= 1) {
-        s += `<rect x="192" y="52" width="94" height="${stepIdx >= 2 ? 48 : 22}" rx="5" fill="#fef08a" fill-opacity="0.7"/>`;
-        s += `<text x="292" y="70" font-size="10.5" font-weight="700" fill="#b45309">same tail!</text>`;
+        s += `<rect x="125" y="52" width="84" height="${stepIdx >= 2 ? 48 : 22}" rx="5" fill="#fef08a" fill-opacity="0.72"/>`;
+        s += `<rect x="215" y="53" width="66" height="20" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>`;
+        s += `<text x="248" y="63" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#b45309">same tail!</text>`;
       }
-      s += `<text x="128" y="68" text-anchor="end" font-size="14" font-weight="700" fill="#0f172a">${stepIdx >= 1 ? '100x' : 'x'}</text>`;
-      s += `<text x="142" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">=</text>`;
+      s += `<text x="76" y="68" text-anchor="end" font-size="14" font-weight="700" fill="#0f172a">${stepIdx >= 1 ? '100x' : 'x'}</text>`;
+      s += `<text x="90" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">=</text>`;
       if (stepIdx === 0) {
-        s += `<text x="192" y="68" text-anchor="end" font-size="14" font-weight="700" fill="#1d4ed8">0</text>`;
-        s += `<text x="195" y="68" font-size="14" font-weight="600" fill="#1d4ed8">.363636…</text>`;
+        s += `<text x="124" y="68" text-anchor="end" font-size="14" font-weight="700" fill="#1d4ed8">0</text>`;
+        s += `<text x="127" y="68" font-size="14" font-weight="600" fill="#1d4ed8">.363636…</text>`;
       } else {
-        s += `<text x="192" y="68" text-anchor="end" font-size="14" font-weight="700" fill="#1d4ed8">36</text>`;
-        s += `<text x="195" y="68" font-size="14" font-weight="600" fill="#1d4ed8">.363636…</text>`;
+        s += `<text x="124" y="68" text-anchor="end" font-size="14" font-weight="700" fill="#1d4ed8">36</text>`;
+        s += `<text x="127" y="68" font-size="14" font-weight="600" fill="#1d4ed8">.363636…</text>`;
       }
       if (stepIdx >= 1) {
-        s += `<text x="42" y="92" font-size="14" font-weight="700" fill="#dc2626">${stepIdx >= 2 ? '−' : ''}</text>`;
-        s += `<text x="128" y="92" text-anchor="end" font-size="14" font-weight="700" fill="#475569">x</text>`;
-        s += `<text x="142" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#475569">=</text>`;
-        s += `<text x="192" y="92" text-anchor="end" font-size="14" font-weight="700" fill="#475569">0</text>`;
-        s += `<text x="195" y="92" font-size="14" font-weight="600" fill="#475569">.363636…</text>`;
+        if (stepIdx >= 2) {
+          s += `<text x="34" y="92" font-size="14" font-weight="700" fill="#dc2626">−</text>`;
+        }
+        s += `<text x="76" y="92" text-anchor="end" font-size="14" font-weight="700" fill="#475569">x</text>`;
+        s += `<text x="90" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#475569">=</text>`;
+        s += `<text x="124" y="92" text-anchor="end" font-size="14" font-weight="700" fill="#475569">0</text>`;
+        s += `<text x="127" y="92" font-size="14" font-weight="600" fill="#475569">.363636…</text>`;
       }
       if (stepIdx >= 2) {
-        s += `<line x1="38" y1="103" x2="294" y2="103" stroke="#1e293b" stroke-width="1.6"/>`;
-        s += `<text x="128" y="122" text-anchor="end" font-size="14.5" font-weight="800" fill="#15803d">99x</text>`;
-        s += `<text x="142" y="122" text-anchor="middle" font-size="14.5" font-weight="800" fill="#15803d">=</text>`;
-        s += `<text x="192" y="122" text-anchor="end" font-size="14.5" font-weight="800" fill="#15803d">36</text>`;
-        s += `<text x="196" y="122" font-size="13" font-weight="700" fill="#15803d">.0000… (cancelled!)</text>`;
+        s += `<line x1="28" y1="103" x2="306" y2="103" stroke="#1e293b" stroke-width="1.6"/>`;
+        s += `<text x="76" y="122" text-anchor="end" font-size="14.5" font-weight="800" fill="#15803d">99x</text>`;
+        s += `<text x="90" y="122" text-anchor="middle" font-size="14.5" font-weight="800" fill="#15803d">=</text>`;
+        s += `<text x="124" y="122" text-anchor="end" font-size="14.5" font-weight="800" fill="#15803d">36</text>`;
+        s += `<text x="128" y="122" font-size="12.5" font-weight="700" fill="#15803d">.0000… (cancels!)</text>`;
       }
       if (stepIdx >= 3) {
         s += `<rect x="44" y="133" width="252" height="25" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>`;
@@ -9659,8 +9665,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         ${sh}
         <circle cx="${cxA}" cy="${cy}" r="${r}" fill="none" stroke="#1e293b" stroke-width="1.8"/>
         <circle cx="${cxB}" cy="${cy}" r="${r}" fill="none" stroke="#1e293b" stroke-width="1.8"/>
-        <text x="68" y="34" font-size="14" font-style="italic" font-weight="700" fill="#1d4ed8">${escX(lbls[0])}</text>
-        <text x="242" y="34" font-size="14" font-style="italic" font-weight="700" fill="#0f766e">${escX(lbls[1])}</text>
+        <text x="26" y="34" text-anchor="start" font-size="13.5" font-style="italic" font-weight="700" fill="#1d4ed8">${escX(lbls[0])}</text>
+        <text x="294" y="34" text-anchor="end" font-size="13.5" font-style="italic" font-weight="700" fill="#0f766e">${escX(lbls[1])}</text>
         <text x="24" y="150" font-size="13.5" font-style="italic" font-weight="700" fill="#0f172a">${escX(opts.uLbl || 'U')}</text>
         ${txt}
         ${opts.tag ? `<rect x="192" y="132" width="106" height="22" rx="6" fill="#0f172a"/><text x="245" y="143" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff">${escX(opts.tag)}</text>` : ''}
@@ -9701,9 +9707,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     function fixC02MathStr(str) {
       if (typeof str !== 'string' || !str) return str;
       let s = str;
+      // 0. Repair eaten \notin ("$ otin $" or " otin ") and split mixed fractions ("2 $1/3 = 7/3$")
+      s = s.replace(/\$\s+otin\s+\$/g, ' \\notin ');
+      s = s.replace(/\s+otin\b/g, ' $\\notin$');
+      s = s.replace(/(-?\d+)\s+\$(\d+)\/(\d+)\s*=\s*(-?\d+)\/(\d+)\$/g, (_, w, n, d, n2, d2) => '$' + w + '\\tfrac{' + n + '}{' + d + '} = \\tfrac{' + n2 + '}{' + d2 + '}$');
+      s = s.replace(/(\d)\$\.\.\./g, '$1\\dots$');
       // 1. Repair $\{x \mid$ x $\leqslant 5,\$, $x $\in \mathbb{Z}\}\$$ and $\{t \mid ... \mathbb{R}\}\$$ (note trailing \}\$$ has escaped \$ before $)
       s = s.replace(/\$?\s*\\\{([a-zA-Z])\s*\\mid([\s\S]*?)\\\}(?:\\\$|\$)+/g, (_, v, body) => {
-        const clean = body.replace(/\\\$/g, '').replace(/\$/g, '').replace(/\s+/g, ' ').trim();
+        const clean = body.replace(/\\\$/g, '').replace(/\$/g, '').replace(/,\s*,+/g, ',\\, ').replace(/\s+/g, ' ').trim();
         return '$\\{' + v + ' \\mid ' + clean + '\\}$';
       });
       // 2. Repair $\{1/3$, $\sqrt{2}$, $5\} \subseteq \mathbb{Q}$ (spurious $, $ inside escaped braces)
@@ -9714,6 +9725,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           .replace(/\$/g, '')
           .replace(/(^|\s)in\b/g, '$1\\in')
           .replace(/(^|[^A-Za-z\\])Z\^/g, '$1\\mathbb{Z}^')
+          .replace(/,\s*,+/g, ',\\, ')
           .replace(/\s+/g, ' ')
           .trim();
         return pre + '$\\{' + v + ' \\mid ' + clean + '\\}$';
@@ -9724,18 +9736,24 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       s = s.replace(/\$\s*\\text\{\s*\$\s*or\s*\}\s*/g, '\\text{ or }');
       s = s.replace(/\\text\{\s*or\s*\}\$/g, '\\text{ or }');
       s = s.replace(/\$\s*\\text\{\s*\$\s*/g, '\\text{');
-      // 6. Repair any $\mathbb{Z}^+ = {1$, 2, 3} or $A = {2$, 5, 6} or $\cap B = {2$, 9}
-      s = s.replace(/(\$[^$\n]{0,36}=)\s*\{([^$\n{}]+)\$\s*,\s*([^}\n]+)\}/g, (_, lhs, first, rest) => lhs + ' \\{' + first.trim() + ', ' + rest.replace(/\$/g, '').trim() + '\\}$');
-      s = s.replace(/(\$[^$\n]{0,36}=)\s*\{([^$\n{}]+)\}/g, (_, lhs, inner) => lhs + ' \\{' + inner.trim() + '\\}$');
+      // 6. Repair any $\mathbb{Z}^+ = {1$, 2, 3} or $A = {2$, 5, 6} or $\cap C = {5}$ (consume optional trailing $)
+      s = s.replace(/(\$[^$\n]{0,36}=)\s*\{([^$\n{}]+)\$\s*,\s*([^}\n]+)\}\$?/g, (_, lhs, first, rest) => lhs + ' \\{' + first.trim() + ', ' + rest.replace(/\$/g, '').trim() + '\\}$');
+      s = s.replace(/(\$[^$\n]{0,36}=)\s*\{([^$\n{}]+)\}\$?/g, (_, lhs, inner) => lhs + ' \\{' + inner.trim() + '\\}$');
       // 7. Repair dangling $ inside {1$, 2, 3} without leading =
       s = s.replace(/(^|[^\\])\{([^$\n{}]+)\$\s*,\s*([^}\n]+)\}\$?/g, (_, pre, first, rest) => pre + '$\\{' + first.replace(/^\$/, '').trim() + ', ' + rest.replace(/\$/g, '').trim() + '\\}$');
-      // 8. Fix unescaped '}$ -> n(A) = 8$' / '$a $\subseteq B' / '$(ii) n(B)$' / '$n(A \cap$ B)'
+      // 8. Fix arrows, set-diff & split intersections: '}$ -> ...', '$-> n(A \cup$ B) $= 15$', '$- A \cap$ B'
       s = s.replace(/\\\}\$\s*->\s*([^$\n]+)\$/g, '\\} \\Rightarrow $1$');
+      s = s.replace(/\$->\s*n\(([A-Z])\s*\\(cup|cap)\$\s*([A-Z])\)\s*\$=\s*(\d+)\$/g, (_, a, op, b, num) => ' $\\Rightarrow n(' + a + ' \\' + op + ' ' + b + ') = ' + num + '$');
+      s = s.replace(/\$-\s*([A-Z])\s*\\(cap|cup)\$\s*([A-Z])/g, (_, a, op, b) => '- $' + a + ' \\' + op + ' ' + b + '$');
       s = s.replace(/\$\s*([a-zA-Z0-9']+)\s*\$\s*\\subseteq/g, '$1 \\subseteq');
       s = s.replace(/\$\((ii|iii|iv|v)\)\s*/g, '($1) $');
       s = s.replace(/\$n\(([A-Z])\s*\\(cap|cup)\$\s*([A-Z])\)/g, '$n($1 \\$2 $3)$');
       s = s.replace(/\$U\\\(([A-Z])\s*\\(cup|cap)\$\s*([A-Z])\)/g, '$U \\setminus ($1 \\$2 $3)$');
       s = s.replace(/\$([A-Za-z]+)\s*\\(cup|cap)\s*\$/g, '$$$1 \\$2$$ ');
+      // 9. Remove double closing $$ after \} and replace ASCII -> / ,, inside $...$ math spans
+      s = s.replace(/\\\}\$\$+/g, '\\}$');
+      if (((s.match(/(?<!\\)\$/g) || []).length % 2 === 1) && /\\\}$/.test(s)) s += '$';
+      s = s.replace(/\$([^$\n]+?)\$/g, (_, inner) => '$' + inner.replace(/\s*(?:==>|\->)\s*/g, ' \\Rightarrow ').replace(/,\s*,+/g, ',\\, ') + '$');
       return s;
     }
 
@@ -9787,50 +9805,50 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             notation: [
               { sym: '$\\mathbb{N}$', def: 'Naturals $\\{0, 1, 2, 3, \\dots\\}$' },
               { sym: '$\\mathbb{Z}$', def: 'Integers $\\{\\dots, -2, -1, 0, 1, 2, \\dots\\}$' },
-              { sym: '$\\mathbb{Q}$', def: 'Rationals ($\\frac{p}{q}$ with $p,q\\in\\mathbb{Z}, q\\ne 0$)' },
+              { sym: '$\\mathbb{Q}$', def: 'Rationals ($\\tfrac{p}{q}$ with $p,q\\in\\mathbb{Z}, q\\ne 0$)' },
               { sym: '$\\mathbb{I}$', def: 'Irrationals (non-repeating decimals: $\\sqrt{3}, \\pi$)' },
               { sym: '$\\mathbb{R}$', def: 'All Real numbers ($\\mathbb{R} = \\mathbb{Q} \\cup \\mathbb{I}$)' },
             ],
-            ex: 'Classify $-8$, $2\\frac{1}{3}$, and $\\sqrt{3}$ into $\\mathbb{N}, \\mathbb{Z}, \\mathbb{Q}, \\mathbb{I}, \\mathbb{R}$:',
+            ex: 'Classify $-8$, $2\\tfrac{1}{3}$, and $\\sqrt{3}$ into $\\mathbb{N}, \\mathbb{Z}, \\mathbb{Q}, \\mathbb{I}, \\mathbb{R}$:',
             steps: [
               {
-                t: 'Step 1', d: 'Map the nested hierarchy N ⊂ Z ⊂ Q ⊂ R',
+                t: 'Step 1', d: 'Map the nested hierarchy $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R}$',
                 b: ['Rule|Notice $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R}$, and $\\mathbb{R}$ splits into $\\mathbb{Q}$ and $\\mathbb{I}$.'],
                 board: svgNumberSets({ highlight: 'R', showNeg8: false, showFrac: false, showSurd: false, cap: 'Hierarchy: $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R}$, alongside $\\mathbb{I}$' }),
               },
               {
-                t: 'Step 2', d: 'Classify -8 (negative whole number)',
-                b: ['Result|$-8 \\notin \\mathbb{N}$, but $-8 \\in \\mathbb{Z}$, $-8 = \\frac{-8}{1} \\in \\mathbb{Q}$, and $-8 \\in \\mathbb{R}$.'],
+                t: 'Step 2', d: 'Classify $-8$ (negative whole number)',
+                b: ['Result|$-8 \\notin \\mathbb{N}$, but $-8 \\in \\mathbb{Z}$, $-8 = \\tfrac{-8}{1} \\in \\mathbb{Q}$, and $-8 \\in \\mathbb{R}$.'],
                 board: svgNumberSets({ highlight: 'Z', showNeg8: true, showFrac: false, showSurd: false, cap: '$-8 \\in \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R}$ (not in $\\mathbb{N}$)' }),
               },
               {
-                t: 'Step 3', d: 'Classify 2⅓ as a fraction p/q',
-                b: ['Result|$2\\frac{1}{3} = \\frac{7}{3} \\in \\mathbb{Q}$ and $\\mathbb{R}$ (since it is not whole, $2\\frac{1}{3} \\notin \\mathbb{Z}$).'],
-                board: svgNumberSets({ highlight: 'Q', showNeg8: true, showFrac: true, showSurd: false, cap: '$2\\frac{1}{3} = \\frac{7}{3} \\in \\mathbb{Q} \\subset \\mathbb{R}$' }),
+                t: 'Step 3', d: 'Classify $2\\tfrac{1}{3}$ as a fraction $p/q$',
+                b: ['Result|$2\\tfrac{1}{3} = \\tfrac{7}{3} \\in \\mathbb{Q}$ and $\\mathbb{R}$ (not whole $\\Rightarrow 2\\tfrac{1}{3} \\notin \\mathbb{Z}$).'],
+                board: svgNumberSets({ highlight: 'Q', showNeg8: true, showFrac: true, showSurd: false, cap: '$2\\tfrac{1}{3} = \\tfrac{7}{3} \\in \\mathbb{Q} \\subset \\mathbb{R}$' }),
               },
               {
-                t: 'Step 4', d: 'Classify √3 (non-terminating, non-repeating)',
+                t: 'Step 4', d: 'Classify $\\sqrt{3}$ (non-terminating, non-repeating)',
                 b: ['Result|$\\sqrt{3} \\approx 1.73205\\dots \\notin \\mathbb{Q} \\Rightarrow \\sqrt{3} \\in \\mathbb{I}$ and $\\sqrt{3} \\in \\mathbb{R}$.'],
                 board: svgNumberSets({ highlight: 'I', showNeg8: true, showFrac: true, showSurd: true, cap: '$\\sqrt{3} \\in \\mathbb{I}$ and $\\mathbb{R}$' }),
               },
             ],
           },
           {
-            tab: 'Case 2 · Recurring Decimals → p/q ∈ ℚ',
+            tab: 'Case 2 · Prove Recurring Decimals ∈ ℚ (Haese 2B · p.30)',
             notation: [
-              { sym: 'Why in 2B?', def: 'Proves every recurring decimal is Rational ($\\in \\mathbb{Q}$) because it equals $\\frac{p}{q}$' },
+              { sym: 'Why in 2B?', def: 'Proves every recurring decimal is Rational ($\\in \\mathbb{Q}$) because it equals $\\tfrac{p}{q}$' },
               { sym: '$0.\\overline{36} = 0.363636\\dots$', def: '2 repeating digits ($k=2$)' },
               { sym: '$10^k x - x$', def: 'Multiply by $10^k$ to cancel the infinite tail' },
             ],
-            ex: 'Show that $0.363636\\dots \\in \\mathbb{Q}$ by converting it to a simplified fraction $\\frac{p}{q}$:',
+            ex: 'Show that $0.363636\\dots \\in \\mathbb{Q}$ by converting it to a simplified fraction $\\tfrac{p}{q}$:',
             steps: [
               {
-                t: 'Step 1', d: 'Set x equal to the recurring decimal',
+                t: 'Step 1', d: 'Set $x$ equal to the recurring decimal',
                 b: ['Eq|Let $x = 0.363636\\dots$ (repeating block length $k = 2$).'],
                 board: svgRecurringAlign(0, 'Let $x = 0.363636\\dots$ ($k=2$ repeating digits)'),
               },
               {
-                t: 'Step 2', d: 'Multiply both sides by 10² = 100',
+                t: 'Step 2', d: 'Multiply both sides by $10^2 = 100$',
                 b: ['Align|$100x = 36.363636\\dots$ so the decimal tails match identically.'],
                 board: svgRecurringAlign(1, 'Both $100x$ and $x$ share the identical $.363636\\dots$ tail'),
               },
@@ -9840,9 +9858,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 board: svgRecurringAlign(2, 'Infinite tails cancel: $99x = 36$'),
               },
               {
-                t: 'Step 4', d: 'Simplify fraction to verify x ∈ Q',
-                b: ['Ans|$x = \\frac{36}{99} = \\frac{4}{11} \\in \\mathbb{Q}$ (lowest terms).'],
-                board: svgRecurringAlign(3, '$0.\\overline{36} = \\frac{4}{11} \\in \\mathbb{Q}$'),
+                t: 'Step 4', d: 'Simplify fraction to verify $x \\in \\mathbb{Q}$',
+                b: ['Ans|$x = \\tfrac{36}{99} = \\tfrac{4}{11} \\in \\mathbb{Q}$ (lowest terms).'],
+                board: svgRecurringAlign(3, '$0.\\overline{36} = \\tfrac{4}{11} \\in \\mathbb{Q}$'),
               },
             ],
           },
@@ -9893,12 +9911,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 board: svgNumberLine({ title: 'Step 1: Mark endpoints −3 (○) and 2 (●)', continuous: false, showOpen: true, showClosed: true, cap: 'Open $\\circ$ excludes $-3$; closed $\\bullet$ includes $2$' }),
               },
               {
-                t: 'Step 2', d: 'Connect continuously because x ∈ R',
+                t: 'Step 2', d: 'Connect continuously because $x \\in \\mathbb{R}$',
                 b: ['Line|Shade the continuous segment between $-3$ and $2$ for $x \\in \\mathbb{R}$.'],
                 board: svgNumberLine({ title: 'Continuous: {x | −3 < x ≤ 2, x ∈ ℝ}', continuous: true, showOpen: true, showClosed: true, cap: 'Continuous segment includes fractions/irrationals in $(-3, 2]$' }),
               },
               {
-                t: 'Step 3', d: 'Compare if domain were integers x ∈ Z',
+                t: 'Step 3', d: 'Compare if domain were integers $x \\in \\mathbb{Z}$',
                 b: ['Compare|If $x \\in \\mathbb{Z}$, only plot discrete integer dots $\\{-2, -1, 0, 1, 2\\}$.'],
                 board: svgNumberLine({ title: 'Compare Discrete: {x | −3 < x ≤ 2, x ∈ ℤ}', discrete: true, subNote: 'Discrete dots: {−2, −1, 0, 1, 2}', cap: 'Discrete domain $\\mathbb{Z}$ gives separate points $\\{-2,-1,0,1,2\\}$' }),
               },
