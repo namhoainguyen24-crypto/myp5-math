@@ -4121,6 +4121,42 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .pro-c02-dual svg { max-height: 150px; }
 
 
+  .nl-side-mode {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    padding: 3px; border-radius: 9px; background: #e2e8f0; border: 1px solid #cbd5e1;
+  }
+  .nl-mode-btn {
+    border: 0; background: transparent; color: #475569; padding: 5px 8px;
+    border-radius: 7px; font: 700 11.5px/1.2 inherit; cursor: pointer;
+    transition: background .15s, color .15s, box-shadow .15s;
+  }
+  .nl-mode-btn.on {
+    background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 3px rgba(15,23,42,.12);
+  }
+  .nl-ctrl-grp { display: flex; flex-direction: column; gap: 6px; }
+  .nl-lbl { font: 700 11px/1.2 inherit; color: #475569; text-transform: uppercase; letter-spacing: .04em; }
+  .nl-inp {
+    width: 100%; padding: 8px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px;
+    font: 600 13.5px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #0f172a; background: #fff; outline: none;
+  }
+  .nl-inp:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.14); }
+  .nl-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .nl-chip {
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; border-radius: 6px;
+    padding: 3px 8px; font: 650 12px/1.2 inherit; cursor: pointer;
+  }
+  .nl-chip:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+  .nl-dom-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .nl-dom-btn {
+    border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 7px;
+    padding: 6px 6px; font: 700 12px/1.2 inherit; cursor: pointer; text-align: center;
+  }
+  .nl-dom-btn.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .nl-err { font: 600 11.5px/1.35 inherit; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 7px; padding: 6px 8px; }
+  .nl-ok-summary { font: 600 12px/1.35 inherit; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 7px; padding: 6px 8px; }
+
+
     /* ---- Teacher Studio Pro Header (visible on Dashboard / Route) ---- */
     header.app.is-teacher .in {
       flex-wrap: nowrap !important;
@@ -9137,6 +9173,631 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
   };
 });
 
+
+(function () {
+  if (window.__MYP5_NL_LAB) return;
+
+  function cleanMathText(s) {
+    return String(s || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\$/g, ' ')
+      .replace(/\\(?:le|leq|leqslant)\b/g, '<=')
+      .replace(/\\(?:ge|geq|geqslant)\b/g, '>=')
+      .replace(/\\(?:lt)\b/g, '<')
+      .replace(/\\(?:gt)\b/g, '>')
+      .replace(/\\(?:in)\b/g, ' in ')
+      .replace(/\\(?:mathbb\s*\{R\}|R)\b/g, 'ℝ')
+      .replace(/\\(?:mathbb\s*\{Z\}|Z)\b/g, 'ℤ')
+      .replace(/\\(?:mathbb\s*\{N\}|N)\b/g, 'ℕ')
+      .replace(/\\(?:cup)\b/g, '∪')
+      .replace(/\\(?:infty)\b/g, '∞')
+      .replace(/\\(?:mid)\b/g, '|')
+      .replace(/\\(?:text|mathrm)\s*\{([^{}]*)\}/g, ' $1 ')
+      .replace(/\\([{}])/g, '$1')
+      .replace(/−|–/g, '-')
+      .replace(/≤/g, '<=')
+      .replace(/≥/g, '>=')
+      .replace(/∈/g, ' in ')
+      .replace(/,,+/g, ',')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function isNumberLineContext(ctx, qpane) {
+    const badge = String((ctx && ctx.badge) || '');
+    const title = String((ctx && ctx.titleHtml) || '');
+    const paneTxt = qpane ? String(qpane.textContent || '') : '';
+    const allTxt = cleanMathText(badge + ' ' + title + ' ' + paneTxt);
+    const low = allTxt.toLowerCase();
+    // Never hijack 2-variable linear inequalities / coordinate plane questions
+    if (/\by\s*(?:<=|>=|<|>|=)/.test(low) || /\bcartesian\b|\bboundary line\b|\bshaded region\b|\bx-intercept|\by-intercept|\bgradient\b|\bparabola\b/.test(low)) {
+      return false;
+    }
+    if (/\bnumber line\b|\binterval notation\b|\bset notation\b|\bset builder\b/.test(low)) return true;
+    if (/\b(?:23A|23B|2C)\b/i.test(badge + ' ' + title)) return true;
+    if (/\{\s*[a-z]\s*\|\s*[^}]*[<>]/.test(allTxt)) return true;
+    return false;
+  }
+
+  function extractPromptInequality(ctx, qpane) {
+    const sources = [];
+    if (qpane && qpane.textContent) sources.push(qpane.textContent);
+    if (ctx && ctx.titleHtml) sources.push(ctx.titleHtml);
+    const joined = cleanMathText(sources.join(' '));
+    // Check set-builder braces first: { x | ... }
+    const mSet = joined.match(/\{\s*[a-z]\s*\|\s*([^}]+)\}/i);
+    if (mSet) {
+      let inner = mSet[1].trim();
+      let dom = 'R';
+      if (/\b(?:ℤ|integers?)\b|in\s+Z\b/i.test(inner)) dom = 'Z';
+      else if (/\b(?:ℕ|naturals?|whole numbers?)\b|in\s+N\b/i.test(inner)) dom = 'N';
+      inner = inner.replace(/,?\s*[a-z]\s+in\s+(?:ℝ|ℤ|ℕ|R|Z|N)\b/gi, '').replace(/,\s*$/, '').trim();
+      if (inner) return { expr: inner.replace(/<=/g, '≤').replace(/>=/g, '≥'), domain: dom };
+    }
+    // Check bracket interval notation like ]-oo, -1] U ]4, oo[ or [-2, 5)
+    const mInt = joined.match(/(?:[\[\]]\s*-?(?:∞|oo|\d+(?:\.\d+)?)\s*,\s*-?(?:∞|oo|\d+(?:\.\d+)?)\s*[\[\]()])(?:\s*(?:∪|U|or)\s*[\[\]]\s*-?(?:∞|oo|\d+(?:\.\d+)?)\s*,\s*-?(?:∞|oo|\d+(?:\.\d+)?)\s*[\[\]()])?/i);
+    if (mInt) return { expr: mInt[0], domain: 'R' };
+    // Check bare inequality like -3 < x <= 5 or x <= -1 or x > 4 or x > 2
+    const mBare = joined.match(/(?:-?\d+(?:\.\d+)?\s*(?:<=|>=|<|>)\s*)?[a-z]\s*(?:<=|>=|<|>)\s*-?\d+(?:\.\d+)?(?:\s+(?:or|and)\s+[a-z]\s*(?:<=|>=|<|>)\s*-?\d+(?:\.\d+)?)?/i);
+    if (mBare) return { expr: mBare[0].replace(/<=/g, '≤').replace(/>=/g, '≥'), domain: 'R' };
+    return { expr: 'x > 2', domain: 'R' };
+  }
+
+  function flipOp(op) {
+    if (op === '<') return '>';
+    if (op === '<=') return '>=';
+    if (op === '>') return '<';
+    if (op === '>=') return '<=';
+    return op;
+  }
+
+  function parseEndpointNum(tok) {
+    const t = String(tok || '').trim().replace(/−|–/g, '-');
+    if (/^-\s*(?:∞|oo|inf(?:inity)?)$/i.test(t)) return -Infinity;
+    if (/^\+?\s*(?:∞|oo|inf(?:inity)?)$/i.test(t)) return Infinity;
+    const mFrac = t.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)$/);
+    if (mFrac && +mFrac[2] !== 0) return +mFrac[1] / +mFrac[2];
+    const v = Number(t);
+    return Number.isFinite(v) ? v : NaN;
+  }
+
+  function parseSingleCond(part) {
+    const s = String(part || '').trim();
+    if (!s) return null;
+    // Interval bracket format: [a, b], (a, b), ]a, b[
+    const mInt = s.match(/^([\[\](])\s*([^,]+)\s*,\s*([^,]+)\s*([\]\[)])$/);
+    if (mInt) {
+      const lBr = mInt[1], a = parseEndpointNum(mInt[2]), b = parseEndpointNum(mInt[3]), rBr = mInt[4];
+      if (Number.isNaN(a) || Number.isNaN(b) || a > b) return null;
+      const minInc = (lBr === '[') && Number.isFinite(a);
+      const maxInc = (rBr === ']') && Number.isFinite(b);
+      return [{ min: a, minInc, max: b, maxInc }];
+    }
+    // Chained inequality: a op1 x op2 b
+    const mChain = s.match(/^(-?\d+(?:\.\d+)?(?:\s*\/\s*-?\d+(?:\.\d+)?)?)\s*(<=|>=|<|>)\s*([a-z])\s*(<=|>=|<|>)\s*(-?\d+(?:\.\d+)?(?:\s*\/\s*-?\d+(?:\.\d+)?)?)$/i);
+    if (mChain) {
+      const a = parseEndpointNum(mChain[1]), op1 = mChain[2], op2 = mChain[4], b = parseEndpointNum(mChain[5]);
+      if (Number.isNaN(a) || Number.isNaN(b)) return null;
+      const isLess = (op1 === '<' || op1 === '<=') && (op2 === '<' || op2 === '<=');
+      const isGtr = (op1 === '>' || op1 === '>=') && (op2 === '>' || op2 === '>=');
+      if (isLess && a <= b) return [{ min: a, minInc: op1 === '<=', max: b, maxInc: op2 === '<=' }];
+      if (isGtr && a >= b) return [{ min: b, minInc: op2 === '>=', max: a, maxInc: op1 === '>=' }];
+      return null;
+    }
+    // Compound with "and": two simple clauses intersected
+    if (/\band\b/i.test(s)) {
+      const sub = s.split(/\band\b/i).map(parseSingleCond);
+      if (sub.some((x) => !x || x.length !== 1)) return null;
+      let lo = -Infinity, loInc = false, hi = Infinity, hiInc = false;
+      for (const [seg] of sub) {
+        if (seg.min > lo) { lo = seg.min; loInc = seg.minInc; }
+        else if (seg.min === lo) loInc = loInc && seg.minInc;
+        if (seg.max < hi) { hi = seg.max; hiInc = seg.maxInc; }
+        else if (seg.max === hi) hiInc = hiInc && seg.maxInc;
+      }
+      if (lo > hi || (lo === hi && !(loInc && hiInc))) return [];
+      return [{ min: lo, minInc: loInc, max: hi, maxInc: hiInc }];
+    }
+    // Simple var op num OR num op var
+    let m = s.match(/^([a-z])\s*(<=|>=|<|>|=)\s*(-?\d+(?:\.\d+)?(?:\s*\/\s*-?\d+(?:\.\d+)?)?)$/i);
+    let op, val;
+    if (m) {
+      op = m[2]; val = parseEndpointNum(m[3]);
+    } else {
+      m = s.match(/^(-?\d+(?:\.\d+)?(?:\s*\/\s*-?\d+(?:\.\d+)?)?)\s*(<=|>=|<|>|=)\s*([a-z])$/i);
+      if (!m) return null;
+      op = flipOp(m[2]); val = parseEndpointNum(m[1]);
+    }
+    if (Number.isNaN(val)) return null;
+    if (op === '>') return [{ min: val, minInc: false, max: Infinity, maxInc: false }];
+    if (op === '>=') return [{ min: val, minInc: true, max: Infinity, maxInc: false }];
+    if (op === '<') return [{ min: -Infinity, minInc: false, max: val, maxInc: false }];
+    if (op === '<=') return [{ min: -Infinity, minInc: false, max: val, maxInc: true }];
+    if (op === '=') return [{ min: val, minInc: true, max: val, maxInc: true }];
+    return null;
+  }
+
+  function parseNumberLineExpr(rawExpr, domainOverride) {
+    let s = cleanMathText(rawExpr);
+    let domain = domainOverride || 'R';
+    if (!domainOverride) {
+      if (/ℤ|in\s+Z\b/i.test(s)) domain = 'Z';
+      else if (/ℕ|in\s+N\b/i.test(s)) domain = 'N';
+    }
+    // Unwrap outer { x | ... }
+    const mSet = s.match(/^\{\s*[a-z]\s*\|\s*(.+)\}$/i);
+    if (mSet) s = mSet[1].trim();
+    s = s.replace(/,?\s*[a-z]\s+in\s+(?:ℝ|ℤ|ℕ|R|Z|N)\b/gi, '').replace(/,\s*$/, '').trim();
+    if (!s) return { empty: true, domain, segs: [] };
+
+    const clauses = s.split(/\s+(?:or)\s+|\s*[∪U]\s*/i).map((c) => c.trim()).filter(Boolean);
+    const segs = [];
+    for (const cl of clauses) {
+      const parsed = parseSingleCond(cl);
+      if (!parsed) return { error: 'Chưa nhận diện được biểu thức: thử dạng `x > 2`, `-3 < x ≤ 5`, `x ≤ -1 or x > 4`, hoặc `[-2, 5)`.', domain, segs: [] };
+      segs.push(...parsed);
+    }
+    return { empty: false, error: null, domain, segs };
+  }
+
+  function formatNumTick(n) {
+    if (Math.abs(n) < 1e-9) return '0';
+    return Number.isInteger(n) ? String(n) : String(+n.toFixed(2));
+  }
+
+  function mountNumberLineLab(opts) {
+    const { graphPane, data, ctx, qpane, onInsertToDraw, onSwitchTo2D } = opts;
+    if (!graphPane) return () => {};
+    const promptInit = extractPromptInequality(ctx, qpane);
+    if (!data.nlState) {
+      data.nlState = {
+        expr: promptInit.expr || 'x > 2',
+        domain: promptInit.domain || 'R',
+        xMin: -8,
+        xMax: 8,
+        customPts: [], // manual tick points { x, closed }
+      };
+    }
+    const st = data.nlState;
+
+    graphPane.innerHTML = `<div class="dsm-wrap">
+      <div class="dsm-side">
+        <div class="nl-side-mode">
+          <button type="button" class="nl-mode-btn on" data-nl-mode="nl">📏 Trục số (1D)</button>
+          <button type="button" class="nl-mode-btn" data-nl-mode="2d">📈 Đồ thị (2D)</button>
+        </div>
+        <div class="nl-ctrl-grp">
+          <div class="nl-lbl">Bất đẳng thức / Khoảng</div>
+          <input type="text" class="nl-inp" id="nl-expr-inp" placeholder="VD: x > 2 hoặc -3 < x ≤ 5" value="">
+          <div class="nl-chips" id="nl-sym-chips">
+            ${['<', '≤', '>', '≥', ' or ', '-∞', '∞', '(', '[', ']'].map((sym) => `<button type="button" class="nl-chip" data-nl-sym="${sym}">${sym.trim() || sym}</button>`).join('')}
+          </div>
+        </div>
+        <div class="nl-ctrl-grp">
+          <div class="nl-lbl">Tập số (Domain)</div>
+          <div class="nl-dom-row">
+            <button type="button" class="nl-dom-btn${st.domain === 'R' ? ' on' : ''}" data-nl-dom="R">ℝ Liên tục</button>
+            <button type="button" class="nl-dom-btn${st.domain === 'Z' ? ' on' : ''}" data-nl-dom="Z">ℤ Nguyên</button>
+            <button type="button" class="nl-dom-btn${st.domain === 'N' ? ' on' : ''}" data-nl-dom="N">ℕ Tự nhiên</button>
+          </div>
+        </div>
+        <div class="nl-ctrl-grp">
+          <div class="nl-lbl">Mẫu nhanh</div>
+          <div class="dsm-presets">
+            <button type="button" class="dsm-pre is-q" id="nl-from-q">📥 Vẽ theo đề</button>
+            <button type="button" class="dsm-pre" data-nl-pre="x > 2">x &gt; 2</button>
+            <button type="button" class="dsm-pre" data-nl-pre="x ≤ -1">x ≤ −1</button>
+            <button type="button" class="dsm-pre" data-nl-pre="-3 < x ≤ 5">−3 &lt; x ≤ 5</button>
+            <button type="button" class="dsm-pre" data-nl-pre="x ≤ -1 or x > 4">Hợp 2 tia</button>
+            <button type="button" class="dsm-pre" data-nl-pre="">Trống (chấm tay)</button>
+          </div>
+        </div>
+        <div id="nl-status-box" class="nl-ok-summary"></div>
+        <div class="dsm-help">Mẹo: Click trực tiếp lên các vạch số trên trục để đặt/đổi chấm tròn <b>○ ↔ ●</b> bằng tay, hoặc bấm <b>📌 Chèn sang bảng Vẽ</b> để chú thích thêm.</div>
+      </div>
+      <div class="dsm-stage">
+        <div class="dsm-toolbar">
+          <div class="dsm-tbtns">
+            <button type="button" class="btn pill sm" id="nl-zin" title="Phóng to">+</button>
+            <button type="button" class="btn pill sm" id="nl-zout" title="Thu nhỏ">−</button>
+            <button type="button" class="btn pill sm" id="nl-fit" title="Tự căn khung quanh nghiệm">⊡ Tự căn</button>
+            <button type="button" class="btn pill sm" id="nl-reset" title="Đưa về [-8, 8]">⌂ [-8, 8]</button>
+          </div>
+          <span class="dsm-coord" id="nl-coord">Kéo để trượt trục · Click vạch số để đánh dấu điểm</span>
+          <button type="button" class="btn pri pill sm" id="nl-to-draw" title="Chụp trục số này sang bảng Vẽ để viết tiếp">📌 Chèn sang bảng Vẽ</button>
+        </div>
+        <div class="dsm-cv-wrap"><canvas class="dsm-cv" id="nl-cv" style="cursor:pointer"></canvas></div>
+      </div>
+    </div>`;
+
+    const exprInp = graphPane.querySelector('#nl-expr-inp');
+    const statusBox = graphPane.querySelector('#nl-status-box');
+    const coordOut = graphPane.querySelector('#nl-coord');
+    const cv = graphPane.querySelector('#nl-cv');
+    const ctx2d = cv.getContext('2d');
+    if (exprInp) exprInp.value = st.expr || '';
+
+    let cssW = 500, cssH = 320, dpr = 1;
+    let parsed = parseNumberLineExpr(st.expr, st.domain);
+
+    function autoFit() {
+      const nums = [];
+      (parsed.segs || []).forEach((sg) => {
+        if (Number.isFinite(sg.min)) nums.push(sg.min);
+        if (Number.isFinite(sg.max)) nums.push(sg.max);
+      });
+      (st.customPts || []).forEach((pt) => nums.push(pt.x));
+      if (!nums.length) { st.xMin = -8; st.xMax = 8; return; }
+      const lo = Math.min(...nums), hi = Math.max(...nums);
+      const span = Math.max(6, hi - lo + 6);
+      const mid = (lo + hi) / 2;
+      st.xMin = Math.floor(mid - span / 2);
+      st.xMax = Math.ceil(mid + span / 2);
+    }
+
+    function updateStatus() {
+      if (!statusBox) return;
+      if (parsed.error) {
+        statusBox.className = 'nl-err';
+        statusBox.textContent = parsed.error;
+      } else if (parsed.empty && !(st.customPts && st.customPts.length)) {
+        statusBox.className = 'nl-ok-summary';
+        statusBox.textContent = `Trục số trống (${st.domain === 'R' ? 'ℝ' : st.domain === 'Z' ? 'ℤ' : 'ℕ'}) — nhập bất đẳng thức hoặc click lên vạch số.`;
+      } else {
+        const domLbl = st.domain === 'R' ? 'ℝ (liên tục)' : st.domain === 'Z' ? 'ℤ (số nguyên)' : 'ℕ (tự nhiên)';
+        statusBox.className = 'nl-ok-summary';
+        statusBox.textContent = `Đang vẽ trên ${domLbl}${st.expr ? ': ' + st.expr : ''}`;
+      }
+    }
+
+    function paint() {
+      if (!cv.isConnected || !cssW || !cssH) return;
+      ctx2d.setTransform(1, 0, 0, 1, 0, 0);
+      ctx2d.clearRect(0, 0, cv.width, cv.height);
+      ctx2d.fillStyle = '#ffffff';
+      ctx2d.fillRect(0, 0, cv.width, cv.height);
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const padL = 36, padR = 36;
+      const plotW = Math.max(80, cssW - padL - padR);
+      const yAxis = Math.round(cssH * 0.56);
+      const xSpan = Math.max(2, st.xMax - st.xMin);
+      const toX = (val) => padL + ((val - st.xMin) / xSpan) * plotW;
+
+      // Subtle vertical grid lines
+      const rawStep = xSpan / 12;
+      const niceSteps = [0.5, 1, 2, 5, 10, 20, 50];
+      let step = 1;
+      for (const cand of niceSteps) { if (cand >= rawStep) { step = cand; break; } }
+      ctx2d.strokeStyle = '#f1f5f9';
+      ctx2d.lineWidth = 1;
+      const firstTick = Math.ceil(st.xMin / step) * step;
+      for (let v = firstTick; v <= st.xMax + 1e-9; v += step) {
+        const px = toX(v);
+        ctx2d.beginPath(); ctx2d.moveTo(px, 24); ctx2d.lineTo(px, cssH - 24); ctx2d.stroke();
+      }
+
+      // Header badge inside canvas (so inserted image is self-explanatory)
+      ctx2d.fillStyle = '#334155';
+      ctx2d.font = '600 13px Inter, "Segoe UI", system-ui, sans-serif';
+      ctx2d.textAlign = 'left';
+      const titleBadge = (st.expr ? st.expr + '   ' : '') + '[' + (st.domain === 'R' ? 'x ∈ ℝ' : st.domain === 'Z' ? 'x ∈ ℤ' : 'x ∈ ℕ') + ']';
+      ctx2d.fillText(titleBadge, padL, 26);
+
+      // Base horizontal number line + double arrows
+      ctx2d.strokeStyle = '#334155';
+      ctx2d.lineWidth = 2;
+      ctx2d.beginPath();
+      ctx2d.moveTo(padL - 14, yAxis);
+      ctx2d.lineTo(cssW - padR + 14, yAxis);
+      ctx2d.stroke();
+
+      // Left axis arrow
+      ctx2d.fillStyle = '#334155';
+      ctx2d.beginPath();
+      ctx2d.moveTo(padL - 18, yAxis);
+      ctx2d.lineTo(padL - 8, yAxis - 5);
+      ctx2d.lineTo(padL - 8, yAxis + 5);
+      ctx2d.closePath();
+      ctx2d.fill();
+      // Right axis arrow
+      ctx2d.beginPath();
+      ctx2d.moveTo(cssW - padR + 18, yAxis);
+      ctx2d.lineTo(cssW - padR + 8, yAxis - 5);
+      ctx2d.lineTo(cssW - padR + 8, yAxis + 5);
+      ctx2d.closePath();
+      ctx2d.fill();
+      ctx2d.font = 'italic 700 13px Georgia, serif';
+      ctx2d.fillText('x', cssW - padR + 20, yAxis + 4);
+
+      // Minor integer ticks + major labels
+      ctx2d.textAlign = 'center';
+      ctx2d.font = '600 12px Inter, "Segoe UI", system-ui, sans-serif';
+      if (xSpan <= 40) {
+        for (let k = Math.ceil(st.xMin); k <= Math.floor(st.xMax); k++) {
+          const px = toX(k);
+          ctx2d.strokeStyle = (k === 0) ? '#0f172a' : '#64748b';
+          ctx2d.lineWidth = (k === 0) ? 2 : 1.3;
+          ctx2d.beginPath(); ctx2d.moveTo(px, yAxis - 6); ctx2d.lineTo(px, yAxis + 6); ctx2d.stroke();
+        }
+      }
+      for (let v = firstTick; v <= st.xMax + 1e-9; v += step) {
+        const px = toX(v);
+        ctx2d.strokeStyle = '#0f172a';
+        ctx2d.lineWidth = 1.6;
+        ctx2d.beginPath(); ctx2d.moveTo(px, yAxis - 8); ctx2d.lineTo(px, yAxis + 8); ctx2d.stroke();
+        ctx2d.fillStyle = (Math.abs(v) < 1e-9) ? '#0f172a' : '#475569';
+        ctx2d.fillText(formatNumTick(v), px, yAxis + 24);
+      }
+
+      // Draw solution intervals
+      const ink = '#2563eb';
+      const segs = parsed.segs || [];
+      if (st.domain === 'R') {
+        const yBar = yAxis - 22;
+        segs.forEach((sg) => {
+          const leftInf = !Number.isFinite(sg.min);
+          const rightInf = !Number.isFinite(sg.max);
+          const x0 = leftInf ? (padL - 8) : Math.max(padL - 8, Math.min(cssW - padR + 8, toX(sg.min)));
+          const x1 = rightInf ? (cssW - padR + 8) : Math.max(padL - 8, Math.min(cssW - padR + 8, toX(sg.max)));
+
+          // Vertical dashed guides from axis to ray
+          ctx2d.save();
+          ctx2d.setLineDash([3, 3]);
+          ctx2d.strokeStyle = '#93c5fd';
+          ctx2d.lineWidth = 1.4;
+          if (!leftInf && sg.min >= st.xMin && sg.min <= st.xMax) {
+            ctx2d.beginPath(); ctx2d.moveTo(x0, yAxis); ctx2d.lineTo(x0, yBar); ctx2d.stroke();
+          }
+          if (!rightInf && sg.max >= st.xMin && sg.max <= st.xMax) {
+            ctx2d.beginPath(); ctx2d.moveTo(x1, yAxis); ctx2d.lineTo(x1, yBar); ctx2d.stroke();
+          }
+          ctx2d.restore();
+
+          // Solution thick segment
+          ctx2d.strokeStyle = ink;
+          ctx2d.lineWidth = 4.2;
+          ctx2d.beginPath();
+          ctx2d.moveTo(x0, yBar);
+          ctx2d.lineTo(x1, yBar);
+          ctx2d.stroke();
+
+          // Infinity arrowheads
+          ctx2d.fillStyle = ink;
+          if (leftInf) {
+            ctx2d.beginPath();
+            ctx2d.moveTo(x0 - 8, yBar);
+            ctx2d.lineTo(x0 + 4, yBar - 6);
+            ctx2d.lineTo(x0 + 4, yBar + 6);
+            ctx2d.closePath();
+            ctx2d.fill();
+          }
+          if (rightInf) {
+            ctx2d.beginPath();
+            ctx2d.moveTo(x1 + 8, yBar);
+            ctx2d.lineTo(x1 - 4, yBar - 6);
+            ctx2d.lineTo(x1 - 4, yBar + 6);
+            ctx2d.closePath();
+            ctx2d.fill();
+          }
+
+          // Endpoints (open or closed circle)
+          const drawEndPt = (vx, inc) => {
+            if (!Number.isFinite(vx) || vx < st.xMin - 0.5 || vx > st.xMax + 0.5) return;
+            const px = toX(vx);
+            ctx2d.beginPath();
+            ctx2d.arc(px, yBar, 6.2, 0, Math.PI * 2);
+            ctx2d.fillStyle = inc ? ink : '#ffffff';
+            ctx2d.fill();
+            ctx2d.lineWidth = 2.6;
+            ctx2d.strokeStyle = ink;
+            ctx2d.stroke();
+            ctx2d.fillStyle = '#1e3a8a';
+            ctx2d.font = '700 12px Inter, "Segoe UI", system-ui, sans-serif';
+            ctx2d.textAlign = 'center';
+            ctx2d.fillText(formatNumTick(vx), px, yBar - 12);
+          };
+          if (sg.min === sg.max && Number.isFinite(sg.min)) {
+            drawEndPt(sg.min, true);
+          } else {
+            drawEndPt(sg.min, sg.minInc);
+            drawEndPt(sg.max, sg.maxInc);
+          }
+        });
+      } else {
+        // Discrete Z or N integer dots on axis
+        const minK = st.domain === 'N' ? Math.max(0, Math.ceil(st.xMin)) : Math.ceil(st.xMin);
+        const maxK = Math.floor(st.xMax);
+        const inSet = (n) => {
+          if (st.domain === 'N' && n < 0) return false;
+          return segs.some((sg) => {
+            const okL = sg.minInc ? n >= sg.min - 1e-9 : n > sg.min + 1e-9;
+            const okR = sg.maxInc ? n <= sg.max + 1e-9 : n < sg.max - 1e-9;
+            return okL && okR;
+          });
+        };
+        for (let k = minK; k <= maxK; k++) {
+          if (!inSet(k)) continue;
+          const px = toX(k);
+          ctx2d.beginPath();
+          ctx2d.arc(px, yAxis, 5.8, 0, Math.PI * 2);
+          ctx2d.fillStyle = ink;
+          ctx2d.fill();
+          ctx2d.strokeStyle = '#ffffff';
+          ctx2d.lineWidth = 1.4;
+          ctx2d.stroke();
+        }
+        // Indicate continuation dots "..." on unbounded sides
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 16px Inter, system-ui, sans-serif';
+        if (st.domain === 'Z' && segs.some((sg) => !Number.isFinite(sg.min))) {
+          ctx2d.textAlign = 'right';
+          ctx2d.fillText('⋯', padL - 2, yAxis - 10);
+        }
+        if (segs.some((sg) => !Number.isFinite(sg.max))) {
+          ctx2d.textAlign = 'left';
+          ctx2d.fillText('⋯', cssW - padR + 2, yAxis - 10);
+        }
+      }
+
+      // Draw custom clicked points on axis
+      (st.customPts || []).forEach((pt) => {
+        if (pt.x < st.xMin - 0.5 || pt.x > st.xMax + 0.5) return;
+        const px = toX(pt.x);
+        ctx2d.beginPath();
+        ctx2d.arc(px, yAxis, 6.2, 0, Math.PI * 2);
+        ctx2d.fillStyle = pt.closed ? '#dc2626' : '#ffffff';
+        ctx2d.fill();
+        ctx2d.lineWidth = 2.6;
+        ctx2d.strokeStyle = '#dc2626';
+        ctx2d.stroke();
+      });
+    }
+
+    function syncSize() {
+      if (!cv.isConnected) return;
+      const r = cv.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      cssW = r.width;
+      cssH = r.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.max(1, Math.round(cssW * dpr));
+      cv.height = Math.max(1, Math.round(cssH * dpr));
+      paint();
+    }
+
+    function reparseAndPaint() {
+      st.expr = exprInp ? exprInp.value : st.expr;
+      parsed = parseNumberLineExpr(st.expr, st.domain);
+      updateStatus();
+      paint();
+    }
+
+    if (exprInp) exprInp.oninput = reparseAndPaint;
+    graphPane.querySelectorAll('[data-nl-sym]').forEach((b) => {
+      b.onclick = () => {
+        if (!exprInp) return;
+        const sym = b.dataset.nlSym;
+        const s0 = exprInp.selectionStart ?? exprInp.value.length;
+        const s1 = exprInp.selectionEnd ?? exprInp.value.length;
+        exprInp.value = exprInp.value.slice(0, s0) + sym + exprInp.value.slice(s1);
+        exprInp.focus();
+        exprInp.setSelectionRange(s0 + sym.length, s0 + sym.length);
+        reparseAndPaint();
+      };
+    });
+    graphPane.querySelectorAll('[data-nl-dom]').forEach((b) => {
+      b.onclick = () => {
+        st.domain = b.dataset.nlDom;
+        graphPane.querySelectorAll('[data-nl-dom]').forEach((x) => x.classList.toggle('on', x === b));
+        reparseAndPaint();
+      };
+    });
+    graphPane.querySelectorAll('[data-nl-pre]').forEach((b) => {
+      b.onclick = () => {
+        if (exprInp) exprInp.value = b.dataset.nlPre;
+        st.customPts = [];
+        reparseAndPaint();
+        autoFit();
+        paint();
+      };
+    });
+    const fromQBtn = graphPane.querySelector('#nl-from-q');
+    if (fromQBtn) {
+      fromQBtn.onclick = () => {
+        const latest = extractPromptInequality(ctx, qpane);
+        st.domain = latest.domain || 'R';
+        if (exprInp) exprInp.value = latest.expr || '';
+        graphPane.querySelectorAll('[data-nl-dom]').forEach((x) => x.classList.toggle('on', x.dataset.nlDom === st.domain));
+        reparseAndPaint();
+        autoFit();
+        paint();
+      };
+    }
+
+    const zoom = (factor) => {
+      const mid = (st.xMin + st.xMax) / 2;
+      const half = Math.max(2, Math.min(100, ((st.xMax - st.xMin) / 2) * factor));
+      st.xMin = Math.round((mid - half) * 2) / 2;
+      st.xMax = Math.round((mid + half) * 2) / 2;
+      paint();
+    };
+    const zin = graphPane.querySelector('#nl-zin'); if (zin) zin.onclick = () => zoom(0.75);
+    const zout = graphPane.querySelector('#nl-zout'); if (zout) zout.onclick = () => zoom(1.33);
+    const fitBtn = graphPane.querySelector('#nl-fit'); if (fitBtn) fitBtn.onclick = () => { autoFit(); paint(); };
+    const rstBtn = graphPane.querySelector('#nl-reset'); if (rstBtn) rstBtn.onclick = () => { st.xMin = -8; st.xMax = 8; paint(); };
+
+    const to2dBtn = graphPane.querySelector('[data-nl-mode="2d"]');
+    if (to2dBtn) to2dBtn.onclick = () => { if (onSwitchTo2D) onSwitchTo2D(); };
+
+    const insBtn = graphPane.querySelector('#nl-to-draw');
+    if (insBtn) insBtn.onclick = () => { if (onInsertToDraw) onInsertToDraw(cv); };
+
+    // Pan + click-on-tick interaction
+    let dragging = false, startX = 0, win0 = null, moved = false;
+    cv.onpointerdown = (e) => {
+      dragging = true; moved = false; startX = e.clientX; win0 = [st.xMin, st.xMax];
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    };
+    cv.onpointermove = (e) => {
+      const r = cv.getBoundingClientRect();
+      const padL = 36, padR = 36, plotW = Math.max(80, r.width - padL - padR);
+      const xVal = st.xMin + ((e.clientX - r.left - padL) / plotW) * (st.xMax - st.xMin);
+      if (coordOut) coordOut.textContent = `x ≈ ${formatNumTick(xVal)} (click để đặt điểm ○/●)`;
+      if (!dragging || !win0) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      if (moved) {
+        const shift = (dx / plotW) * (win0[1] - win0[0]);
+        st.xMin = win0[0] - shift;
+        st.xMax = win0[1] - shift;
+        paint();
+      }
+    };
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved && e) {
+        const r = cv.getBoundingClientRect();
+        const padL = 36, padR = 36, plotW = Math.max(80, r.width - padL - padR);
+        const yAxis = Math.round(r.height * 0.56);
+        if (Math.abs((e.clientY - r.top) - yAxis) <= 34) {
+          const rawX = st.xMin + ((e.clientX - r.left - padL) / plotW) * (st.xMax - st.xMin);
+          const snappedX = Math.round(rawX * 2) / 2;
+          st.customPts = st.customPts || [];
+          const idx = st.customPts.findIndex((p) => Math.abs(p.x - snappedX) < 1e-6);
+          if (idx === -1) st.customPts.push({ x: snappedX, closed: false });
+          else if (!st.customPts[idx].closed) st.customPts[idx].closed = true;
+          else st.customPts.splice(idx, 1);
+          updateStatus();
+          paint();
+        }
+      }
+    };
+    cv.onpointerup = endDrag;
+    cv.onpointercancel = endDrag;
+    cv.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoom(e.deltaY < 0 ? 0.82 : 1.2);
+    }, { passive: false });
+
+    const ro = new ResizeObserver(syncSize);
+    ro.observe(cv);
+    updateStatus();
+    autoFit();
+    requestAnimationFrame(syncSize);
+
+    return () => { ro.disconnect(); };
+  }
+
+  window.__MYP5_NL_LAB = {
+    isNumberLineContext,
+    extractPromptInequality,
+    parseNumberLineExpr,
+    mountNumberLineLab,
+  };
+})();
+
 /* IB MYP 5 Math route engine. Data: window.SAT = {topic, lessons, types, qs, check, img}. */
 (function () {
   'use strict';
@@ -12958,7 +13619,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         <div class="spad-hd-c">
           <div class="spad-tabs" role="tablist">
             <button type="button" role="tab" class="spad-tab${SPAD_PREF.tab === 'draw' ? ' on' : ''}" data-stab="draw" aria-selected="${SPAD_PREF.tab === 'draw'}">✎ Vẽ tay</button>
-            ${graphAllowed ? `<button type="button" role="tab" class="spad-tab${SPAD_PREF.tab === 'graph' ? ' on' : ''}" data-stab="graph" aria-selected="${SPAD_PREF.tab === 'graph'}">📈 Đồ thị</button>` : ''}
+            ${graphAllowed ? `<button type="button" role="tab" class="spad-tab${SPAD_PREF.tab === 'graph' ? ' on' : ''}" data-stab="graph" aria-selected="${SPAD_PREF.tab === 'graph'}">${(window.__MYP5_NL_LAB && window.__MYP5_NL_LAB.isNumberLineContext(ctx, null)) ? '📏 Trục số' : '📈 Đồ thị'}</button>` : ''}
             <button type="button" role="tab" class="spad-tab${SPAD_PREF.tab === 'note' ? ' on' : ''}" data-stab="note" aria-selected="${SPAD_PREF.tab === 'note'}">⌨ Ghi chú</button>
           </div>
           <div class="spad-draw-tools">
@@ -13009,6 +13670,13 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
     if (spadMode === 'full' && ctx.renderQuestion) ctx.renderQuestion(qpane);
     else qpane.innerHTML = '';
+    const __isNLContext = !!(window.__MYP5_NL_LAB && window.__MYP5_NL_LAB.isNumberLineContext(ctx, qpane));
+    const __gTabEl = spadStudioEl.querySelector('[data-stab="graph"]');
+    if (__gTabEl) __gTabEl.textContent = __isNLContext ? '📏 Trục số' : '📈 Đồ thị';
+    const __emptyHintEl = spadStudioEl.querySelector('.spad-empty-hint');
+    if (__emptyHintEl && __isNLContext) {
+      __emptyHintEl.innerHTML = 'Vẽ tay tự do (giữ yên cuối nét 0.4s để tự nắn thẳng như OneNote) hoặc chuyển sang <b>📏 Trục số</b> để vẽ trục số nhanh';
+    }
 
     txt.value = data.notes || '';
     const cancelHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
@@ -13113,6 +13781,24 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const renderGraphLab = () => {
       if (graphCleanupFn) { graphCleanupFn(); graphCleanupFn = null; }
       if (!graphAllowed) return;
+      if (!data.graphMode) data.graphMode = __isNLContext ? 'nl' : '2d';
+      if (data.graphMode === 'nl' && window.__MYP5_NL_LAB) {
+        graphCleanupFn = window.__MYP5_NL_LAB.mountNumberLineLab({
+          graphPane,
+          data,
+          ctx,
+          qpane,
+          onSwitchTo2D: () => { data.graphMode = '2d'; renderGraphLab(); },
+          onInsertToDraw: (nlCv) => {
+            pushSpadUndo(data);
+            data.bgImage = { src: nlCv.toDataURL('image/png'), w: nlCv.width, h: nlCv.height };
+            SPAD_PREF.tab = 'draw';
+            syncTabUI();
+            syncScratchTriggers();
+          },
+        });
+        return;
+      }
       if (!data.graphState) {
         const seedFns = (typeof ctx.getInitFunctions === 'function' ? ctx.getInitFunctions() : []) || [];
         const exprs = seedFns.length ? seedFns : ['y = x^2 - 4x + 3'];
@@ -13145,6 +13831,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
       graphPane.innerHTML = `<div class="dsm-wrap">
         <div class="dsm-side">
+          <div class="nl-side-mode">
+            <button type="button" class="nl-mode-btn" id="dsm-sw-nl">📏 Trục số (1D)</button>
+            <button type="button" class="nl-mode-btn on">📈 Đồ thị (2D)</button>
+          </div>
           <div class="dsm-presets">
             ${seedFns.length ? '<button type="button" class="dsm-pre is-q" data-pre="q">📥 Hàm đề bài</button>' : ''}
             <button type="button" class="dsm-pre" data-pre="lin">Bậc 1</button>
@@ -13561,6 +14251,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         zoomAt(e.deltaY < 0 ? 0.85 : 1.18, rx, ry);
       }, { passive: false });
 
+      const __swNlBtn = $('#dsm-sw-nl', graphPane);
+      if (__swNlBtn) __swNlBtn.onclick = () => { data.graphMode = 'nl'; renderGraphLab(); };
       renderExprList();
       syncDsmCanvasSize();
       graphCleanupFn = () => { stopAnim(); };
@@ -14036,7 +14728,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     if (pgBtn) { pgBtn.title = `Open Haese MYP 5 textbook scan (Page ${q.page})`; pgBtn.onclick = () => openCbImgModal('pg/' + q.page + '.webp', `Haese MYP 5 Textbook · Page ${q.page}`); }
     const qFns = extractQuestionFunctions(q);
     const canGraphQ = !lockAllHelp && (window.MYP5_APP_ROLE === 'teacher' || !(window.SAT_TRACK && SAT_TRACK.isStudentLockedMode()) || effVis().allowTheory !== false);
-    const grLabBtn = canGraphQ ? el('button', 'btn pill gr-q-btn' + (qFns.length ? ' has-fn' : ''), qFns.length && !q.fig ? '📈 Minh họa đồ thị' : '📈 Đồ thị') : null;
+    const __qIsNL = !!(window.__MYP5_NL_LAB && window.__MYP5_NL_LAB.isNumberLineContext({ badge: q.ty || curTopic, titleHtml: q.stem || '' }, null));
+    const grLabBtn = canGraphQ ? el('button', 'btn pill gr-q-btn' + (qFns.length ? ' has-fn' : ''), __qIsNL ? '📏 Trục số' : (qFns.length && !q.fig ? '📈 Minh họa đồ thị' : '📈 Đồ thị')) : null;
     const qaMeta = el('span', 'qa-meta', `${opt.showType ? `<span class="chip ty">${M(t.name)}</span>` : ''}<span class="qsub">${opt.caseName && (opt.showCaseNow || seen) ? `<span class="chip sub-ty">${M(opt.caseName)}</span>` : ''}</span>${lvBadge}<span class="qst">${seen ? '<span class="got">✓ done</span>' : ''}</span>`);
     const qaTail = [spBtn];
     if (grLabBtn) qaTail.push(grLabBtn);
@@ -15569,7 +16262,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           </div>
           <div class="yt-qa"><div class="yt-qa-acts">
             <button type="button" class="yt-act-btn is-spad" id="yt-spad">${SPAD_PEN_SVG}<span>Scratchpad</span><i class="spad-ink-dot" aria-hidden="true"></i></button>
-            <button type="button" class="yt-act-btn is-graph" id="yt-graph-lab" title="Mở bảng vẽ đồ thị"><span>📈 Đồ thị</span></button>
+            <button type="button" class="yt-act-btn is-graph" id="yt-graph-lab" title="${(window.__MYP5_NL_LAB && window.__MYP5_NL_LAB.isNumberLineContext({ badge: code, titleHtml: sim.stem || '' }, null)) ? 'Mở bảng vẽ trục số 1D' : 'Mở bảng vẽ đồ thị'}"><span>${(window.__MYP5_NL_LAB && window.__MYP5_NL_LAB.isNumberLineContext({ badge: code, titleHtml: sim.stem || '' }, null)) ? '📏 Trục số' : '📈 Đồ thị'}</span></button>
             ${visCfg.allowHints !== false && solSteps.length ? `<button type="button" class="yt-act-btn is-hint" id="yt-hint">${bulbIco}<span class="yt-hint-lbl">Hint</span></button>` : ''}
             ${visCfg.allowShowAnswer !== false ? `<button type="button" class="yt-act-btn yt-sol-btn" id="yt-sol">${eyeIco}<span class="yt-sol-lbl">Show solution</span></button>` : ''}
           </div><div class="yt-qa-meta"><span class="msg" id="yt-allmsg"></span><span class="yt-qa-tip">Làm thử bài mẫu trước khi sang Practise</span></div></div>`;
@@ -15685,7 +16378,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           return g.stepGraphs[Math.min(idx, g.stepGraphs.length - 1)] || g.g;
         };
         ytExb.innerHTML = `<span class="t">TRY IT</span><span class="ex-txt">${M(g.p)}</span><span class="ex-acts"><button type="button" class="yt-new-btn" id="yt-new" title="Generate a fresh problem with new numbers">${regenIco}<span>New problem</span></button></span>`;
-        ytBody.innerHTML = `<div class="kig"><div class="ksl"></div><div class="ki-right"><div class="kgr">${g.g ? graph(getTryGraph(actIdx)) : ''}</div><div class="board"></div></div></div><div class="yt-ans-bar" id="yt-ans-bar"></div><div class="yt-qa"><div class="yt-qa-acts"><button type="button" class="yt-act-btn is-spad" id="yt-spad">${SPAD_PEN_SVG}<span>Scratchpad</span><i class="spad-ink-dot" aria-hidden="true"></i></button><button type="button" class="yt-act-btn is-graph" id="yt-graph-lab" title="Mở bảng vẽ đồ thị Desmos (bậc 1, bậc 2, bậc 3)"><span>📈 Đồ thị</span></button><button type="button" class="yt-act-btn is-hint" id="yt-hint">${bulbIco}<span class="yt-hint-lbl">Hint</span></button><button type="button" class="yt-act-btn yt-sol-btn" id="yt-sol">${eyeIco}<span class="yt-sol-lbl">Show solution</span></button></div><div class="yt-qa-meta"><span class="msg" id="yt-allmsg"></span><span class="yt-qa-tip">Solve directly above, or click <b>Hint</b> to reveal one step at a time</span></div></div>`;
+        ytBody.innerHTML = `<div class="kig"><div class="ksl"></div><div class="ki-right"><div class="kgr">${g.g ? graph(getTryGraph(actIdx)) : ''}</div><div class="board"></div></div></div><div class="yt-ans-bar" id="yt-ans-bar"></div><div class="yt-qa"><div class="yt-qa-acts"><button type="button" class="yt-act-btn is-spad" id="yt-spad">${SPAD_PEN_SVG}<span>Scratchpad</span><i class="spad-ink-dot" aria-hidden="true"></i></button><button type="button" class="yt-act-btn is-graph" id="yt-graph-lab" title="${(window.__MYP5_NL_LAB && window.__MYP5_NL_LAB.isNumberLineContext({ badge: code, titleHtml: g.p || '' }, null)) ? 'Mở bảng vẽ trục số 1D' : 'Mở bảng vẽ đồ thị Desmos (bậc 1, bậc 2, bậc 3)'}"><span>${(window.__MYP5_NL_LAB && window.__MYP5_NL_LAB.isNumberLineContext({ badge: code, titleHtml: g.p || '' }, null)) ? '📏 Trục số' : '📈 Đồ thị'}</span></button><button type="button" class="yt-act-btn is-hint" id="yt-hint">${bulbIco}<span class="yt-hint-lbl">Hint</span></button><button type="button" class="yt-act-btn yt-sol-btn" id="yt-sol">${eyeIco}<span class="yt-sol-lbl">Show solution</span></button></div><div class="yt-qa-meta"><span class="msg" id="yt-allmsg"></span><span class="yt-qa-tip">Solve directly above, or click <b>Hint</b> to reveal one step at a time</span></div></div>`;
         const kig = $('.kig', ytBody), ksl = $('.ksl', ytBody), board = $('.board', ytBody), kgr = $('.kgr', ytBody), ansBar = $('#yt-ans-bar', ytBody), allMsg = $('#yt-allmsg', ytWrap), qaTip = $('.yt-qa-tip', ytBody);
         const solBtn = $('#yt-sol', ytWrap), hintBtn = $('#yt-hint', ytWrap), spTryBtn = $('#yt-spad', ytWrap), grTryBtn = $('#yt-graph-lab', ytWrap);
         if (solBtn && effVis().allowShowAnswer === false) solBtn.style.display = 'none';
@@ -28684,7 +29377,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           ${hasAnySol ? `<button type="button" class="st-dock-btn is-sol${ST.showStuSol ? ' on' : ''}" id="st-dock-sol" title="Hiện hoặc ẩn Lời giải &amp; Đáp án chuẩn trên màn hình Học sinh">📘 ${ST.showStuSol ? 'Đang hiện Giải' : 'Đẩy Solution'}</button>` : ''}
           <button type="button" class="st-dock-btn is-twin${info.isTwin ? ' on' : (sub && sub.st === 'red' ? ' is-suggest' : '')}" id="st-dock-twin" title="Sinh ngay 1 câu tương tự khác số, khác dấu để học sinh làm lại câu này">↻ ${info.isTwin ? `Đổi số khác (#${info.twinSeq + 1})` : 'Câu tương tự'}</button>
           ${info.isTwin ? `<button type="button" class="st-dock-btn" id="st-dock-twin-reset" title="Quay về câu gốc trên lộ trình">↩ Câu gốc</button>` : ''}
-          ${origGraphBtn ? `<button type="button" class="st-dock-btn" id="st-dock-graph" title="Mở đồ thị minh họa Desmos">📊 Đồ thị</button>` : ''}
+          ${origGraphBtn ? `<button type="button" class="st-dock-btn" id="st-dock-graph" title="${(origGraphBtn.textContent || '').includes('Trục số') ? 'Mở trục số 1D tương tác' : 'Mở đồ thị minh họa Desmos'}">${(origGraphBtn.textContent || '').includes('Trục số') ? '📏 Trục số' : '📊 Đồ thị'}</button>` : ''}
           ${(!info.isTwin && q.page) ? `<button type="button" class="st-dock-btn${ST.showScan ? ' on' : ''}" id="st-dock-scan" title="Chiếu ảnh trang sách ${q.page} sang Học sinh">📖 ${ST.showScan ? `Đang chiếu tr.${q.page}` : `Chiếu tr.${q.page}`}</button><button type="button" class="st-dock-btn" id="st-dock-zoompg" title="Xem phóng to trang SGK ${q.page}" style="padding:0 7px">🔍</button>` : ''}
         </div>
         <div class="${stuCls}" id="st-dock-stu">${stuTxt}</div>
