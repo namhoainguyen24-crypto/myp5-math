@@ -4618,17 +4618,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .st-note-ta:focus { border-color: #2563eb; }
     #st-board-qref {
       display: none; flex: 0 0 auto; max-height: 24vh; overflow-y: auto;
-      background: #ffffff; border-bottom: 1px solid #dbe3f0; padding: 8px 16px;
+      background: #ffffff; border-bottom: 1px solid #dbe3f0; padding: 6px 14px;
     }
-    .st-qref-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .st-qref-main { flex: 1 1 420px; min-width: 0; display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-    .st-qref-text { flex: 1 1 280px; min-width: 0; font: 400 14.5px/1.5 'STIX Two Text', Georgia, serif; color: #0f172a; }
+    .st-qref-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .st-qref-main { flex: 1 1 520px; min-width: 0; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .st-qref-text { flex: 1 1 300px; min-width: 0; font: 400 18px/1.45 'STIX Two Text', Georgia, serif; color: #0f172a; }
     .st-qref-tag {
-      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
-      background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font: 700 11.5px/1.2 var(--font, system-ui, sans-serif); margin-right: 6px;
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font: 700 12.5px/1.2 var(--font, system-ui, sans-serif); margin-right: 8px;
     }
-    .st-qref-fig { flex: 0 0 auto; max-width: 280px; max-height: 18vh; overflow: hidden; display: flex; align-items: center; }
-    .st-qref-fig svg, .st-qref-fig img { max-width: 260px; max-height: 16vh; width: auto; height: auto; border-radius: 6px; }
+    .st-qref-fig { flex: 0 0 auto; max-width: min(560px, 48vw); max-height: 22vh; overflow: hidden; display: flex; align-items: center; }
+    .st-qref-fig svg { width: clamp(360px, 40vw, 540px); max-width: 100%; max-height: 19vh; height: auto; display: block; border-radius: 6px; }
+    .st-qref-fig img { max-width: 440px; max-height: 19vh; width: auto; height: auto; border-radius: 6px; }
     .st-qref-fig img.ofig-crop { cursor: zoom-in; border: 1px solid #e2e8f0; }
     .st-qref-side { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: none; }
     .st-qref-stu {
@@ -4647,12 +4648,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       display: flex !important; flex-direction: column !important; background: #f1f5f9 !important; border: 0 !important;
     }
     #st-board-dock.is-full .st-board-tb {
-      flex: 0 0 auto; min-height: 48px; padding: 6px 14px; background: #ffffff;
+      flex: 0 0 auto; min-height: 40px; padding: 4px 10px; gap: 4px; flex-wrap: nowrap;
+      overflow-x: auto; scrollbar-width: none; background: #ffffff;
       border-bottom: 1px solid #cbd5e1; box-shadow: 0 1px 4px rgba(15,23,42,.05);
     }
+    #st-board-dock.is-full .st-board-tb .st-tb-grp { flex-wrap: nowrap; gap: 4px; }
+    #st-board-dock.is-full .st-board-tb .st-tb-btn { padding: 3px 6px; height: 26px; font-size: 11px; }
+    #st-board-dock.is-full .st-board-tb .st-sz-btn { min-width: 24px; padding: 3px 5px; }
+    #st-board-dock.is-full #st-board-title,
+    #st-board-dock.is-full #st-board-title + .st-tb-sep { display: none; }
     #st-board-dock.is-full #st-board-qref.is-shown { display: block; }
     #st-board-dock.is-full .st-pad-wrap {
-      flex: 1 1 0% !important; height: auto !important; min-height: 0 !important; padding: 12px !important; background: #e2e8f0 !important;
+      flex: 1 1 0% !important; height: auto !important; min-height: 0 !important; padding: 6px !important; background: #e2e8f0 !important;
     }
     #st-board-dock.is-full .st-note-wrap {
       display: none; position: fixed; top: 56px; right: 16px; width: min(440px, calc(100vw - 32px));
@@ -30348,7 +30355,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             <button type="button" class="st-tb-btn st-full-only" id="st-tog-qref" title="Hiện / Ẩn thanh đề bài &amp; hình phía trên">📋 Hiện đề</button>
             <button type="button" class="st-tb-btn st-full-only" id="st-tog-note" title="Mở / Đóng khung Ghi chú chung">📝 Ghi chú</button>
             <button type="button" class="st-tb-btn" id="st-board-full" title="Thu nhỏ bảng vẽ hoặc phóng toàn màn hình">🗗 Thu nhỏ</button>
-            <button type="button" class="st-tb-btn" id="st-close-board" title="Đóng bảng (Esc)">✕ Đóng bảng (Esc)</button>
+            <button type="button" class="st-tb-btn" id="st-close-board" title="Đóng bảng (Esc)">✕ Đóng (Esc)</button>
           </div>
         </div>
         <div id="st-board-qref"></div>

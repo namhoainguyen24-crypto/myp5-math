@@ -25860,11 +25860,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     function observePadWraps(containerEl, onRedraw) {
       if (SUI.padResizeObs) { try { SUI.padResizeObs.disconnect(); } catch (_) {} SUI.padResizeObs = null; }
       if (typeof ResizeObserver === 'undefined' || !containerEl) return;
-      const targets = Array.from(containerEl.querySelectorAll('.spro-pad-wrap, .spro-paper-wrap'));
+      const targets = Array.from(containerEl.querySelectorAll('.spro-pad-wrap, .spro-pad-sheet, .spro-paper-wrap'));
       if (!targets.length) return;
+      let resizing = false;
       SUI.padResizeObs = new ResizeObserver(() => {
-        containerEl.querySelectorAll('.spro-pad-wrap').forEach(fitPadSheet);
-        if (typeof onRedraw === 'function') onRedraw();
+        if (resizing) return;
+        resizing = true;
+        try {
+          containerEl.querySelectorAll('.spro-pad-wrap').forEach(fitPadSheet);
+          if (typeof onRedraw === 'function') onRedraw();
+        } finally {
+          requestAnimationFrame(() => { resizing = false; });
+        }
       });
       targets.forEach((el) => SUI.padResizeObs.observe(el));
     }
