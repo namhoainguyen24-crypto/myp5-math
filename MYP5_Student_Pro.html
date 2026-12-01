@@ -4393,9 +4393,21 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       background: #ffffff radial-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 20px 20px;
       border-radius: 8px; box-shadow: 0 1px 4px rgba(15,23,42,.08); overflow: hidden;
     }
+    .spro-pad-wrap.is-endless {
+      aspect-ratio: auto !important; overflow-y: auto !important; overflow-x: hidden !important;
+      align-items: flex-start !important; height: 420px !important; max-height: 460px !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    .spro-pad-wrap.is-endless .spro-pad-sheet {
+      aspect-ratio: auto !important; max-height: none !important; margin: 0 auto 10px; flex: none;
+    }
+    .spro-pad-wrap.is-thumb.is-endless {
+      height: auto; max-height: none !important; padding: 0 !important;
+    }
+    .spro-pad-wrap.is-thumb.is-endless .spro-pad-sheet { margin: 0 auto !important; }
     .spro-pad-wrap.is-thumb .spro-pad-sheet { border-radius: 8px; box-shadow: none; background-image: none; }
-    .spro-pad-cv { width: 100%; height: 100%; display: block; touch-action: none; }
-    .spro-pad-cv.can-draw { cursor: crosshair; }
+    .spro-pad-cv { width: 100%; height: 100%; display: block; touch-action: pan-y; }
+    .spro-pad-cv.can-draw { cursor: crosshair; touch-action: none; }
     .spro-wait-card {
       background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 28px 24px;
       text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;
@@ -4475,6 +4487,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     body.is-embed .spro-ans-card { padding: 10px 12px; gap: 8px; }
     body.is-embed .spro-inp { min-width: 120px; height: 36px; font-size: 14px; }
     body.is-embed .spro-pad-wrap { max-height: 240px; padding: 6px; }
+    body.is-embed .spro-pad-wrap.is-endless { height: 320px !important; max-height: 360px !important; }
     body.spro-board-full-lock { overflow: hidden !important; }
     .spro-board-card.is-full {
       position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;
@@ -4485,11 +4498,38 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .spro-board-card.is-full .spro-board-tb {
       flex-shrink: 0; padding: 10px 16px; background: #ffffff;
     }
+    #spro-fs-qref { display: none; flex: 0 0 auto; }
+    .spro-board-card.is-full #spro-fs-qref {
+      display: block; max-height: 22vh; overflow-y: auto;
+      background: #ffffff; border-bottom: 1px solid #cbd5e1;
+      padding: 8px 14px; font-size: 14.5px; line-height: 1.5; color: #0f172a;
+    }
+    .spro-board-card.is-full #spro-fs-qref:empty { display: none; }
+    .spro-fs-qref-row { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .spro-fs-qbadge {
+      display: inline-block; flex: none; padding: 2px 9px; border-radius: 999px;
+      background: #e6f4f1; border: 1px solid #99f6e4; color: #0f766e;
+      font: 700 11.5px/1.3 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
+    }
+    .spro-fs-qbody { flex: 1 1 260px; min-width: 0; font-family: 'STIX Two Text', Georgia, serif; }
+    .spro-fs-qref svg:not(.katex svg), .spro-fs-qref img {
+      max-height: 14vh; width: auto; max-width: 100%; border-radius: 6px; margin-top: 4px; display: inline-block; vertical-align: middle;
+    }
+    .spro-fs-qref .katex svg { width: 100%; height: inherit; max-width: none; max-height: none; margin-top: 0; }
     .spro-board-card.is-full .spro-pad-wrap {
       flex: 1 1 0%; min-height: 0; width: 100%; aspect-ratio: auto !important;
-      max-height: none !important; padding: 12px !important; background: #e2e8f0;
+      max-height: none !important; padding: 6px !important; background: #e2e8f0;
+    }
+    .spro-board-card.is-full .spro-pad-wrap.is-endless {
+      flex: 1 1 0% !important; height: auto !important; max-height: none !important; padding: 4px !important;
     }
     .spro-board-card.is-full .spro-note-box { display: none; }
+    .spro-toast {
+      position: fixed; bottom: 18px; right: 18px; z-index: 280; background: #0f172a; color: #ffffff;
+      padding: 8px 14px; border-radius: 10px; font: 600 12.5px/1.3 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
+      box-shadow: 0 10px 26px rgba(15,23,42,.24); pointer-events: none; max-width: min(380px, calc(100vw - 32px));
+    }
+    .spro-toast[hidden] { display: none !important; }
     @media (max-width: 900px) { .pro-th-grid { grid-template-columns: 1fr; } }
 
     /* ---- Student Pending BTVN Reminder Bar ---- */
@@ -25523,7 +25563,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       return (all && all[stuId]) || {
         stuId, mode: 'waiting', secKey: '', caseIdx: 0, qRef: '',
         showScan: false, showHint: false, showSol: false, groupEx: false, groupRefs: [], boardOpen: false, boardMode: 'pad', boardShare: true, allowStuDraw: true,
-        stuDrafts: {}, stuSubmits: {}, updatedAt: 0
+        boardPages: 1, stuDrafts: {}, stuSubmits: {}, updatedAt: 0
       };
     }
     function saveLiveForStu(stuId, st) {
@@ -25649,6 +25689,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       activePadCv: null,
       activeOvCv: null,
       activeItemKey: '',
+      activePreviewStroke: null,
+      isDrawingLocal: false,
+      _pendingRenderAfterDraw: false,
+      _lastAutoScrollAt: 0,
+      _refreshSnapShift: null,
       padResizeObs: null
     };
 
@@ -25656,6 +25701,20 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const postRt = (msg) => {
       if (sproSync) sproSync.send(Object.assign({ stuId: getLiveStuId() }, msg));
     };
+    let sproToastTimer = null;
+    function showToast(msg) {
+      let el = document.getElementById('spro-toast-el');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'spro-toast-el';
+        el.className = 'spro-toast';
+        document.body.appendChild(el);
+      }
+      el.textContent = String(msg || '');
+      el.hidden = false;
+      if (sproToastTimer) clearTimeout(sproToastTimer);
+      sproToastTimer = setTimeout(() => { if (el) el.hidden = true; }, 2600);
+    }
 
     function openRoomModal() {
       let modal = document.getElementById('spro-room-modal');
@@ -25759,8 +25818,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
     }
 
-    /* ---- Canonical 1600x900 Canvas Helpers ---- */
-    const CANON_W = 1600, CANON_H = 900;
+    /* ---- Canonical 1600x900 Multi-Page Canvas & Hold-to-Snap Helpers ---- */
+    const CANON_W = 1600, CANON_H = 900, MAX_PAGES = 10;
     const STU_PEN_CANON_W = 4.5, STU_ERASER_CANON_W = 30, STU_HI_CANON_W = 32;
     function strokeCanonWidth(st) {
       if (!st) return STU_PEN_CANON_W;
@@ -25771,35 +25830,180 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (st.tool === 'hi') return leg > 0 ? leg * 1.8 : STU_HI_CANON_W;
       return leg > 0 ? leg * 1.75 : STU_PEN_CANON_W;
     }
+    function computeBoardPages(strokes, explicitPages, previewStroke) {
+      let maxNy = 0;
+      const scanStroke = (st) => {
+        if (!st || (st.mode && st.mode !== 'pad') || !Array.isArray(st.pts)) return;
+        for (let i = 0; i < st.pts.length; i++) {
+          const ny = Number(st.pts[i] && st.pts[i][1]);
+          if (Number.isFinite(ny) && ny > maxNy) maxNy = ny;
+        }
+      };
+      (strokes || []).forEach(scanStroke);
+      if (previewStroke) scanStroke(previewStroke);
+      return Math.min(
+        MAX_PAGES,
+        Math.max(1, Number(explicitPages) || 1, Math.floor(maxNy) + 1, maxNy > 0.84 ? Math.ceil(maxNy + 0.18) : 1)
+      );
+    }
+    function snapLineEndpointCanon(p0, p1, shiftKey) {
+      if (!p0 || !p1) return p1;
+      const dx = (p1[0] - p0[0]) * CANON_W;
+      const dy = (p1[1] - p0[1]) * CANON_H;
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-6) return [Math.round(p1[0] * 10000) / 10000, Math.round(p1[1] * 10000) / 10000];
+      const deg = Math.atan2(dy, dx) * 180 / Math.PI;
+      let snappedDeg = deg;
+      if (shiftKey) {
+        snappedDeg = Math.round(deg / 15) * 15;
+      } else {
+        const nearest90 = Math.round(deg / 90) * 90;
+        if (Math.abs(deg - nearest90) <= 5) snappedDeg = nearest90;
+      }
+      if (snappedDeg === deg) {
+        return [Math.round(p1[0] * 10000) / 10000, Math.round(p1[1] * 10000) / 10000];
+      }
+      const rad = snappedDeg * Math.PI / 180;
+      const nx = Math.max(0, Math.min(1, p0[0] + (len * Math.cos(rad)) / CANON_W));
+      const ny = Math.max(0, Math.min(MAX_PAGES, p0[1] + (len * Math.sin(rad)) / CANON_H));
+      return [Math.round(nx * 10000) / 10000, Math.round(ny * 10000) / 10000];
+    }
+    function checkLineSnapCandidate(pts, shiftKey) {
+      if (!Array.isArray(pts) || pts.length < 4) return null;
+      const p0 = pts[0], pN = pts[pts.length - 1];
+      if (!p0 || !pN) return null;
+      const dx = (pN[0] - p0[0]) * CANON_W;
+      const dy = (pN[1] - p0[1]) * CANON_H;
+      const chord = Math.hypot(dx, dy);
+      if (chord < 36) return null;
+      let arc = 0;
+      for (let i = 1; i < pts.length; i++) {
+        arc += Math.hypot((pts[i][0] - pts[i - 1][0]) * CANON_W, (pts[i][1] - pts[i - 1][1]) * CANON_H);
+      }
+      if (arc <= 0 || (chord / arc) < 0.72) return null;
+      let maxPerp = 0;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const px = (pts[i][0] - p0[0]) * CANON_W;
+        const py = (pts[i][1] - p0[1]) * CANON_H;
+        const perp = Math.abs(px * dy - py * dx) / chord;
+        if (perp > maxPerp) maxPerp = perp;
+      }
+      if (maxPerp > Math.max(28, chord * 0.17)) return null;
+      const pEnd = snapLineEndpointCanon(p0, pN, !!shiftKey);
+      return { ok: true, pts: [[p0[0], p0[1]], pEnd] };
+    }
+    function getBoardRenderBaseStrokes(stuId, itemKey) {
+      const saved = (getNote(stuId, itemKey).strokes || []).slice();
+      const seen = new Set(saved.map((s) => s && s.id).filter(Boolean));
+      SUI.remoteStrokes.forEach((rec) => {
+        if (rec && rec.stroke && rec.stroke.id && (!rec.itemKey || rec.itemKey === itemKey) && !seen.has(rec.stroke.id)) {
+          saved.push(rec.stroke);
+          seen.add(rec.stroke.id);
+        }
+      });
+      return saved;
+    }
+    function updatePadBadge(stuId, itemKey) {
+      const badge = document.getElementById('spro-pad-badge');
+      if (!badge || !itemKey) return;
+      const n = getNote(stuId, itemKey);
+      const cnt = (n.strokes || []).length;
+      const pages = (SUI.activePadCv && SUI.activePadCv.__dataPages) || computeBoardPages(n.strokes, SUI.live.boardPages, SUI.activePreviewStroke);
+      const allowDraw = SUI.live.allowStuDraw !== false;
+      badge.textContent = `${allowDraw ? '✍️ Cùng viết với Thầy · ' : '⚡ Bảng nháp của Thầy · '}${cnt} nét${pages > 1 ? ` · ${pages} trang` : ''} (tự lưu)`;
+    }
     function fitPadSheet(wrapEl) {
-      if (!wrapEl) return;
+      if (!wrapEl) return false;
       const sheet = wrapEl.querySelector('.spro-pad-sheet');
-      if (!sheet) return;
+      if (!sheet) return false;
+      const cv = wrapEl.querySelector('.spro-pad-cv');
+      const isThumb = wrapEl.classList.contains('is-thumb');
+      const isLivePad = !!(cv && cv === SUI.activePadCv);
+      const explicitP = isLivePad ? (SUI.live.boardPages || 1) : ((cv && cv.__explicitPages) || 1);
+      const preview = isLivePad ? SUI.activePreviewStroke : (cv && cv.__previewStroke);
+      const dataPages = cv ? computeBoardPages((cv && cv.__strokes) || [], explicitP, preview) : 1;
+
+      if (!isThumb && wrapEl.style.height) wrapEl.style.height = '';
+
+      const boardCard = wrapEl.closest && wrapEl.closest('.spro-board-card');
+      const isFull = !!(boardCard && boardCard.classList.contains('is-full'));
       const cs = getComputedStyle(wrapEl);
       const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
       const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
       const cw = Math.max(80, wrapEl.clientWidth - padX);
       const ch = Math.max(45, wrapEl.clientHeight - padY);
-      const w = Math.floor(Math.min(cw, ch * 16 / 9));
-      const h = Math.floor(w * 9 / 16);
-      if (w > 0 && h > 0) {
-        sheet.style.width = w + 'px';
-        sheet.style.height = h + 'px';
+      const isPortrait = !isThumb && (ch > (cw * 9 / 16 + 40));
+
+      let w, h, renderPages = dataPages;
+      if (isThumb) {
+        if (dataPages <= 1) {
+          if (wrapEl.style.height) wrapEl.style.height = '';
+          w = Math.floor(cw);
+          h = Math.floor(w * 9 / 16);
+        } else {
+          w = Math.max(80, Math.floor(dataPages > 2 ? cw - 8 : cw));
+          h = Math.round(w * (9 / 16) * dataPages);
+          const wrapH = Math.round(w * (9 / 16) * Math.min(2, dataPages));
+          if (wrapEl.style.height !== wrapH + 'px') wrapEl.style.height = wrapH + 'px';
+        }
+      } else if (isFull || isPortrait) {
+        const wEst = isPortrait
+          ? Math.floor(Math.max(80, cw - 6))
+          : Math.floor(Math.min(Math.max(80, cw - 6), ch * 16 / 9));
+        const onePageH = Math.max(1, wEst * 9 / 16);
+        const minVisPages = Math.min(MAX_PAGES, Math.max(1, Math.ceil((ch - 24) / onePageH)));
+        renderPages = Math.max(dataPages, minVisPages);
+        if (renderPages > 1) {
+          w = isPortrait
+            ? Math.max(80, Math.floor(cw < 520 ? cw - 6 : Math.min(cw - 14, ch * 16 / 9)))
+            : Math.floor(Math.min(cw - 14, ch * 16 / 9));
+          h = Math.round(w * (9 / 16) * renderPages);
+        } else {
+          w = wEst;
+          h = Math.floor(w * 9 / 16);
+        }
+      } else if (dataPages <= 1) {
+        w = Math.floor(Math.min(cw, ch * 16 / 9));
+        h = Math.floor(w * 9 / 16);
+      } else {
+        w = cw < 520
+          ? Math.max(Math.min(cw - 8, 240), Math.floor(cw - 12))
+          : Math.floor(Math.min(cw - 14, ch * 16 / 9));
+        h = Math.round(w * (9 / 16) * dataPages);
       }
+
+      if (cv) {
+        cv.__dataPages = dataPages;
+        cv.__pages = renderPages;
+      }
+      const wasEndless = wrapEl.classList.contains('is-endless');
+      if (renderPages > 1) wrapEl.classList.add('is-endless');
+      else wrapEl.classList.remove('is-endless');
+
+      let changed = (wasEndless !== (renderPages > 1));
+      if (w > 0 && h > 0) {
+        const wStr = w + 'px', hStr = h + 'px';
+        if (sheet.style.width !== wStr) { sheet.style.width = wStr; changed = true; }
+        if (sheet.style.height !== hStr) { sheet.style.height = hStr; changed = true; }
+      }
+      return changed;
     }
-    function resizeCv(cv) {
+    function resizeCv(cv, pagesArg) {
       if (!cv) return null;
       const r = cv.getBoundingClientRect();
       if (!r.width || !r.height) return null;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pages = Math.max(1, pagesArg || cv.__pages || 1);
+      cv.__pages = pages;
+      const logicalH = pages * CANON_H;
+      const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, 14000 / Math.max(1, r.height)));
       const tw = Math.round(r.width * dpr), th = Math.round(r.height * dpr);
       if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
-      const scale = Math.min(r.width / CANON_W, r.height / CANON_H);
+      const scale = Math.min(r.width / CANON_W, r.height / logicalH);
       const ox = (r.width - CANON_W * scale) * 0.5;
-      const oy = (r.height - CANON_H * scale) * 0.5;
+      const oy = (r.height - logicalH * scale) * 0.5;
       const ctx = cv.getContext('2d');
       ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
-      return { ctx, scale, ox, oy, cssW: r.width, cssH: r.height, tw, th, dpr };
+      return { ctx, scale, ox, oy, cssW: r.width, cssH: r.height, tw, th, dpr, pages, logicalH };
     }
     function applyStyle(ctx, st) {
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -25816,14 +26020,17 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (!cv || !pA || !pB) return;
       const r = cv.getBoundingClientRect();
       if (!r.width || !r.height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isOv = (style && style.mode === 'overlay') || cv.__modeFilter === 'overlay';
+      const pages = isOv ? 1 : Math.max(1, cv.__pages || 1);
+      const logicalH = pages * CANON_H;
+      const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, 14000 / Math.max(1, r.height)));
       const tw = Math.round(r.width * dpr), th = Math.round(r.height * dpr);
       if (cv.width !== tw || cv.height !== th) {
-        redrawCv(cv, strokesFallback || cv.__strokes || [], cv.__modeFilter !== undefined ? cv.__modeFilter : null);
+        redrawCv(cv, strokesFallback || cv.__strokes || [], cv.__modeFilter !== undefined ? cv.__modeFilter : null, cv.__previewStroke || null);
       }
-      const scale = Math.min(r.width / CANON_W, r.height / CANON_H);
+      const scale = Math.min(r.width / CANON_W, r.height / logicalH);
       const ox = (r.width - CANON_W * scale) * 0.5;
-      const oy = (r.height - CANON_H * scale) * 0.5;
+      const oy = (r.height - logicalH * scale) * 0.5;
       const ctx = cv.getContext('2d');
       ctx.save();
       ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
@@ -25834,17 +26041,79 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       ctx.stroke();
       ctx.restore();
     }
-    function redrawCv(cv, strokes, modeFilter) {
+    function drawRoundRectPath(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w * 0.5, h * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h - rr);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      ctx.lineTo(x + rr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+      ctx.lineTo(x, y + rr);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.closePath();
+    }
+    function redrawCv(cv, strokes, modeFilter, previewStroke) {
       if (!cv) return;
       cv.__strokes = strokes || [];
       cv.__modeFilter = modeFilter;
-      const m = resizeCv(cv);
+      cv.__previewStroke = previewStroke || null;
+      const isOv = modeFilter === 'overlay';
+      const isLivePad = (cv === SUI.activePadCv);
+      const explicitP = isOv ? 1 : (isLivePad ? (SUI.live.boardPages || 1) : (cv.__explicitPages || 1));
+      const dataPages = isOv ? 1 : computeBoardPages(strokes, explicitP, previewStroke);
+      cv.__dataPages = dataPages;
+      cv.__pages = dataPages;
+      if (!isOv) {
+        const wrap = cv.closest && cv.closest('.spro-pad-wrap');
+        if (wrap) fitPadSheet(wrap);
+      }
+      const pages = isOv ? 1 : Math.max(1, cv.__pages || dataPages);
+      const m = resizeCv(cv, pages);
       if (!m) return;
       m.ctx.save();
       m.ctx.setTransform(1, 0, 0, 1, 0, 0);
       m.ctx.clearRect(0, 0, m.tw, m.th);
       m.ctx.restore();
-      (strokes || []).forEach((st) => {
+      if (!isOv && pages > 1) {
+        for (let p = 1; p < pages; p++) {
+          const py = p * CANON_H;
+          m.ctx.save();
+          m.ctx.globalCompositeOperation = 'source-over';
+          m.ctx.globalAlpha = 1;
+          m.ctx.strokeStyle = 'rgba(148, 163, 184, 0.58)';
+          m.ctx.lineWidth = 2;
+          m.ctx.setLineDash([12, 10]);
+          m.ctx.beginPath();
+          m.ctx.moveTo(0, py);
+          m.ctx.lineTo(CANON_W, py);
+          m.ctx.stroke();
+          if (m.cssW >= 240) {
+            const lbl = 'Trang ' + (p + 1);
+            m.ctx.setLineDash([]);
+            m.ctx.font = '700 22px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+            const tw = m.ctx.measureText(lbl).width;
+            const pw = tw + 24, ph = 32, px = 18, pyBox = py + 10;
+            drawRoundRectPath(m.ctx, px, pyBox, pw, ph, 16);
+            m.ctx.fillStyle = 'rgba(241, 245, 249, 0.94)';
+            m.ctx.fill();
+            m.ctx.strokeStyle = '#cbd5e1';
+            m.ctx.lineWidth = 1.5;
+            m.ctx.stroke();
+            m.ctx.fillStyle = '#475569';
+            m.ctx.textBaseline = 'middle';
+            m.ctx.textAlign = 'left';
+            m.ctx.fillText(lbl, px + 12, pyBox + ph * 0.5 + 1);
+          }
+          m.ctx.restore();
+        }
+      }
+      const list = previewStroke
+        ? (strokes || []).filter((s) => s && s.id !== previewStroke.id).concat([previewStroke])
+        : (strokes || []);
+      list.forEach((st) => {
         if (modeFilter && (st.mode || 'pad') !== modeFilter) return;
         if (!st || !st.pts || !st.pts.length) return;
         m.ctx.save();
@@ -25856,6 +26125,79 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         m.ctx.stroke();
         m.ctx.restore();
       });
+      if (previewStroke && (!modeFilter || (previewStroke.mode || 'pad') === modeFilter) && (previewStroke.snappedLine || previewStroke.tool === 'line') && Array.isArray(previewStroke.pts) && previewStroke.pts.length >= 2) {
+        const pStart = previewStroke.pts[0];
+        const pEnd = previewStroke.pts[previewStroke.pts.length - 1];
+        [pStart, pEnd].forEach((pt) => {
+          if (!pt) return;
+          m.ctx.save();
+          m.ctx.globalCompositeOperation = 'source-over';
+          m.ctx.globalAlpha = 1;
+          m.ctx.beginPath();
+          m.ctx.arc(pt[0] * CANON_W, pt[1] * CANON_H, 8, 0, Math.PI * 2);
+          m.ctx.fillStyle = '#ffffff';
+          m.ctx.fill();
+          m.ctx.lineWidth = 3.5;
+          m.ctx.strokeStyle = '#2563eb';
+          m.ctx.stroke();
+          m.ctx.beginPath();
+          m.ctx.arc(pt[0] * CANON_W, pt[1] * CANON_H, 3, 0, Math.PI * 2);
+          m.ctx.fillStyle = '#2563eb';
+          m.ctx.fill();
+          m.ctx.restore();
+        });
+      }
+    }
+    function autoFollowTeacherNy(cv, ny, forceImmediate) {
+      if (!cv || SUI.isDrawingLocal || !Number.isFinite(Number(ny))) return;
+      const nyVal = Number(ny);
+      const wrap = cv.closest && cv.closest('.spro-pad-wrap');
+      const sheet = cv.closest && cv.closest('.spro-pad-sheet');
+      if (!wrap || !sheet || wrap.scrollHeight <= wrap.clientHeight + 2) return;
+      const pages = Math.max(1, cv.__pages || 1);
+      const r = cv.getBoundingClientRect();
+      if (!r.height || !r.width) return;
+      const logicalH = pages * CANON_H;
+      const scale = Math.min(r.width / CANON_W, r.height / logicalH);
+      const oy = (r.height - logicalH * scale) * 0.5;
+      const targetY = (sheet.offsetTop || 0) + oy + nyVal * CANON_H * scale;
+      const topLim = wrap.scrollTop + 16;
+      const botLim = wrap.scrollTop + wrap.clientHeight - 24;
+      if (targetY >= topLim && targetY <= botLim) return;
+      const now = Date.now();
+      if (!forceImmediate && SUI._lastAutoScrollAt && (now - SUI._lastAutoScrollAt) < 180) return;
+      SUI._lastAutoScrollAt = now;
+      const dest = targetY < topLim
+        ? Math.max(0, targetY - Math.round(wrap.clientHeight * 0.28))
+        : Math.max(0, targetY - Math.round(wrap.clientHeight * 0.72));
+      try { wrap.scrollTo({ top: dest, behavior: 'smooth' }); } catch (_) { wrap.scrollTop = dest; }
+    }
+    function maybeExpandForIncoming(cv, stuId, baseStrokes, previewStroke, nyList) {
+      if (!cv) return false;
+      const curPages = Math.max(1, cv.__dataPages || SUI.live.boardPages || 1);
+      let maxNy = 0;
+      (nyList || []).forEach((ny) => {
+        const v = Number(ny);
+        if (Number.isFinite(v) && v > maxNy) maxNy = v;
+      });
+      const explicitNeed = (maxNy > curPages - 0.16 && curPages < MAX_PAGES)
+        ? Math.min(MAX_PAGES, Math.max(curPages + 1, Math.floor(maxNy) + 1))
+        : (SUI.live.boardPages || 1);
+      const needed = computeBoardPages(baseStrokes, explicitNeed, previewStroke);
+      if (needed > (SUI.live.boardPages || 1)) {
+        SUI.live.boardPages = needed;
+        saveLiveForStu(stuId, SUI.live);
+      }
+      if (needed !== (cv.__dataPages || 1) || needed > (cv.__pages || 1)) {
+        cv.__dataPages = needed;
+        cv.__pages = Math.max(cv.__pages || 1, needed);
+        cv.__strokes = baseStrokes || [];
+        const wrap = cv.closest && cv.closest('.spro-pad-wrap');
+        if (wrap) fitPadSheet(wrap);
+        updatePadBadge(stuId, SUI.activeItemKey);
+        return true;
+      }
+      return false;
     }
     function observePadWraps(containerEl, onRedraw) {
       if (SUI.padResizeObs) { try { SUI.padResizeObs.disconnect(); } catch (_) {} SUI.padResizeObs = null; }
@@ -25867,8 +26209,20 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (resizing) return;
         resizing = true;
         try {
-          containerEl.querySelectorAll('.spro-pad-wrap').forEach(fitPadSheet);
-          if (typeof onRedraw === 'function') onRedraw();
+          let changed = false;
+          containerEl.querySelectorAll('.spro-pad-wrap').forEach((w) => {
+            if (fitPadSheet(w)) changed = true;
+          });
+          if (changed && typeof onRedraw === 'function') onRedraw();
+          else if (typeof onRedraw === 'function') {
+            const anyMismatch = Array.from(containerEl.querySelectorAll('.spro-pad-cv, .spro-ov-cv')).some((cv) => {
+              const r = cv.getBoundingClientRect();
+              if (!r.width || !r.height) return false;
+              const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, 14000 / Math.max(1, r.height)));
+              return cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr);
+            });
+            if (anyMismatch) onRedraw();
+          }
         } finally {
           requestAnimationFrame(() => { resizing = false; });
         }
@@ -25878,51 +26232,152 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
     function bindStuCanvas(cv, mode, stuId, itemKey, itemMeta) {
       if (!cv) return;
-      let drawing = false, curStroke = null, lastPt = null;
+      let drawing = false, curStroke = null, lastPt = null, lastRawPt = null;
+      let holdTimer = null, holdAnchor = null, lastShiftKey = false, lastSnapSentAt = 0;
+      const clearHoldTimer = () => {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      };
+      const maybeExpandStuDraw = (ny) => {
+        if (mode !== 'pad' || !Number.isFinite(ny)) return;
+        const curPages = Math.max(1, cv.__dataPages || SUI.live.boardPages || 1);
+        if (ny > curPages - 0.16 && curPages < MAX_PAGES) {
+          const nextPages = Math.min(MAX_PAGES, Math.max(curPages + 1, Math.floor(Math.max(0, ny - 0.0001)) + 2));
+          SUI.live.boardPages = nextPages;
+          saveLiveForStu(stuId, SUI.live);
+          cv.__dataPages = nextPages;
+          cv.__pages = Math.max(cv.__pages || 1, nextPages);
+          const wrap = cv.closest && cv.closest('.spro-pad-wrap');
+          const prevTop = wrap ? wrap.scrollTop : 0;
+          if (wrap) fitPadSheet(wrap);
+          if (wrap) wrap.scrollTop = prevTop;
+          redrawCv(cv, getBoardRenderBaseStrokes(stuId, itemKey), mode, curStroke);
+          updatePadBadge(stuId, itemKey);
+          postRt({ type: 'board_pages', stuId, itemKey, boardPages: nextPages });
+        }
+      };
+      const armHoldTimer = () => {
+        clearHoldTimer();
+        if (mode !== 'pad' || !curStroke || curStroke.snappedLine || (curStroke.tool !== 'pen' && curStroke.tool !== 'hi')) return;
+        holdTimer = setTimeout(() => {
+          holdTimer = null;
+          if (!drawing || !curStroke || curStroke.snappedLine) return;
+          const res = checkLineSnapCandidate(curStroke.pts, lastShiftKey);
+          if (!res || !res.pts) return;
+          curStroke.pts = res.pts;
+          curStroke.snappedLine = true;
+          lastPt = res.pts[res.pts.length - 1];
+          SUI.activePreviewStroke = curStroke;
+          redrawCv(cv, getBoardRenderBaseStrokes(stuId, itemKey), mode, curStroke);
+          showToast('📏 Đã nắn thẳng — kéo tiếp để chỉnh hướng (Shift: 15°)');
+          lastSnapSentAt = Date.now();
+          postRt({ type: 'stroke_snap', stuId, itemKey, stroke: Object.assign({}, curStroke, { pts: curStroke.pts.slice() }) });
+        }, 380);
+      };
       const ptOf = (e) => {
         const r = cv.getBoundingClientRect();
-        const scale = Math.min(r.width / CANON_W, r.height / CANON_H) || 1;
+        const pages = mode === 'overlay' ? 1 : Math.max(1, cv.__pages || 1);
+        const logicalH = pages * CANON_H;
+        const scale = Math.min(r.width / CANON_W, r.height / logicalH) || 1;
         const ox = (r.width - CANON_W * scale) * 0.5;
-        const oy = (r.height - CANON_H * scale) * 0.5;
+        const oy = (r.height - logicalH * scale) * 0.5;
         const nx = Math.max(0, Math.min(1, ((e.clientX - r.left) - ox) / (CANON_W * scale)));
-        const ny = Math.max(0, Math.min(1, ((e.clientY - r.top) - oy) / (CANON_H * scale)));
+        const ny = Math.max(0, Math.min(mode === 'overlay' ? 1 : Math.min(MAX_PAGES, pages), ((e.clientY - r.top) - oy) / (CANON_H * scale)));
         return [Math.round(nx * 10000) / 10000, Math.round(ny * 10000) / 10000];
       };
       cv.onpointerdown = (e) => {
         if (!SUI.live.allowStuDraw) return;
+        if (e.button && e.button !== 0) return;
         e.preventDefault();
         try { cv.setPointerCapture(e.pointerId); } catch (_) {}
         drawing = true;
-        const pt = ptOf(e); lastPt = pt;
+        SUI.isDrawingLocal = true;
+        lastShiftKey = !!e.shiftKey;
+        const pt = ptOf(e);
+        lastPt = pt;
+        lastRawPt = pt;
+        holdAnchor = pt;
         const tool = SUI.penTool || 'pen';
         const canonW = tool === 'eraser' ? STU_ERASER_CANON_W : (tool === 'hi' ? STU_HI_CANON_W : STU_PEN_CANON_W);
         curStroke = {
           id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          v: 2, mode, author: 'student', tool, color: '#7c3aed', canonW, width: canonW, pts: [pt]
+          v: 2, mode, author: 'student', tool, color: tool === 'hi' ? '#facc15' : '#7c3aed', canonW, width: canonW, pts: [pt]
         };
-        const baseStrokes = (getNote(stuId, itemKey).strokes || []);
-        drawSeg(cv, pt, [pt[0] + 0.0005, pt[1] + 0.0005], curStroke, baseStrokes);
-        postRt({ type: 'stroke_start', stuId, itemKey, stroke: curStroke });
+        SUI.activePreviewStroke = curStroke;
+        SUI._refreshSnapShift = (sh) => {
+          if (!drawing || !curStroke || !curStroke.snappedLine) return;
+          lastShiftKey = !!sh;
+          const p0 = curStroke.pts[0];
+          const pEnd = snapLineEndpointCanon(p0, lastRawPt || curStroke.pts[curStroke.pts.length - 1], lastShiftKey);
+          curStroke.pts = [p0, pEnd];
+          lastPt = pEnd;
+          SUI.activePreviewStroke = curStroke;
+          redrawCv(cv, getBoardRenderBaseStrokes(stuId, itemKey), mode, curStroke);
+          postRt({ type: 'stroke_snap', stuId, itemKey, stroke: Object.assign({}, curStroke, { pts: curStroke.pts.slice() }) });
+        };
+        maybeExpandStuDraw(pt[1]);
+        const baseStrokes = getBoardRenderBaseStrokes(stuId, itemKey);
+        if (tool === 'hi') redrawCv(cv, baseStrokes, mode, curStroke);
+        else drawSeg(cv, pt, [pt[0] + 0.0005, pt[1] + 0.0005], curStroke, baseStrokes);
+        armHoldTimer();
+        postRt({ type: 'stroke_start', stuId, itemKey, stroke: Object.assign({}, curStroke, { pts: [pt] }) });
       };
       cv.onpointermove = (e) => {
         if (!drawing || !curStroke) return;
         e.preventDefault();
+        lastShiftKey = !!e.shiftKey;
         const pt = ptOf(e);
+        lastRawPt = pt;
+        if (curStroke.snappedLine) {
+          if (lastPt && Math.hypot(pt[0] - lastPt[0], pt[1] - lastPt[1]) < 0.0006) return;
+          const p0 = curStroke.pts[0];
+          const pEnd = snapLineEndpointCanon(p0, pt, lastShiftKey);
+          curStroke.pts = [p0, pEnd];
+          lastPt = pEnd;
+          maybeExpandStuDraw(pEnd[1]);
+          SUI.activePreviewStroke = curStroke;
+          redrawCv(cv, getBoardRenderBaseStrokes(stuId, itemKey), mode, curStroke);
+          const nowMs = Date.now();
+          if (nowMs - lastSnapSentAt >= 45) {
+            lastSnapSentAt = nowMs;
+            postRt({ type: 'stroke_snap', stuId, itemKey, stroke: Object.assign({}, curStroke, { pts: curStroke.pts.slice() }) });
+          }
+          return;
+        }
         if (lastPt && Math.hypot(pt[0] - lastPt[0], pt[1] - lastPt[1]) < 0.0012) return;
         curStroke.pts.push(pt);
-        drawSeg(cv, lastPt, pt, curStroke);
+        maybeExpandStuDraw(pt[1]);
+        if (!holdAnchor || Math.hypot((pt[0] - holdAnchor[0]) * CANON_W, (pt[1] - holdAnchor[1]) * CANON_H) > 10) {
+          holdAnchor = pt;
+          armHoldTimer();
+        }
+        if (curStroke.tool === 'hi') redrawCv(cv, getBoardRenderBaseStrokes(stuId, itemKey), mode, curStroke);
+        else drawSeg(cv, lastPt, pt, curStroke);
         lastPt = pt;
         postRt({ type: 'stroke_pt', stuId, itemKey, mode, strokeId: curStroke.id, pt, style: { v: 2, tool: curStroke.tool, color: curStroke.color, canonW: curStroke.canonW, width: curStroke.width } });
       };
       const finish = () => {
+        clearHoldTimer();
+        SUI._refreshSnapShift = null;
         if (!drawing || !curStroke) return;
         drawing = false;
-        const done = curStroke; curStroke = null; lastPt = null;
+        SUI.isDrawingLocal = false;
+        SUI.activePreviewStroke = null;
+        const done = curStroke;
+        if (done.snappedLine && done.pts && done.pts.length >= 2) {
+          done.pts = [done.pts[0], done.pts[done.pts.length - 1]];
+        }
+        curStroke = null; lastPt = null; lastRawPt = null; holdAnchor = null;
         const updated = mutateNote(stuId, itemKey, itemMeta, (n) => { n.strokes = n.strokes || []; n.strokes.push(done); });
         cv.__strokes = updated.strokes || [];
-        const badge = document.getElementById('spro-pad-badge');
-        if (badge) badge.textContent = `✍️ Cùng viết với Thầy · ${updated.strokes.length} nét (tự lưu)`;
+        if (done.snappedLine || done.tool === 'hi') {
+          redrawCv(cv, getBoardRenderBaseStrokes(stuId, itemKey), mode, null);
+        }
+        updatePadBadge(stuId, itemKey);
         postRt({ type: 'stroke_end', stuId, itemKey, stroke: done, meta: itemMeta });
+        if (SUI._pendingRenderAfterDraw) {
+          SUI._pendingRenderAfterDraw = false;
+          renderLive();
+        }
       };
       cv.onpointerup = finish; cv.onpointercancel = finish;
     }
@@ -26004,6 +26459,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       updateOuterHeaderTrigger();
       const root = document.getElementById('spro-live-root');
       if (!root || !SUI.isOpen) return;
+      const prevItemKey = SUI.activeItemKey;
+      const prevWrapEl = root.querySelector('.spro-pad-wrap');
+      const prevPadScroll = (prevWrapEl && prevItemKey) ? prevWrapEl.scrollTop : 0;
       const stu = getActiveStu();
       const stuId = getLiveStuId();
       const savedNotes = listNotesForStu(stuId);
@@ -26213,6 +26671,37 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 ${(SUI.localFeedback && SUI.localFeedback.cls === 'bad' && lv.adaptiveMode === 'student') ? `<div class="spro-adapt-acts"><button type="button" class="spro-adapt-btn purp" data-spro-adapt="more_twin">↻ Làm 1 câu tương tự đổi số</button></div>` : ''}
               </div>`);
 
+        let fsQRefHtml = '';
+        if (showBoard) {
+          if (!isLearn && q) {
+            let qStripBody = '';
+            if (lv.showScan && q.page) {
+              qStripBody = `<img class="spro-scan-img" src="pg/${escH(q.page)}.webp" alt="Trang SGK ${escH(q.page)}">`;
+            } else if (groupSibs.length > 1) {
+              const sp = window.__proSplitSharedStem ? window.__proSplitSharedStem(groupSibs, cleanStem) : { lead: '', parts: null };
+              const actIdx = Math.max(0, groupSibs.findIndex((sg) => sg._ref === q._ref));
+              const partTxt = (q.eqs && q.eqs.length) ? q.eqs.map((e) => M(e)).join(' ') : M(sp.parts ? sp.parts[actIdx] : cleanStem(q));
+              const figPart = q.fig ? `<div>${figHtmlOf(q.fig)}</div>` : '';
+              qStripBody = `${sp.lead ? `<div>${M(sp.lead)}</div>` : ''}<div>${partTxt}</div>${figPart}`;
+            } else {
+              const figPart = q.fig ? `<div>${figHtmlOf(q.fig)}</div>` : '';
+              qStripBody = `<div>${M(cleanStem(q))}</div>${(q.eqs || []).map((e) => `<div>${M(e)}</div>`).join('')}${figPart}`;
+            }
+            fsQRefHtml = `<div class="spro-fs-qref-row"><span class="spro-fs-qbadge">${escH(prettyCodeOfQ(q, secL))}${q._isTwin ? ' · #' + (q._twinSeq || 1) : ''}</span><div class="spro-fs-qbody">${qStripBody}</div></div>`;
+          } else {
+            const kiObj = (skObj && skObj.ki) || {};
+            const kiCases = Array.isArray(kiObj.cases) ? kiObj.cases : [];
+            const kiIdx = (lv.caseIdx >= 0 && lv.caseIdx < kiCases.length) ? lv.caseIdx : 0;
+            const kiCur = kiCases[kiIdx] || {};
+            const activeLearnMode = SUI.localPeek || lv.mode;
+            const modeTag = activeLearnMode === 'example' ? '📝 Worked Example' : '📘 Learn';
+            const titleTxt = (skObj && skObj.name) ? M(skObj.name) : '';
+            const subTxt = (activeLearnMode === 'example' ? (kiCur.ex || kiObj.ex || '') : (kiCur.theory || kiObj.lead || '')) || '';
+            fsQRefHtml = `<div class="spro-fs-qref-row"><span class="spro-fs-qbadge">${modeTag} · ${escH(secL || itemLabel)}</span><div class="spro-fs-qbody">${titleTxt ? `<div><b>${titleTxt}</b></div>` : ''}${subTxt ? `<div>${M(subTxt)}</div>` : ''}</div></div>`;
+          }
+        }
+        const padPages = computeBoardPages(note.strokes, lv.boardPages || 1, SUI.activePreviewStroke);
+
         const boardHtml = showBoard
           ? `<div class="spro-board-card${SUI.boardFull ? ' is-full' : ''}">
               <div class="spro-board-tb">
@@ -26222,14 +26711,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 </div>
                 <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
                   ${allowDraw ? `<button type="button" class="spro-tool-btn${SUI.penTool === 'pen' ? ' on' : ''}" data-spen="pen">✏️ Bút tím</button>
-                  <button type="button" class="spro-tool-btn${SUI.penTool === 'eraser' ? ' on' : ''}" data-spen="eraser">🧽 Tẩy</button>` : ''}
+                  <button type="button" class="spro-tool-btn${SUI.penTool === 'eraser' ? ' on' : ''}" data-spen="eraser">🧽 Tẩy</button>
+                  <button type="button" class="spro-tool-btn" id="spro-board-addpage" title="Thêm trang bảng nháp mới (tối đa 10 trang)">+ Trang</button>` : ''}
                   <button type="button" class="spro-tool-btn${SUI.boardFull ? ' on' : ''}" id="spro-board-full" title="${SUI.boardFull ? 'Thu nhỏ bảng về bình thường (Esc)' : 'Phóng to bảng toàn màn hình'}">${SUI.boardFull ? '✕ Thu nhỏ (Esc)' : '⛶ Phóng to'}</button>
                 </div>
               </div>
+              <div class="spro-fs-qref" id="spro-fs-qref">${fsQRefHtml}</div>
               <div class="spro-pad-wrap">
                 <div class="spro-pad-sheet">
                   <canvas class="spro-pad-cv${allowDraw ? ' can-draw' : ''}" id="spro-pad-cv"></canvas>
-                  <span class="spro-pad-badge" id="spro-pad-badge">${allowDraw ? '✍️ Cùng viết với Thầy · ' : '⚡ Bảng nháp của Thầy · '}${strokeCnt} nét (tự lưu)</span>
+                  <span class="spro-pad-badge" id="spro-pad-badge">${allowDraw ? '✍️ Cùng viết với Thầy · ' : '⚡ Bảng nháp của Thầy · '}${strokeCnt} nét${padPages > 1 ? ` · ${padPages} trang` : ''} (tự lưu)</span>
                 </div>
               </div>
               <div class="spro-note-box">
@@ -26322,6 +26813,30 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       });
 
       root.querySelectorAll('[data-spen]').forEach((b) => b.onclick = () => { SUI.penTool = b.dataset.spen; renderLive(); });
+      const addPgBtn = document.getElementById('spro-board-addpage');
+      if (addPgBtn) addPgBtn.onclick = () => {
+        const curNote = SUI.activeItemKey ? getNote(stuId, SUI.activeItemKey) : { strokes: [] };
+        const curPages = (SUI.activePadCv && SUI.activePadCv.__pages) || computeBoardPages(curNote.strokes, SUI.live.boardPages, SUI.activePreviewStroke);
+        if (curPages >= MAX_PAGES) {
+          showToast(`Đã đạt tối đa ${MAX_PAGES} trang bảng nháp`);
+          return;
+        }
+        const nextPages = Math.min(MAX_PAGES, curPages + 1);
+        SUI.live.boardPages = nextPages;
+        saveLiveForStu(stuId, SUI.live);
+        if (SUI.activePadCv && SUI.activeItemKey) {
+          SUI.activePadCv.__pages = nextPages;
+          redrawCv(SUI.activePadCv, getBoardRenderBaseStrokes(stuId, SUI.activeItemKey), 'pad', SUI.isDrawingLocal ? SUI.activePreviewStroke : null);
+          updatePadBadge(stuId, SUI.activeItemKey);
+        }
+        const wrap = SUI.activePadCv && SUI.activePadCv.closest && SUI.activePadCv.closest('.spro-pad-wrap');
+        if (wrap) {
+          const dest = Math.max(0, wrap.scrollHeight - wrap.clientHeight);
+          try { wrap.scrollTo({ top: dest, behavior: 'smooth' }); } catch (_) { wrap.scrollTop = dest; }
+        }
+        postRt({ type: 'board_pages', stuId, itemKey: SUI.activeItemKey, boardPages: nextPages });
+        showToast(`📄 Đã thêm Trang ${nextPages}`);
+      };
       const fullBtn = document.getElementById('spro-board-full');
       if (fullBtn) fullBtn.onclick = () => {
         SUI.boardFull = !SUI.boardFull;
@@ -26330,6 +26845,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (!window.__sproEscBound) {
         window.__sproEscBound = true;
         window.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Shift' && SUI._refreshSnapShift) SUI._refreshSnapShift(true);
           if (ev.key === 'Escape' && SUI.boardFull) {
             const modal = document.getElementById('spro-room-modal');
             if (modal && !modal.hidden) return;
@@ -26337,6 +26853,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             SUI.boardFull = false;
             renderLive();
           }
+        });
+        window.addEventListener('keyup', (ev) => {
+          if (ev.key === 'Shift' && SUI._refreshSnapShift) SUI._refreshSnapShift(false);
         });
       }
 
@@ -26473,25 +26992,54 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         };
       }
       const redrawLiveBoards = () => {
-        root.querySelectorAll('.spro-pad-wrap').forEach(fitPadSheet);
         if (SUI.tab === 'live' && SUI.activeItemKey) {
-          const n = getNote(stuId, SUI.activeItemKey);
-          if (SUI.activePadCv) redrawCv(SUI.activePadCv, n.strokes, 'pad');
-          if (SUI.activeOvCv) redrawCv(SUI.activeOvCv, n.strokes, 'overlay');
+          const strokes = getBoardRenderBaseStrokes(stuId, SUI.activeItemKey);
+          let activePrev = SUI.isDrawingLocal ? SUI.activePreviewStroke : null;
+          if (!activePrev) {
+            SUI.remoteStrokes.forEach((rec) => {
+              if (rec && rec.stroke && (!rec.itemKey || rec.itemKey === SUI.activeItemKey) && (rec.stroke.snappedLine || rec.stroke.tool === 'line')) {
+                activePrev = rec.stroke;
+              }
+            });
+          }
+          if (SUI.activePadCv) {
+            SUI.activePadCv.__strokes = strokes;
+            SUI.activePadCv.__previewStroke = activePrev;
+          }
+          root.querySelectorAll('.spro-pad-wrap').forEach(fitPadSheet);
+          if (SUI.activePadCv) redrawCv(SUI.activePadCv, strokes, 'pad', activePrev);
+          if (SUI.activeOvCv) redrawCv(SUI.activeOvCv, strokes, 'overlay');
+          updatePadBadge(stuId, SUI.activeItemKey);
         } else if (SUI.tab === 'notes') {
           const sc = document.getElementById('spro-saved-cv');
-          if (sc) {
-            const selKey = (SUI.selNoteKey && savedNotes.some((n) => n.itemKey === SUI.selNoteKey)) ? SUI.selNoteKey : (savedNotes[0] && savedNotes[0].itemKey) || '';
-            const cur = savedNotes.find((n) => n.itemKey === selKey);
-            if (cur) redrawCv(sc, cur.strokes, null);
+          const selKey = (SUI.selNoteKey && savedNotes.some((n) => n.itemKey === SUI.selNoteKey)) ? SUI.selNoteKey : (savedNotes[0] && savedNotes[0].itemKey) || '';
+          const cur = savedNotes.find((n) => n.itemKey === selKey);
+          if (sc && cur) {
+            sc.__strokes = cur.strokes || [];
+            sc.__explicitPages = cur.boardPages || 1;
           }
+          root.querySelectorAll('.spro-pad-wrap').forEach(fitPadSheet);
+          if (sc && cur) redrawCv(sc, cur.strokes, null);
+        } else {
+          root.querySelectorAll('.spro-pad-wrap').forEach(fitPadSheet);
         }
       };
       const isBoardFull = !!(SUI.isOpen && SUI.tab === 'live' && SUI.boardFull && root.querySelector('.spro-board-card.is-full'));
       document.body.classList.toggle('spro-board-full-lock', isBoardFull);
       document.body.style.overflow = isBoardFull ? 'hidden' : '';
       redrawLiveBoards();
-      if (isBoardFull) requestAnimationFrame(() => { if (SUI.boardFull) redrawLiveBoards(); });
+      if (prevPadScroll > 0 && prevItemKey && prevItemKey === SUI.activeItemKey) {
+        const nw = root.querySelector('.spro-pad-wrap');
+        if (nw) nw.scrollTop = prevPadScroll;
+      }
+      if (isBoardFull) requestAnimationFrame(() => {
+        if (!SUI.boardFull) return;
+        redrawLiveBoards();
+        if (prevPadScroll > 0 && prevItemKey && prevItemKey === SUI.activeItemKey) {
+          const nw = root.querySelector('.spro-pad-wrap');
+          if (nw) nw.scrollTop = prevPadScroll;
+        }
+      });
       observePadWraps(root, redrawLiveBoards);
     }
 
@@ -26592,20 +27140,29 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           renderLive();
           return;
         }
+        const incBoardPages = incoming.boardPages != null ? Math.max(1, Math.min(MAX_PAGES, +incoming.boardPages || 1)) : null;
         SUI.live = Object.assign({}, SUI.live, incoming);
+        if (isDiffItem) {
+          SUI.draftAns = ''; SUI.localFeedback = null; SUI.pendingSwitch = null; SUI.localPeek = null; SUI.qStartAt = Date.now();
+          SUI.activePreviewStroke = null; SUI.remoteStrokes.clear();
+          SUI.live.boardPages = incBoardPages != null ? incBoardPages : 1;
+        } else if (incBoardPages != null) {
+          SUI.live.boardPages = Math.max(SUI.live.boardPages || 1, incBoardPages);
+        }
         saveLiveForStu(stuId, SUI.live);
-        if (isDiffItem) { SUI.draftAns = ''; SUI.localFeedback = null; SUI.pendingSwitch = null; SUI.localPeek = null; SUI.qStartAt = Date.now(); }
         if (SUI.isOpen) { SUI.tab = 'live'; renderLive(); }
         else updateOuterHeaderTrigger();
         return;
       }
       if (msg.type === 'board_cfg' && msg.state) {
         if (isActivePeer) SUI.connected = true;
+        const cfgPages = msg.state.boardPages != null ? Math.max(1, Math.min(MAX_PAGES, +msg.state.boardPages || 1)) : (SUI.live.boardPages || 1);
         SUI.live = Object.assign({}, SUI.live, {
           boardOpen: msg.state.boardOpen,
           boardMode: msg.state.boardMode || 'pad',
           boardShare: msg.state.boardShare !== false,
           allowStuDraw: msg.state.allowStuDraw !== false,
+          boardPages: cfgPages,
           adaptiveMode: msg.state.adaptiveMode || SUI.live.adaptiveMode || 'teacher',
           adaptivePrompt: msg.state.adaptivePrompt !== undefined ? msg.state.adaptivePrompt : SUI.live.adaptivePrompt,
           showScan: !!msg.state.showScan,
@@ -26616,7 +27173,30 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           updatedAt: Math.max(+SUI.live.updatedAt || 0, +msg.state.updatedAt || nowMs)
         });
         saveLiveForStu(stuId, SUI.live);
-        if (SUI.isOpen) renderLive(); else updateOuterHeaderTrigger();
+        if (SUI.isOpen) {
+          if (SUI.isDrawingLocal) {
+            if (SUI.activePadCv && SUI.activeItemKey) {
+              redrawCv(SUI.activePadCv, getBoardRenderBaseStrokes(stuId, SUI.activeItemKey), 'pad', SUI.activePreviewStroke);
+              updatePadBadge(stuId, SUI.activeItemKey);
+            }
+            SUI._pendingRenderAfterDraw = true;
+          } else {
+            renderLive();
+          }
+        } else {
+          updateOuterHeaderTrigger();
+        }
+        return;
+      }
+      if (msg.type === 'board_pages' && msg.boardPages != null) {
+        if (isActivePeer) SUI.connected = true;
+        const nextP = Math.max(1, Math.min(MAX_PAGES, +msg.boardPages || 1));
+        SUI.live.boardPages = Math.max(SUI.live.boardPages || 1, nextP);
+        saveLiveForStu(stuId, SUI.live);
+        if ((!msg.itemKey || msg.itemKey === SUI.activeItemKey) && SUI.activePadCv && SUI.activeItemKey) {
+          redrawCv(SUI.activePadCv, getBoardRenderBaseStrokes(stuId, SUI.activeItemKey), 'pad', SUI.isDrawingLocal ? SUI.activePreviewStroke : null);
+          updatePadBadge(stuId, SUI.activeItemKey);
+        }
         return;
       }
       if (msg.type === 'stroke_start') {
@@ -26630,18 +27210,21 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           }
           if (msg.itemKey === SUI.activeItemKey) {
             const pts = Array.isArray(msg.stroke.pts) ? msg.stroke.pts : [];
-            const cloneSt = Object.assign({}, msg.stroke, { pts: pts.slice() });
-            SUI.remoteStrokes.set(msg.stroke.id, { lastPt: pts[pts.length - 1] || pts[0], stroke: cloneSt, style: msg.stroke });
+            const cloneSt = Object.assign({}, msg.stroke, { mode: stMode, pts: pts.slice() });
+            SUI.remoteStrokes.set(msg.stroke.id, { itemKey: msg.itemKey, lastPt: pts[pts.length - 1] || pts[0], stroke: cloneSt, style: msg.stroke });
             const cv = stMode === 'overlay' ? SUI.activeOvCv : SUI.activePadCv;
             if (cv && pts.length) {
-              const base = getNote(stuId, msg.itemKey).strokes || [];
-              if (msg.stroke.tool === 'hi') {
-                redrawCv(cv, base.concat([cloneSt]), stMode);
+              const base = (getNote(stuId, msg.itemKey).strokes || []).filter((s) => s && s.id !== cloneSt.id);
+              const expanded = stMode === 'pad' ? maybeExpandForIncoming(cv, stuId, base, cloneSt, pts.map((p) => p && p[1])) : false;
+              const isLinePrev = !!(cloneSt.tool === 'line' || cloneSt.snappedLine);
+              if (expanded || msg.stroke.tool === 'hi' || isLinePrev) {
+                redrawCv(cv, base.concat([cloneSt]), stMode, isLinePrev ? cloneSt : null);
               } else if (pts.length === 1) {
                 drawSeg(cv, pts[0], [pts[0][0] + 0.0005, pts[0][1] + 0.0005], msg.stroke, base);
               } else {
                 for (let i = 1; i < pts.length; i++) drawSeg(cv, pts[i - 1], pts[i], msg.stroke, base);
               }
+              if (stMode === 'pad') autoFollowTeacherNy(cv, pts[pts.length - 1][1], true);
             }
           }
         }
@@ -26655,18 +27238,60 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           const cv = mode === 'overlay' ? SUI.activeOvCv : SUI.activePadCv;
           if (!rec) {
             const stStyle = Object.assign({ id: msg.strokeId, mode, tool: 'pen', color: '#1d4ed8' }, msg.style || {}, { pts: [ptsList[0]] });
-            rec = { lastPt: ptsList[0], stroke: stStyle, style: stStyle };
+            rec = { itemKey: msg.itemKey, lastPt: ptsList[0], stroke: stStyle, style: stStyle };
             SUI.remoteStrokes.set(msg.strokeId, rec);
+          } else {
+            rec.itemKey = msg.itemKey;
           }
           if (cv) {
-            const base = getNote(stuId, msg.itemKey).strokes || [];
+            const base = (getNote(stuId, msg.itemKey).strokes || []).filter((s) => s && s.id !== msg.strokeId);
             const isHi = (rec.style && rec.style.tool) === 'hi';
-            ptsList.forEach((p) => {
-              rec.stroke.pts.push(p);
-              if (!isHi && rec.lastPt) drawSeg(cv, rec.lastPt, p, msg.style || rec.style, base);
-              rec.lastPt = p;
-            });
-            if (isHi) redrawCv(cv, base.concat([rec.stroke]), mode);
+            const isLinePrev = !!(rec.stroke && (rec.stroke.tool === 'line' || rec.stroke.snappedLine));
+            const prevLen = rec.stroke.pts.length;
+            ptsList.forEach((p) => { rec.stroke.pts.push(p); });
+            const expanded = mode === 'pad' ? maybeExpandForIncoming(cv, stuId, base, rec.stroke, ptsList.map((p) => p && p[1])) : false;
+            if (expanded || isHi || isLinePrev) {
+              redrawCv(cv, base.concat([rec.stroke]), mode, isLinePrev ? rec.stroke : null);
+            } else {
+              for (let i = Math.max(1, prevLen); i < rec.stroke.pts.length; i++) {
+                drawSeg(cv, rec.stroke.pts[i - 1], rec.stroke.pts[i], msg.style || rec.style, base);
+              }
+            }
+            rec.lastPt = rec.stroke.pts[rec.stroke.pts.length - 1];
+            if (mode === 'pad' && rec.lastPt) autoFollowTeacherNy(cv, rec.lastPt[1], false);
+          }
+        }
+        return;
+      }
+      if (msg.type === 'stroke_snap') {
+        if (isActivePeer) SUI.connected = true;
+        if (msg.stroke && msg.stroke.id) {
+          const stMode = msg.stroke.mode || 'pad';
+          if (msg.itemKey === SUI.activeItemKey && SUI.isOpen && SUI.tab === 'live' && stMode === 'pad' && !SUI.activePadCv && SUI.live.boardShare !== false) {
+            SUI.live.boardOpen = true;
+            saveLiveForStu(stuId, SUI.live);
+            renderLive();
+          }
+          const pts = Array.isArray(msg.stroke.pts) ? msg.stroke.pts.slice() : [];
+          const cloneSt = Object.assign({}, msg.stroke, { mode: stMode, snappedLine: true, pts });
+          let rec = SUI.remoteStrokes.get(msg.stroke.id);
+          if (!rec) {
+            rec = { itemKey: msg.itemKey, lastPt: pts[pts.length - 1] || pts[0], stroke: cloneSt, style: cloneSt };
+            SUI.remoteStrokes.set(msg.stroke.id, rec);
+          } else {
+            rec.itemKey = msg.itemKey;
+            rec.stroke = Object.assign({}, rec.stroke, cloneSt);
+            rec.style = Object.assign({}, rec.style, cloneSt);
+            rec.lastPt = pts[pts.length - 1] || pts[0];
+          }
+          if (msg.itemKey === SUI.activeItemKey) {
+            const cv = stMode === 'overlay' ? SUI.activeOvCv : SUI.activePadCv;
+            if (cv && pts.length) {
+              const base = (getNote(stuId, msg.itemKey).strokes || []).filter((s) => s && s.id !== cloneSt.id);
+              if (stMode === 'pad') maybeExpandForIncoming(cv, stuId, base, cloneSt, pts.map((p) => p && p[1]));
+              redrawCv(cv, base.concat([cloneSt]), stMode, cloneSt);
+              if (stMode === 'pad' && pts.length) autoFollowTeacherNy(cv, pts[pts.length - 1][1], false);
+            }
           }
         }
         return;
@@ -26686,16 +27311,25 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           }
         }
         if (msg.itemKey === SUI.activeItemKey) {
-          const note = getNote(stuId, msg.itemKey);
-          if (SUI.activePadCv) redrawCv(SUI.activePadCv, note.strokes, 'pad');
-          if (SUI.activeOvCv) redrawCv(SUI.activeOvCv, note.strokes, 'overlay');
-          const badge = document.getElementById('spro-pad-badge');
-          if (badge) badge.textContent = `${SUI.live.allowStuDraw ? '✍️ Cùng viết với Thầy · ' : '⚡ Bảng nháp của Thầy · '}${(note.strokes || []).length} nét (tự lưu)`;
+          const strokes = getBoardRenderBaseStrokes(stuId, msg.itemKey);
+          const endNy = (msg.stroke && Array.isArray(msg.stroke.pts) && msg.stroke.pts.length)
+            ? msg.stroke.pts[msg.stroke.pts.length - 1][1]
+            : null;
+          if (SUI.activePadCv) {
+            maybeExpandForIncoming(SUI.activePadCv, stuId, strokes, SUI.isDrawingLocal ? SUI.activePreviewStroke : null, endNy != null ? [endNy] : []);
+            redrawCv(SUI.activePadCv, strokes, 'pad', SUI.isDrawingLocal ? SUI.activePreviewStroke : null);
+            if ((!msg.stroke || !msg.stroke.mode || msg.stroke.mode === 'pad') && endNy != null) autoFollowTeacherNy(SUI.activePadCv, endNy, false);
+          }
+          if (SUI.activeOvCv) redrawCv(SUI.activeOvCv, strokes, 'overlay');
+          updatePadBadge(stuId, msg.itemKey);
         }
         return;
       }
       if (msg.type === 'board_sync') {
         if (msg.itemKey) {
+          SUI.remoteStrokes.forEach((rec, id) => {
+            if (!rec.itemKey || rec.itemKey === msg.itemKey) SUI.remoteStrokes.delete(id);
+          });
           const curN = getNote(stuId, msg.itemKey);
           const allN = loadJson(NOTES_KEY, {});
           curN.strokes = Array.isArray(msg.strokes) ? msg.strokes : [];
@@ -26704,8 +27338,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           saveJson(NOTES_KEY, allN);
         }
         if (msg.itemKey === SUI.activeItemKey) {
-          if (SUI.activePadCv) redrawCv(SUI.activePadCv, msg.strokes, 'pad');
-          if (SUI.activeOvCv) redrawCv(SUI.activeOvCv, msg.strokes, 'overlay');
+          const synced = Array.isArray(msg.strokes) ? msg.strokes : [];
+          if (msg.boardPages != null) {
+            SUI.live.boardPages = Math.max(1, Math.min(MAX_PAGES, +msg.boardPages || 1));
+          } else {
+            SUI.live.boardPages = computeBoardPages(synced, 1, SUI.isDrawingLocal ? SUI.activePreviewStroke : null);
+          }
+          saveLiveForStu(stuId, SUI.live);
+          if (SUI.activePadCv) redrawCv(SUI.activePadCv, synced, 'pad', SUI.isDrawingLocal ? SUI.activePreviewStroke : null);
+          if (SUI.activeOvCv) redrawCv(SUI.activeOvCv, synced, 'overlay');
+          updatePadBadge(stuId, msg.itemKey);
         }
         return;
       }
@@ -26763,8 +27405,13 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             }
           }
           if (note && (!itemKey || itemKey === SUI.activeItemKey) && SUI.activeItemKey && SUI.isOpen) {
-            if (SUI.activePadCv) redrawCv(SUI.activePadCv, note.strokes, 'pad');
-            if (SUI.activeOvCv) redrawCv(SUI.activeOvCv, note.strokes, 'overlay');
+            const strokes = getBoardRenderBaseStrokes(stuId, SUI.activeItemKey);
+            if (SUI.activePadCv) {
+              SUI.activePadCv.__strokes = strokes;
+              redrawCv(SUI.activePadCv, strokes, 'pad', SUI.isDrawingLocal ? SUI.activePreviewStroke : null);
+            }
+            if (SUI.activeOvCv) redrawCv(SUI.activeOvCv, strokes, 'overlay');
+            updatePadBadge(stuId, SUI.activeItemKey);
             const ta = document.getElementById('spro-shared-note');
             if (ta && document.activeElement !== ta && note.text !== undefined) ta.value = note.text || '';
           }
@@ -26787,8 +27434,13 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
       } else if (e && e.key === NOTES_KEY && SUI.activeItemKey && SUI.isOpen) {
         const note = getNote(stuId, SUI.activeItemKey);
-        if (SUI.activePadCv) redrawCv(SUI.activePadCv, note.strokes, 'pad');
-        if (SUI.activeOvCv) redrawCv(SUI.activeOvCv, note.strokes, 'overlay');
+        const strokes = getBoardRenderBaseStrokes(stuId, SUI.activeItemKey);
+        if (SUI.activePadCv) {
+          SUI.activePadCv.__strokes = strokes;
+          redrawCv(SUI.activePadCv, strokes, 'pad', SUI.isDrawingLocal ? SUI.activePreviewStroke : null);
+        }
+        if (SUI.activeOvCv) redrawCv(SUI.activeOvCv, strokes, 'overlay');
+        updatePadBadge(stuId, SUI.activeItemKey);
         const ta = document.getElementById('spro-shared-note');
         if (ta && document.activeElement !== ta) ta.value = note.text || '';
       }
@@ -26804,11 +27456,15 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
       if (!SUI.isOpen) return;
       const liveRoot = document.getElementById('spro-live-root');
+      if (!SUI.activeItemKey) {
+        if (liveRoot) liveRoot.querySelectorAll('.spro-pad-wrap').forEach(fitPadSheet);
+        return;
+      }
+      const strokes = getBoardRenderBaseStrokes(getLiveStuId(), SUI.activeItemKey);
+      if (SUI.activePadCv) SUI.activePadCv.__strokes = strokes;
       if (liveRoot) liveRoot.querySelectorAll('.spro-pad-wrap').forEach(fitPadSheet);
-      if (!SUI.activeItemKey) return;
-      const note = getNote(getLiveStuId(), SUI.activeItemKey);
-      if (SUI.activePadCv) redrawCv(SUI.activePadCv, note.strokes, 'pad');
-      if (SUI.activeOvCv) redrawCv(SUI.activeOvCv, note.strokes, 'overlay');
+      if (SUI.activePadCv) redrawCv(SUI.activePadCv, strokes, 'pad', SUI.isDrawingLocal ? SUI.activePreviewStroke : null);
+      if (SUI.activeOvCv) redrawCv(SUI.activeOvCv, strokes, 'overlay');
     });
 
     setInterval(() => {
@@ -26924,6 +27580,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const prBtn = document.getElementById('spro-par-print');
       if (prBtn) prBtn.onclick = () => window.print();
       const redrawParentThumbs = () => {
+        savedNotes.forEach((n, idx) => {
+          const cv = root.querySelector(`[data-par-cv="${idx}"]`);
+          if (cv) {
+            cv.__strokes = n.strokes || [];
+            cv.__explicitPages = n.boardPages || 1;
+            cv.__pages = computeBoardPages(n.strokes, n.boardPages || 1, null);
+          }
+        });
         root.querySelectorAll('.spro-pad-wrap').forEach(fitPadSheet);
         savedNotes.forEach((n, idx) => {
           const cv = root.querySelector(`[data-par-cv="${idx}"]`);

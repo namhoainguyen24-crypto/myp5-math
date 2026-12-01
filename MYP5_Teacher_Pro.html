@@ -4567,7 +4567,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
     /* ---- 2-Way Collapsible Shared Whiteboard + Shared Notes ---- */
     .st-board-dock {
-      display: none; max-width: 960px; margin: 6px auto 0; background: #ffffff;
+      display: none; position: relative; max-width: 960px; margin: 6px auto 0; background: #ffffff;
       border: 1px solid #dbe3f0; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px rgba(15,23,42,.06);
     }
     .st-board-dock.is-open.is-active { display: block; }
@@ -4596,10 +4596,29 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       background: #eef2f7; display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .st-pad-wrap.tall { height: 460px; }
+    .st-pad-wrap.is-endless {
+      overflow-y: auto !important; overflow-x: hidden !important; align-items: flex-start !important;
+    }
     .st-pad-sheet {
       position: relative; aspect-ratio: 16 / 9; width: 100%; max-width: 100%; max-height: 100%;
       background-color: #ffffff; border-radius: 10px; border: 1px solid #cbd5e1;
       box-shadow: 0 2px 12px rgba(15,23,42,.08); overflow: hidden; flex: none;
+    }
+    .st-pad-wrap.is-endless .st-pad-sheet {
+      aspect-ratio: auto !important; max-height: none !important; margin: 0 auto 12px;
+    }
+    .st-snap-toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 265; pointer-events: none;
+      background: rgba(15, 23, 42, 0.92); color: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 999px;
+      padding: 6px 14px; font: 600 12px/1.3 var(--font, system-ui, sans-serif);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22); white-space: nowrap;
+      backdrop-filter: blur(6px);
+    }
+    .st-snap-toast[hidden] { display: none !important; }
+    body.st-split-open #st-board-dock:not(.is-full) .st-snap-toast {
+      left: calc((100vw - var(--st-split-w, 500px)) / 2);
     }
     .st-pad-sheet.grid-dots { background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px); background-size: 22px 22px; }
     .st-pad-sheet.grid-square { background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px); background-size: 28px 28px; }
@@ -4648,13 +4667,15 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       display: flex !important; flex-direction: column !important; background: #f1f5f9 !important; border: 0 !important;
     }
     #st-board-dock.is-full .st-board-tb {
-      flex: 0 0 auto; min-height: 40px; padding: 4px 10px; gap: 4px; flex-wrap: nowrap;
+      flex: 0 0 auto; min-height: 38px; padding: 4px 8px; gap: 3px; flex-wrap: nowrap;
       overflow-x: auto; scrollbar-width: none; background: #ffffff;
       border-bottom: 1px solid #cbd5e1; box-shadow: 0 1px 4px rgba(15,23,42,.05);
     }
-    #st-board-dock.is-full .st-board-tb .st-tb-grp { flex-wrap: nowrap; gap: 4px; }
-    #st-board-dock.is-full .st-board-tb .st-tb-btn { padding: 3px 6px; height: 26px; font-size: 11px; }
-    #st-board-dock.is-full .st-board-tb .st-sz-btn { min-width: 24px; padding: 3px 5px; }
+    #st-board-dock.is-full .st-board-tb .st-tb-grp { flex-wrap: nowrap; gap: 3px; }
+    #st-board-dock.is-full .st-board-tb .st-tb-sep { margin: 0 1px; }
+    #st-board-dock.is-full .st-board-tb .st-cdot { width: 16px; height: 16px; }
+    #st-board-dock.is-full .st-board-tb .st-tb-btn { padding: 3px 5.5px; height: 26px; font-size: 11px; }
+    #st-board-dock.is-full .st-board-tb .st-sz-btn { min-width: 22px; padding: 3px 4px; }
     #st-board-dock.is-full #st-board-title,
     #st-board-dock.is-full #st-board-title + .st-tb-sep { display: none; }
     #st-board-dock.is-full #st-board-qref.is-shown { display: block; }
@@ -28059,6 +28080,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       boardGrid: 'dots',
       boardShowQRef: true,
       boardNoteOpen: false,
+      boardPages: 1,
+      activePages: 1,
+      boardPagesCtxKey: '',
       focus: { mode: 'learn', topic: 'C20', skill: 'QFN', caseIdx: 0, qRef: '' },
       activeCv: null,
       strokes: [],
@@ -28290,12 +28314,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const fullNoteKey = (stuId, itemKey) => stuId + '|' + itemKey;
     function getNote(stuId, itemKey) {
       const all = loadJson(NOTES_KEY, {});
-      return all[fullNoteKey(stuId, itemKey)] || { itemKey, stuId, text: '', strokes: [], updatedAt: 0 };
+      return all[fullNoteKey(stuId, itemKey)] || { itemKey, stuId, text: '', strokes: [], pages: 1, updatedAt: 0 };
     }
     function mutateNote(stuId, itemKey, meta, fn) {
       const all = loadJson(NOTES_KEY, {});
       const fk = fullNoteKey(stuId, itemKey);
-      const cur = all[fk] || { itemKey, stuId, label: (meta && meta.label) || itemKey, kind: (meta && meta.kind) || 'question', secKey: (meta && meta.secKey) || '', qRef: (meta && meta.qRef) || '', text: '', strokes: [], updatedAt: 0 };
+      const cur = all[fk] || { itemKey, stuId, label: (meta && meta.label) || itemKey, kind: (meta && meta.kind) || 'question', secKey: (meta && meta.secKey) || '', qRef: (meta && meta.qRef) || '', text: '', strokes: [], pages: 1, updatedAt: 0 };
       if (meta && meta.label) cur.label = meta.label;
       if (meta && meta.kind) cur.kind = meta.kind;
       fn(cur);
@@ -28307,7 +28331,19 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     }
     function getLiveForStu(stuId) {
       const all = loadJson(LIVE_KEY, {});
-      return all[stuId] || {};
+      const cur = all[stuId] || {};
+      if (cur.boardPages == null) return Object.assign({}, cur, { boardPages: ST.boardPages || 1 });
+      return cur;
+    }
+    function effectiveBoardPagesFor(stuId, itemKey) {
+      const sid = stuId || getActiveStuId();
+      const ik = itemKey || currentItemInfo().itemKey;
+      const note = getNote(sid, ik);
+      const strokes = getDisplayBoardStrokes(sid, ik);
+      const sameCtx = !!(ST.boardCtx && ST.boardCtx.stuId === sid && ST.boardCtx.itemKey === ik);
+      const explicit = Math.max((note && note.pages) || 1, sameCtx ? (ST.boardPages || 1) : 1);
+      const preview = sameCtx ? ST.activePreviewStroke : null;
+      return computeBoardPages(strokes, explicit, preview);
     }
     function setLiveForStu(stuId, patch) {
       const all = loadJson(LIVE_KEY, {});
@@ -28421,6 +28457,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const activeTwinQ = (liveMode === 'question' && ST.activeTwin && ST.activeTwin.baseRef === f.qRef && ST.activeTwin.q)
         ? ST.activeTwin.q
         : null;
+      const curInfo = currentItemInfo();
+      const bp = effectiveBoardPagesFor(stuId, curInfo.itemKey);
+      ST.boardPages = bp;
       const next = setLiveForStu(stuId, {
         mode: liveMode,
         secKey,
@@ -28434,6 +28473,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         groupRefs: ST.groupEx ? (ST.groupRefs || []) : [],
         boardOpen: !!ST.boardOpen,
         boardMode: 'pad',
+        boardPages: bp,
         boardShare: !!ST.boardShare,
         allowStuDraw: ST.allowStuDraw !== false,
         autoFollow: !!ST.liveFollow,
@@ -28447,9 +28487,13 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
     function pushBoardCfg() {
       const stuId = getActiveStuId();
+      const ctxIk = (ST.boardCtx && ST.boardCtx.stuId === stuId && ST.boardCtx.itemKey) || currentItemInfo().itemKey;
+      const bp = effectiveBoardPagesFor(stuId, ctxIk);
+      ST.boardPages = bp;
       const next = setLiveForStu(stuId, {
         boardOpen: !!ST.boardOpen,
         boardMode: 'pad',
+        boardPages: bp,
         boardShare: !!ST.boardShare,
         allowStuDraw: ST.allowStuDraw !== false,
         autoFollow: !!ST.liveFollow,
@@ -29501,8 +29545,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       };
     }
 
-    /* ---- Canonical 1600x900 Canvas Helpers ---- */
-    const CANON_W = 1600, CANON_H = 900;
+    /* ---- Canonical 1600x900 Multi-Page Canvas Helpers ---- */
+    const CANON_W = 1600, CANON_H = 900, MAX_PAGES = 10;
     const PEN_SIZES = { S: 2.5, M: 4.5, L: 7.5 };
     const HI_CANON_W = 32, ERASER_CANON_W = 30;
     function strokeCanonWidth(st) {
@@ -29513,6 +29557,76 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (st.tool === 'eraser') return leg > 0 ? leg * 1.875 : ERASER_CANON_W;
       if (st.tool === 'hi') return leg > 0 ? leg * 1.8 : HI_CANON_W;
       return leg > 0 ? leg * 1.75 : PEN_SIZES.M;
+    }
+    function computeBoardPages(strokes, explicitPages, previewStroke) {
+      let maxNy = 0;
+      const scan = (st) => {
+        if (!st || (st.mode && st.mode !== 'pad') || !Array.isArray(st.pts)) return;
+        for (let i = 0; i < st.pts.length; i++) {
+          const pt = st.pts[i];
+          if (pt && typeof pt[1] === 'number' && isFinite(pt[1]) && pt[1] > maxNy) maxNy = pt[1];
+        }
+      };
+      if (Array.isArray(strokes)) strokes.forEach(scan);
+      if (previewStroke) scan(previewStroke);
+      const byY = Math.floor(maxNy) + 1;
+      const nearBot = maxNy > 0.84 ? Math.ceil(maxNy + 0.18) : 1;
+      return Math.min(MAX_PAGES, Math.max(1, explicitPages || 1, byY, nearBot));
+    }
+    function showBoardSnapToast(msg) {
+      const el = document.getElementById('st-snap-toast');
+      if (!el) { showToast(msg); return; }
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(window.__stSnapToastT);
+      window.__stSnapToastT = setTimeout(() => { if (el) el.hidden = true; }, 2400);
+    }
+    function snapLineEndpointCanon(p0, p1, shiftKey) {
+      const dx = (p1[0] - p0[0]) * CANON_W;
+      const dy = (p1[1] - p0[1]) * CANON_H;
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-6) return p1.slice();
+      let ex = p1[0] * CANON_W;
+      let ey = p1[1] * CANON_H;
+      if (shiftKey) {
+        const step = Math.PI / 12;
+        const ang = Math.round(Math.atan2(dy, dx) / step) * step;
+        ex = p0[0] * CANON_W + len * Math.cos(ang);
+        ey = p0[1] * CANON_H + len * Math.sin(ang);
+      } else {
+        const angAbs = Math.atan2(Math.abs(dy), Math.abs(dx));
+        if (angAbs <= 0.087) {
+          ey = p0[1] * CANON_H;
+        } else if (Math.abs(angAbs - Math.PI * 0.5) <= 0.087) {
+          ex = p0[0] * CANON_W;
+        }
+      }
+      return [
+        Math.round(Math.max(0, Math.min(1, ex / CANON_W)) * 10000) / 10000,
+        Math.round(Math.max(0, Math.min(MAX_PAGES, ey / CANON_H)) * 10000) / 10000,
+      ];
+    }
+    function checkLineSnapCandidate(pts, shiftKey) {
+      if (!Array.isArray(pts) || pts.length < 4) return { snapped: false };
+      const p0 = pts[0], p1 = pts[pts.length - 1];
+      const x0 = p0[0] * CANON_W, y0 = p0[1] * CANON_H;
+      const x1 = p1[0] * CANON_W, y1 = p1[1] * CANON_H;
+      const dx = x1 - x0, dy = y1 - y0;
+      const chord = Math.hypot(dx, dy);
+      if (chord < 36) return { snapped: false };
+      let arc = 0, maxPerp = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const xi = pts[i][0] * CANON_W, yi = pts[i][1] * CANON_H;
+        if (i > 0) {
+          const px = pts[i - 1][0] * CANON_W, py = pts[i - 1][1] * CANON_H;
+          arc += Math.hypot(xi - px, yi - py);
+        }
+        const perp = Math.abs(dx * (y0 - yi) - (x0 - xi) * dy) / chord;
+        if (perp > maxPerp) maxPerp = perp;
+      }
+      if (!arc || (chord / arc) < 0.72) return { snapped: false };
+      if (maxPerp > Math.max(28, chord * 0.17)) return { snapped: false };
+      return { snapped: true, pts: [p0.slice(), snapLineEndpointCanon(p0, p1, !!shiftKey)] };
     }
     function getDisplayBoardStrokes(stuId, itemKey) {
       const sid = stuId || (ST.boardCtx && ST.boardCtx.stuId) || getActiveStuId();
@@ -29532,38 +29646,95 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (!stuId && !itemKey) ST.strokes = out;
       return out;
     }
-    function fitTeacherPadSheet(redrawAfter) {
+    function fitTeacherPadSheet(redrawAfter, explicitPreview) {
       const wrap = document.getElementById('st-pad-wrap');
       const sheet = document.getElementById('st-pad-sheet');
-      if (!wrap || !sheet) return;
+      if (!wrap || !sheet) return 1;
+      const bc = ST.boardCtx || { stuId: getActiveStuId(), itemKey: currentItemInfo().itemKey };
+      const strokes = getDisplayBoardStrokes(bc.stuId, bc.itemKey);
+      const note = getNote(bc.stuId, bc.itemKey);
+      const preview = explicitPreview !== undefined ? explicitPreview : ST.activePreviewStroke;
+      const dataPages = computeBoardPages(strokes, Math.max(ST.boardPages || 1, (note && note.pages) || 1), preview);
       const cs = getComputedStyle(wrap);
       const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
       const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-      const cw = Math.max(120, wrap.clientWidth - padX);
-      const ch = Math.max(80, wrap.clientHeight - padY);
-      const w = Math.floor(Math.min(cw, ch * 16 / 9));
-      const h = Math.floor(w * 9 / 16);
+      const rawW = wrap.clientWidth - padX;
+      const rawH = wrap.clientHeight - padY;
+      if (rawW < 20 || rawH < 20) {
+        ST.activePages = dataPages;
+        ST.renderPages = dataPages;
+        const cvFallback = document.getElementById('st-pad-cv') || ST.activeCv;
+        if (cvFallback) { cvFallback.__dataPages = dataPages; cvFallback.__pages = dataPages; }
+        return dataPages;
+      }
+      const cw = Math.max(120, rawW);
+      const ch = Math.max(80, rawH);
+      const dock = document.getElementById('st-board-dock');
+      const isFull = !!(dock && dock.classList.contains('is-full'));
+      const isPortrait = ch > (cw * 9 / 16 + 40);
+      let w, h, renderPages = dataPages;
+      if (isFull || isPortrait) {
+        const wEst = isPortrait
+          ? Math.floor(Math.max(120, cw - 6))
+          : Math.floor(Math.min(Math.max(120, cw - 6), ch * 16 / 9));
+        const onePageH = Math.max(1, wEst * 9 / 16);
+        const minVisPages = Math.min(MAX_PAGES, Math.max(1, Math.ceil((ch - 24) / onePageH)));
+        renderPages = Math.max(dataPages, minVisPages);
+        if (renderPages > 1) {
+          wrap.classList.add('is-endless');
+          const maxW = Math.max(120, cw - 14);
+          w = isPortrait ? maxW : Math.min(maxW, Math.max(300, Math.floor(ch * 16 / 9)));
+          h = Math.round(w * (9 / 16) * renderPages);
+        } else {
+          wrap.classList.remove('is-endless');
+          w = Math.floor(Math.min(cw, ch * 16 / 9));
+          h = Math.floor(w * 9 / 16);
+        }
+      } else if (dataPages > 1) {
+        wrap.classList.add('is-endless');
+        const maxW = Math.max(120, cw - 14);
+        w = Math.min(maxW, Math.max(300, Math.floor(ch * 16 / 9)));
+        h = Math.round(w * (9 / 16) * dataPages);
+      } else {
+        wrap.classList.remove('is-endless');
+        w = Math.floor(Math.min(cw, ch * 16 / 9));
+        h = Math.floor(w * 9 / 16);
+      }
+      ST.activePages = dataPages;
+      ST.renderPages = renderPages;
+      const cv = document.getElementById('st-pad-cv') || ST.activeCv;
+      if (cv) {
+        cv.__dataPages = dataPages;
+        cv.__pages = renderPages;
+      }
       if (w > 0 && h > 0) {
         sheet.style.width = w + 'px';
         sheet.style.height = h + 'px';
       }
+      updateBoardCountLabels(strokes.length, dataPages);
+      const addPageBtn = document.getElementById('st-board-addpage');
+      if (addPageBtn) addPageBtn.disabled = dataPages >= MAX_PAGES;
       if (redrawAfter && ST.activeCv) {
-        redrawCv(ST.activeCv, getDisplayBoardStrokes(), ST.activePreviewStroke);
+        redrawCv(ST.activeCv, strokes, preview);
       }
+      return renderPages;
     }
-    function resizeCv(cv) {
+    function resizeCv(cv, pages) {
       if (!cv) return null;
       const r = cv.getBoundingClientRect();
       if (!r.width || !r.height) return null;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pg = Math.max(1, Math.min(MAX_PAGES, pages || cv.__pages || ST.activePages || 1));
+      cv.__pages = pg;
+      const logicalH = pg * CANON_H;
+      const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, 14000 / Math.max(1, r.height)));
       const tw = Math.round(r.width * dpr), th = Math.round(r.height * dpr);
       if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
-      const scale = Math.min(r.width / CANON_W, r.height / CANON_H);
+      const scale = Math.min(r.width / CANON_W, r.height / logicalH);
       const ox = (r.width - CANON_W * scale) * 0.5;
-      const oy = (r.height - CANON_H * scale) * 0.5;
+      const oy = (r.height - logicalH * scale) * 0.5;
       const ctx = cv.getContext('2d');
       ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
-      return { ctx, scale, ox, oy, cssW: r.width, cssH: r.height, tw, th, dpr };
+      return { ctx, scale, ox, oy, cssW: r.width, cssH: r.height, tw, th, dpr, pages: pg, logicalH };
     }
     function applyStyle(ctx, st) {
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -29580,14 +29751,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (!cv || !pA || !pB) return;
       const r = cv.getBoundingClientRect();
       if (!r.width || !r.height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pg = Math.max(1, Math.min(MAX_PAGES, cv.__pages || ST.activePages || 1));
+      const logicalH = pg * CANON_H;
+      const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, 14000 / Math.max(1, r.height)));
       const tw = Math.round(r.width * dpr), th = Math.round(r.height * dpr);
       if (cv.width !== tw || cv.height !== th) {
         redrawCv(cv, strokesFallback || cv.__strokes || getDisplayBoardStrokes(), ST.activePreviewStroke);
       }
-      const scale = Math.min(r.width / CANON_W, r.height / CANON_H);
+      const scale = Math.min(r.width / CANON_W, r.height / logicalH);
       const ox = (r.width - CANON_W * scale) * 0.5;
-      const oy = (r.height - CANON_H * scale) * 0.5;
+      const oy = (r.height - logicalH * scale) * 0.5;
       const ctx = cv.getContext('2d');
       ctx.save();
       ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
@@ -29601,7 +29774,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     function redrawCv(cv, strokes, previewStroke) {
       if (!cv) return;
       cv.__strokes = strokes || [];
-      const m = resizeCv(cv);
+      const m = resizeCv(cv, cv.__pages);
       if (!m) return;
       m.ctx.save();
       m.ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -29620,10 +29793,66 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         m.ctx.stroke();
         m.ctx.restore();
       });
+      if (m.pages > 1) {
+        m.ctx.save();
+        m.ctx.globalCompositeOperation = 'source-over';
+        m.ctx.globalAlpha = 1;
+        for (let p = 1; p < m.pages; p++) {
+          const y = CANON_H * p;
+          m.ctx.strokeStyle = 'rgba(148, 163, 184, 0.72)';
+          m.ctx.lineWidth = 2;
+          m.ctx.setLineDash([14, 10]);
+          m.ctx.beginPath();
+          m.ctx.moveTo(0, y);
+          m.ctx.lineTo(CANON_W, y);
+          m.ctx.stroke();
+          m.ctx.setLineDash([]);
+          const label = 'Trang ' + (p + 1);
+          m.ctx.font = '700 20px system-ui, -apple-system, sans-serif';
+          const tw = m.ctx.measureText(label).width;
+          const px = 18, py = y + 12, pw = tw + 22, ph = 30, pr = 15;
+          m.ctx.fillStyle = 'rgba(241, 245, 249, 0.92)';
+          m.ctx.strokeStyle = 'rgba(203, 213, 225, 0.95)';
+          m.ctx.lineWidth = 1.5;
+          m.ctx.beginPath();
+          if (typeof m.ctx.roundRect === 'function') m.ctx.roundRect(px, py, pw, ph, pr);
+          else m.ctx.rect(px, py, pw, ph);
+          m.ctx.fill();
+          m.ctx.stroke();
+          m.ctx.fillStyle = '#475569';
+          m.ctx.textBaseline = 'middle';
+          m.ctx.fillText(label, px + 11, py + ph * 0.5 + 0.5);
+        }
+        m.ctx.restore();
+      }
+      if (previewStroke && (previewStroke.snappedLine || previewStroke.tool === 'line') && Array.isArray(previewStroke.pts) && previewStroke.pts.length >= 2) {
+        const p0 = previewStroke.pts[0];
+        const p1 = previewStroke.pts[previewStroke.pts.length - 1];
+        [p0, p1].forEach((pt) => {
+          if (!pt) return;
+          const cx = pt[0] * CANON_W, cy = pt[1] * CANON_H;
+          m.ctx.save();
+          m.ctx.globalCompositeOperation = 'source-over';
+          m.ctx.globalAlpha = 1;
+          m.ctx.fillStyle = '#ffffff';
+          m.ctx.strokeStyle = '#2563eb';
+          m.ctx.lineWidth = 3;
+          m.ctx.beginPath();
+          m.ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          m.ctx.fill();
+          m.ctx.stroke();
+          m.ctx.fillStyle = '#2563eb';
+          m.ctx.beginPath();
+          m.ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+          m.ctx.fill();
+          m.ctx.restore();
+        });
+      }
     }
-    function updateBoardCountLabels(padCnt) {
+    function updateBoardCountLabels(padCnt, pages) {
+      const pg = Math.max(1, pages || ST.activePages || ST.boardPages || 1);
       const badge = document.getElementById('st-pad-badge');
-      if (badge) badge.textContent = `${padCnt} nét · Tự lưu 2 chiều`;
+      if (badge) badge.textContent = pg > 1 ? `${padCnt} nét · ${pg} trang · Tự lưu 2 chiều` : `${padCnt} nét · Tự lưu 2 chiều`;
       const tbEl = document.getElementById('st-tog-board');
       if (tbEl) tbEl.textContent = `✏️ Nháp${padCnt ? ` (${padCnt})` : ''}`;
     }
@@ -29647,21 +29876,64 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const strokes = getDisplayBoardStrokes(stuId, itemKey);
       ST.strokes = strokes;
       if (ST.activeCv) redrawCv(ST.activeCv, strokes, ST.activePreviewStroke);
-      updateBoardCountLabels(strokes.length);
-      postRt({ type: 'board_sync', stuId, itemKey, strokes: up.strokes });
+      updateBoardCountLabels(strokes.length, ST.activePages || ST.boardPages || 1);
+      postRt({ type: 'board_sync', stuId, itemKey, strokes: up.strokes, pages: up.pages || ST.boardPages || 1 });
       return true;
     }
     function bindBoardCanvas(cv) {
       if (!cv || cv.dataset.stBound === '1') return;
       cv.dataset.stBound = '1';
       let drawing = false, curStroke = null, lastPt = null, strokeCtx = null;
+      let holdTimer = null, holdAnchor = null, lastShiftKey = false, lastSnapSentAt = 0;
+      const clearHoldTimer = () => {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      };
+      const scheduleHoldTimer = () => {
+        clearHoldTimer();
+        if (!drawing || !curStroke || curStroke.snappedLine) return;
+        if (curStroke.tool !== 'pen' && curStroke.tool !== 'hi') return;
+        holdTimer = setTimeout(() => {
+          holdTimer = null;
+          if (!drawing || !curStroke || !strokeCtx || curStroke.snappedLine) return;
+          const res = checkLineSnapCandidate(curStroke.pts, lastShiftKey);
+          if (!res.snapped) return;
+          curStroke.pts = res.pts;
+          curStroke.snappedLine = true;
+          const baseStrokes = getDisplayBoardStrokes(strokeCtx.stuId, strokeCtx.itemKey);
+          redrawCv(cv, baseStrokes, curStroke);
+          showBoardSnapToast('📏 Đã nắn thẳng — kéo tiếp để chỉnh hướng (Shift: 15°)');
+          lastSnapSentAt = Date.now();
+          postRt({ type: 'stroke_snap', stuId: strokeCtx.stuId, itemKey: strokeCtx.itemKey, stroke: Object.assign({}, curStroke, { pts: curStroke.pts.map((pt) => pt.slice()) }) });
+        }, 380);
+      };
+      const maybeAutoExpandLocal = (ny) => {
+        const curPages = Math.max(1, cv.__dataPages || ST.activePages || ST.boardPages || 1);
+        if (ny > curPages - 0.16 && curPages < MAX_PAGES) {
+          const nextPages = Math.min(MAX_PAGES, Math.max(curPages + 1, Math.floor(Math.max(0, ny - 0.0001)) + 2));
+          if (nextPages > curPages) {
+            ST.boardPages = nextPages;
+            if (strokeCtx) {
+              mutateNote(strokeCtx.stuId, strokeCtx.itemKey, strokeCtx.meta, (n) => {
+                n.pages = Math.max(n.pages || 1, nextPages);
+              });
+            }
+            fitTeacherPadSheet(true, curStroke);
+            showBoardSnapToast('📄 Tự động mở thêm Trang ' + nextPages + '/' + MAX_PAGES);
+            pushBoardCfg();
+            return true;
+          }
+        }
+        return false;
+      };
       const ptOf = (e) => {
         const r = cv.getBoundingClientRect();
-        const scale = Math.min(r.width / CANON_W, r.height / CANON_H) || 1;
+        const pages = Math.max(1, Math.min(MAX_PAGES, cv.__pages || ST.activePages || 1));
+        const logicalH = pages * CANON_H;
+        const scale = Math.min(r.width / CANON_W, r.height / logicalH) || 1;
         const ox = (r.width - CANON_W * scale) * 0.5;
-        const oy = (r.height - CANON_H * scale) * 0.5;
+        const oy = (r.height - logicalH * scale) * 0.5;
         const nx = Math.max(0, Math.min(1, ((e.clientX - r.left) - ox) / (CANON_W * scale)));
-        const ny = Math.max(0, Math.min(1, ((e.clientY - r.top) - oy) / (CANON_H * scale)));
+        const ny = Math.max(0, Math.min(pages, ((e.clientY - r.top) - oy) / (CANON_H * scale)));
         return [Math.round(nx * 10000) / 10000, Math.round(ny * 10000) / 10000];
       };
       cv.onpointerdown = (e) => {
@@ -29669,9 +29941,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const bc = ST.boardCtx || { stuId: getActiveStuId(), itemKey: currentItemInfo().itemKey, meta: currentItemInfo().meta };
         strokeCtx = { stuId: bc.stuId, itemKey: bc.itemKey, meta: bc.meta };
         try { cv.setPointerCapture && cv.setPointerCapture(e.pointerId); } catch (_) {}
+        clearHoldTimer();
         drawing = true;
         ST.isDrawingLocal = true;
-        const p = ptOf(e); lastPt = p;
+        const p = ptOf(e);
+        lastPt = p;
+        holdAnchor = p;
+        lastShiftKey = !!e.shiftKey;
+        lastSnapSentAt = 0;
         const tool = ST.penTool || 'pen';
         const canonW = tool === 'eraser' ? ERASER_CANON_W : (tool === 'hi' ? HI_CANON_W : (PEN_SIZES[ST.penSize] || PEN_SIZES.M));
         curStroke = {
@@ -29682,43 +29959,89 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           pts: tool === 'line' ? [p, p] : [p],
         };
         ST.activePreviewStroke = curStroke;
+        const expanded = maybeAutoExpandLocal(p[1]);
         const baseStrokes = getDisplayBoardStrokes(strokeCtx.stuId, strokeCtx.itemKey);
-        if (tool === 'hi' || tool === 'line') redrawCv(cv, baseStrokes, curStroke);
-        else drawSeg(cv, p, [p[0] + 0.0005, p[1] + 0.0005], curStroke, baseStrokes);
+        if (!expanded) {
+          if (tool === 'hi' || tool === 'line') redrawCv(cv, baseStrokes, curStroke);
+          else drawSeg(cv, p, [p[0] + 0.0005, p[1] + 0.0005], curStroke, baseStrokes);
+        }
         postRt({ type: 'stroke_start', stuId: strokeCtx.stuId, itemKey: strokeCtx.itemKey, stroke: Object.assign({}, curStroke, { pts: [p] }) });
+        scheduleHoldTimer();
       };
       cv.onpointermove = (e) => {
         if (!drawing || !curStroke || !strokeCtx) return;
+        lastShiftKey = !!e.shiftKey;
         const p = ptOf(e);
-        if (curStroke.tool === 'line') {
-          curStroke.pts[1] = p;
-          redrawCv(cv, getDisplayBoardStrokes(strokeCtx.stuId, strokeCtx.itemKey), curStroke);
+        if (curStroke.tool === 'line' || curStroke.snappedLine) {
+          const nextEnd = snapLineEndpointCanon(curStroke.pts[0], p, lastShiftKey);
+          curStroke.pts = [curStroke.pts[0], nextEnd];
+          if (!maybeAutoExpandLocal(Math.max(p[1], nextEnd[1]))) {
+            redrawCv(cv, getDisplayBoardStrokes(strokeCtx.stuId, strokeCtx.itemKey), curStroke);
+          }
+          const now = Date.now();
+          if (now - lastSnapSentAt >= 40) {
+            lastSnapSentAt = now;
+            postRt({ type: 'stroke_snap', stuId: strokeCtx.stuId, itemKey: strokeCtx.itemKey, stroke: Object.assign({}, curStroke, { pts: curStroke.pts.map((pt) => pt.slice()) }) });
+          }
           return;
         }
         if (lastPt && Math.hypot(p[0] - lastPt[0], p[1] - lastPt[1]) < 0.0018) return;
         curStroke.pts.push(p);
-        const baseStrokes = getDisplayBoardStrokes(strokeCtx.stuId, strokeCtx.itemKey);
-        if (curStroke.tool === 'hi') redrawCv(cv, baseStrokes, curStroke);
-        else drawSeg(cv, lastPt, p, curStroke, baseStrokes);
+        const expanded = maybeAutoExpandLocal(p[1]);
+        if (!expanded) {
+          const baseStrokes = getDisplayBoardStrokes(strokeCtx.stuId, strokeCtx.itemKey);
+          if (curStroke.tool === 'hi') redrawCv(cv, baseStrokes, curStroke);
+          else drawSeg(cv, lastPt, p, curStroke, baseStrokes);
+        }
         lastPt = p;
+        if (holdAnchor && Math.hypot((p[0] - holdAnchor[0]) * CANON_W, (p[1] - holdAnchor[1]) * CANON_H) > 10) {
+          holdAnchor = p;
+          scheduleHoldTimer();
+        }
         postRt({ type: 'stroke_pt', stuId: strokeCtx.stuId, itemKey: strokeCtx.itemKey, strokeId: curStroke.id, mode: 'pad', style: { v: 2, tool: curStroke.tool, color: curStroke.color, canonW: curStroke.canonW, width: curStroke.width }, pt: p });
       };
-      const finish = () => {
+      const finish = (e) => {
         if (!drawing || !curStroke || !strokeCtx) return;
+        clearHoldTimer();
+        const wasShift = (e && typeof e.shiftKey === 'boolean') ? e.shiftKey : lastShiftKey;
         drawing = false;
         ST.isDrawingLocal = false;
         ST.activePreviewStroke = null;
         const done = curStroke;
-        if (done.tool === 'line' && done.pts.length >= 2) {
-          done.pts = [done.pts[0], done.pts[done.pts.length - 1]];
+        if ((done.tool === 'line' || done.snappedLine) && done.pts.length >= 2) {
+          if (e && e.type === 'pointerup' && typeof e.clientX === 'number') {
+            done.pts = [done.pts[0], snapLineEndpointCanon(done.pts[0], ptOf(e), wasShift)];
+          } else {
+            done.pts = [done.pts[0], done.pts[done.pts.length - 1]];
+          }
         }
         const ctxDone = strokeCtx;
-        curStroke = null; lastPt = null; strokeCtx = null;
-        const up = mutateNote(ctxDone.stuId, ctxDone.itemKey, ctxDone.meta, (n) => { n.strokes = n.strokes || []; n.strokes.push(done); });
+        curStroke = null; lastPt = null; strokeCtx = null; holdAnchor = null; lastShiftKey = false;
+        const curPages = Math.max(1, cv.__pages || ST.activePages || ST.boardPages || 1);
+        let maxDoneY = 0;
+        (done.pts || []).forEach((pt) => { if (pt && typeof pt[1] === 'number' && pt[1] > maxDoneY) maxDoneY = pt[1]; });
+        let expandedAtFinish = false;
+        if (maxDoneY > curPages - 0.16 && curPages < MAX_PAGES) {
+          const nextPages = Math.min(MAX_PAGES, Math.max(curPages + 1, Math.floor(Math.max(0, maxDoneY - 0.0001)) + 2));
+          if (nextPages > curPages) {
+            ST.boardPages = nextPages;
+            expandedAtFinish = true;
+          }
+        }
+        const up = mutateNote(ctxDone.stuId, ctxDone.itemKey, ctxDone.meta, (n) => {
+          n.strokes = n.strokes || [];
+          n.strokes.push(done);
+          if (ST.boardPages > (n.pages || 1)) n.pages = ST.boardPages;
+        });
         const dispStrokes = getDisplayBoardStrokes(ctxDone.stuId, ctxDone.itemKey);
         ST.strokes = dispStrokes;
-        redrawCv(cv, dispStrokes);
-        updateBoardCountLabels(dispStrokes.length);
+        if (expandedAtFinish) {
+          fitTeacherPadSheet(true);
+          pushBoardCfg();
+        } else {
+          redrawCv(cv, dispStrokes);
+          updateBoardCountLabels(dispStrokes.length, ST.activePages || ST.boardPages || 1);
+        }
         postRt({ type: 'stroke_end', stuId: ctxDone.stuId, itemKey: ctxDone.itemKey, stroke: done, meta: ctxDone.meta });
       };
       cv.onpointerup = finish; cv.onpointercancel = finish;
@@ -30347,6 +30670,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             <button type="button" class="st-tb-btn" id="st-board-grid" title="Đổi nền bảng (Dots / Square / Blank)">• Dots</button>
             <button type="button" class="st-tb-btn" id="st-board-undo" title="Hoàn tác nét của bạn (Ctrl+Z)">↶ Undo</button>
             <button type="button" class="st-tb-btn" id="st-board-clear" title="Xóa toàn bộ bảng nháp">🗑 Clear</button>
+            <button type="button" class="st-tb-btn" id="st-board-addpage" title="Mở rộng thêm 1 trang giấy xuống dưới (Endless)">+ Trang</button>
             <button type="button" class="st-tb-btn st-inline-only" id="st-board-tall">↕ Rộng</button>
           </div>
           <div class="st-tb-grp">
@@ -30364,6 +30688,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             <canvas class="st-pad-cv" id="st-pad-cv"></canvas>
             <span class="st-pad-badge" id="st-pad-badge">0 nét · Tự lưu 2 chiều</span>
           </div>
+          <div class="st-snap-toast" id="st-snap-toast" hidden></div>
         </div>
         <div class="st-note-wrap" id="st-note-wrap">
           <textarea id="st-shared-note" class="st-note-ta" placeholder="Ghi chú chung (tự đồng bộ 0ms sang Học sinh &amp; lưu vào sổ Ghi chú)..."></textarea>
@@ -30417,11 +30742,36 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           ST.remoteStrokes.forEach((rec, id) => {
             if ((rec.itemKey || bc.itemKey) === bc.itemKey) ST.remoteStrokes.delete(id);
           });
-          const up = mutateNote(bc.stuId, bc.itemKey, bc.meta, (n) => { n.strokes = []; });
+          const up = mutateNote(bc.stuId, bc.itemKey, bc.meta, (n) => { n.strokes = []; n.pages = 1; });
           ST.strokes = [];
-          if (ST.activeCv) redrawCv(ST.activeCv, []);
-          updateBoardCountLabels(0);
-          postRt({ type: 'board_sync', stuId: bc.stuId, itemKey: bc.itemKey, strokes: up.strokes });
+          ST.boardPages = 1;
+          ST.activePages = 1;
+          const wrapEl = document.getElementById('st-pad-wrap');
+          if (wrapEl) wrapEl.scrollTop = 0;
+          if (ST.activeCv) fitTeacherPadSheet(true);
+          updateBoardCountLabels(0, 1);
+          postRt({ type: 'board_sync', stuId: bc.stuId, itemKey: bc.itemKey, strokes: up.strokes, pages: 1 });
+          pushBoardCfg();
+        };
+      }
+      const bAddPage = document.getElementById('st-board-addpage');
+      if (bAddPage) {
+        bAddPage.onclick = () => {
+          const bc = ST.boardCtx || { stuId: getActiveStuId(), itemKey: currentItemInfo().itemKey, meta: currentItemInfo().meta };
+          const curStrokes = getDisplayBoardStrokes(bc.stuId, bc.itemKey);
+          const note = getNote(bc.stuId, bc.itemKey);
+          const curPages = computeBoardPages(curStrokes, Math.max(ST.boardPages || 1, (note && note.pages) || 1), ST.activePreviewStroke);
+          if (curPages >= MAX_PAGES) {
+            showBoardSnapToast(`📄 Đã đạt tối đa ${MAX_PAGES} trang`);
+            return;
+          }
+          ST.boardPages = Math.min(MAX_PAGES, curPages + 1);
+          mutateNote(bc.stuId, bc.itemKey, bc.meta, (n) => { n.pages = ST.boardPages; });
+          fitTeacherPadSheet(true);
+          const wrap = document.getElementById('st-pad-wrap');
+          if (wrap) wrap.scrollTo({ top: Math.max(0, wrap.scrollHeight - wrap.clientHeight), behavior: 'smooth' });
+          showBoardSnapToast(`📄 Đã mở thêm Trang ${ST.boardPages}/${MAX_PAGES}`);
+          pushBoardCfg();
         };
       }
       const bTall = document.getElementById('st-board-tall');
@@ -30510,11 +30860,21 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (!ST.boardOpen) {
         ST.activeCv = null;
         ST.lastBoardSig = '';
+        ST.boardPagesCtxKey = '';
         return;
       }
 
       ensureBoardDockShell(dock);
       ST.boardCtx = { stuId, itemKey: info.itemKey, meta: info.meta, dispName, inStage };
+      const ctxKey = stuId + '|' + info.itemKey;
+      if (ST.boardPagesCtxKey !== ctxKey) {
+        ST.boardPagesCtxKey = ctxKey;
+        ST.boardPages = computeBoardPages(padStrokes, (note && note.pages) || 1, ST.activePreviewStroke);
+        const wrapInit = document.getElementById('st-pad-wrap');
+        if (wrapInit) wrapInit.scrollTop = 0;
+      } else {
+        ST.boardPages = computeBoardPages(padStrokes, Math.max(ST.boardPages || 1, (note && note.pages) || 1), ST.activePreviewStroke);
+      }
 
       const cv = document.getElementById('st-pad-cv');
       ST.activeCv = cv || null;
@@ -30651,9 +31011,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
       const dispStrokes = getDisplayBoardStrokes(stuId, info.itemKey);
       ST.strokes = dispStrokes;
-      updateBoardCountLabels(dispStrokes.length);
+      updateBoardCountLabels(dispStrokes.length, ST.boardPages);
+      const bAddPage = document.getElementById('st-board-addpage');
+      if (bAddPage) bAddPage.disabled = (ST.boardPages || 1) >= MAX_PAGES;
 
-      const layoutSig = [stuId, info.itemKey, isFullNow ? 1 : 0, ST.boardExpanded ? 1 : 0, ST.boardShowQRef ? 1 : 0].join('|');
+      const layoutSig = [stuId, info.itemKey, isFullNow ? 1 : 0, ST.boardExpanded ? 1 : 0, ST.boardShowQRef ? 1 : 0, ST.boardPages || 1].join('|');
       const layoutChanged = ST.lastBoardSig !== layoutSig;
       ST.lastBoardSig = layoutSig;
       if (cv && !ST.isDrawingLocal) {
@@ -31319,6 +31681,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           groupRefs: ST.groupEx ? (ST.groupRefs || []) : [],
           boardOpen: !!ST.boardOpen,
           boardMode: 'pad',
+          boardPages: effectiveBoardPagesFor(sid, currentItemInfo().itemKey),
           boardShare: !!ST.boardShare,
           allowStuDraw: ST.allowStuDraw !== false,
           autoFollow: !!ST.liveFollow,
@@ -31327,6 +31690,32 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           updatedAt: Date.now(),
         });
       }
+    }
+
+    function maybeAutoExpandRemote(ptsOrStrokes, itemKey, explicitPages) {
+      const info = currentItemInfo();
+      if (itemKey && info.itemKey !== itemKey) return false;
+      let maxY = 0;
+      const scanPts = (arr) => {
+        if (!Array.isArray(arr)) return;
+        for (let i = 0; i < arr.length; i++) {
+          const pt = arr[i];
+          if (pt && typeof pt[1] === 'number' && isFinite(pt[1]) && pt[1] > maxY) maxY = pt[1];
+        }
+      };
+      if (Array.isArray(ptsOrStrokes)) {
+        if (ptsOrStrokes.length && Array.isArray(ptsOrStrokes[0])) scanPts(ptsOrStrokes);
+        else ptsOrStrokes.forEach((s) => { if (s && (!s.mode || s.mode === 'pad')) scanPts(s.pts); });
+      }
+      const curPages = Math.max(1, (ST.activeCv && ST.activeCv.__pages) || ST.activePages || ST.boardPages || 1);
+      const reqPages = Math.max(explicitPages || 1, maxY > curPages - 0.1 ? computeBoardPages([], curPages, { mode: 'pad', pts: [[0, maxY]] }) : 1);
+      if ((maxY > curPages - 0.1 || reqPages > curPages) && curPages < MAX_PAGES) {
+        const nextP = Math.min(MAX_PAGES, Math.max(curPages + 1, reqPages, Math.floor(Math.max(0, maxY - 0.0001)) + 2));
+        ST.boardPages = Math.max(ST.boardPages || 1, nextP);
+        if (ST.boardOpen && ST.activeCv) fitTeacherPadSheet(true);
+        return true;
+      }
+      return false;
     }
 
     /* ---- Init Realtime Sync & Boot UI ---- */
@@ -31413,10 +31802,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               ST.remoteStrokes.set(msg.stroke.id, { stuId: curStu, itemKey: msg.itemKey, stroke: cloneSt });
               const info = currentItemInfo();
               if (info.itemKey === msg.itemKey && stMode === 'pad') {
+                const expanded = maybeAutoExpandRemote(pts, msg.itemKey);
                 const disp = getDisplayBoardStrokes(curStu, msg.itemKey);
                 ST.strokes = disp;
-                updateBoardCountLabels(disp.length);
-                if (ST.activeCv && pts.length) {
+                updateBoardCountLabels(disp.length, ST.activePages || ST.boardPages || 1);
+                if (!expanded && ST.activeCv && pts.length) {
                   if (cloneSt.tool === 'hi') redrawCv(ST.activeCv, disp, ST.activePreviewStroke);
                   else if (pts.length === 1) drawSeg(ST.activeCv, pts[0], [pts[0][0] + 0.0005, pts[0][1] + 0.0005], cloneSt, disp);
                   else for (let i = 1; i < pts.length; i++) drawSeg(ST.activeCv, pts[i - 1], pts[i], cloneSt, disp);
@@ -31436,22 +31826,59 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 const info = currentItemInfo();
                 const canDraw = !!(ST.activeCv && info.itemKey === msg.itemKey && (!rs.mode || rs.mode === 'pad'));
                 const dispBefore = canDraw ? getDisplayBoardStrokes(curStu, msg.itemKey) : null;
+                const segPairs = [];
                 ptsList.forEach((p) => {
                   const prev = rs.pts[rs.pts.length - 1];
                   rs.pts.push(p);
-                  if (canDraw && rs.tool !== 'hi' && prev) drawSeg(ST.activeCv, prev, p, msg.style || rs, dispBefore);
+                  if (canDraw && rs.tool !== 'hi' && prev) segPairs.push([prev, p]);
                 });
-                if (canDraw && rs.tool === 'hi') redrawCv(ST.activeCv, getDisplayBoardStrokes(curStu, msg.itemKey), ST.activePreviewStroke);
+                const expanded = canDraw ? maybeAutoExpandRemote(ptsList, msg.itemKey) : false;
+                if (!expanded && canDraw) {
+                  if (rs.tool === 'hi') redrawCv(ST.activeCv, getDisplayBoardStrokes(curStu, msg.itemKey), ST.activePreviewStroke);
+                  else segPairs.forEach((pair) => drawSeg(ST.activeCv, pair[0], pair[1], msg.style || rs, dispBefore));
+                }
+              }
+            } else if (msg.type === 'stroke_snap' && (msg.stroke || msg.strokeId)) {
+              const stIn = msg.stroke || {};
+              const sidStroke = stIn.id || msg.strokeId;
+              if (sidStroke) {
+                const pts = Array.isArray(stIn.pts) ? stIn.pts : (Array.isArray(msg.pts) ? msg.pts : []);
+                let rec = ST.remoteStrokes.get(sidStroke);
+                if (!rec) {
+                  const stMode = stIn.mode || msg.mode || 'pad';
+                  const cloneSt = Object.assign({ id: sidStroke, mode: stMode, tool: 'pen', color: '#7c3aed' }, stIn, { pts: pts.map((pt) => pt.slice()) });
+                  rec = { stuId: curStu, itemKey: msg.itemKey, stroke: cloneSt };
+                } else {
+                  if (pts.length) rec.stroke.pts = pts.map((pt) => pt.slice());
+                  if (stIn.snappedLine != null) rec.stroke.snappedLine = !!stIn.snappedLine;
+                  if (stIn.tool) rec.stroke.tool = stIn.tool;
+                  if (stIn.color) rec.stroke.color = stIn.color;
+                }
+                ST.remoteStrokes.set(sidStroke, rec);
+                const info = currentItemInfo();
+                if (info.itemKey === msg.itemKey && (!rec.stroke.mode || rec.stroke.mode === 'pad')) {
+                  const expanded = maybeAutoExpandRemote(pts, msg.itemKey);
+                  const disp = getDisplayBoardStrokes(curStu, msg.itemKey);
+                  ST.strokes = disp;
+                  updateBoardCountLabels(disp.length, ST.activePages || ST.boardPages || 1);
+                  if (!expanded && ST.activeCv) redrawCv(ST.activeCv, disp, ST.activePreviewStroke);
+                }
               }
             } else if (msg.type === 'stroke_end' && msg.stroke) {
               ST.remoteStrokes.delete(msg.stroke.id);
-              const up = mutateNote(curStu, msg.itemKey, msg.meta, (n) => { n.strokes = n.strokes || []; if (!n.strokes.some((x) => x.id === msg.stroke.id)) n.strokes.push(msg.stroke); });
+              const up = mutateNote(curStu, msg.itemKey, msg.meta, (n) => {
+                n.strokes = n.strokes || [];
+                if (!n.strokes.some((x) => x.id === msg.stroke.id)) n.strokes.push(msg.stroke);
+                const reqP = computeBoardPages(n.strokes, n.pages || 1);
+                if (reqP > (n.pages || 1)) n.pages = reqP;
+              });
               const info = currentItemInfo();
               if (info.itemKey === msg.itemKey) {
+                const expanded = maybeAutoExpandRemote(msg.stroke.pts || [], msg.itemKey, up.pages || 1);
                 const disp = getDisplayBoardStrokes(curStu, msg.itemKey);
                 ST.strokes = disp;
-                if (ST.activeCv) redrawCv(ST.activeCv, disp, ST.activePreviewStroke);
-                updateBoardCountLabels(disp.length);
+                if (!expanded && ST.activeCv) redrawCv(ST.activeCv, disp, ST.activePreviewStroke);
+                updateBoardCountLabels(disp.length, ST.activePages || ST.boardPages || 1);
               }
             } else if (msg.type === 'board_sync' && msg.itemKey) {
               ST.remoteStrokes.forEach((rec, id) => {
@@ -31459,8 +31886,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               });
               const allN = loadJson(NOTES_KEY, {});
               const fk = fullNoteKey(curStu, msg.itemKey);
-              const curN = allN[fk] || { itemKey: msg.itemKey, stuId: curStu, label: (msg.meta && msg.meta.label) || msg.itemKey, kind: (msg.meta && msg.meta.kind) || 'question', text: '', strokes: [], updatedAt: 0 };
+              const curN = allN[fk] || { itemKey: msg.itemKey, stuId: curStu, label: (msg.meta && msg.meta.label) || msg.itemKey, kind: (msg.meta && msg.meta.kind) || 'question', text: '', strokes: [], pages: 1, updatedAt: 0 };
               curN.strokes = Array.isArray(msg.strokes) ? msg.strokes : [];
+              curN.pages = curN.strokes.length ? computeBoardPages(curN.strokes, msg.pages || 1) : (msg.pages || 1);
               curN.updatedAt = Date.now();
               allN[fk] = curN;
               saveJson(NOTES_KEY, allN);
@@ -31468,8 +31896,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               if (info.itemKey === msg.itemKey) {
                 const disp = getDisplayBoardStrokes(curStu, msg.itemKey);
                 ST.strokes = disp;
-                if (ST.activeCv) redrawCv(ST.activeCv, disp, ST.activePreviewStroke);
-                updateBoardCountLabels(disp.length);
+                const curPages = Math.max(1, (ST.activeCv && ST.activeCv.__pages) || ST.activePages || ST.boardPages || 1);
+                const nextPages = curN.strokes.length ? computeBoardPages(disp, curN.pages || 1, ST.activePreviewStroke) : (msg.pages || 1);
+                ST.boardPages = nextPages;
+                if (ST.activeCv) {
+                  if (nextPages !== curPages) fitTeacherPadSheet(true);
+                  else redrawCv(ST.activeCv, disp, ST.activePreviewStroke);
+                }
+                updateBoardCountLabels(disp.length, ST.activePages || ST.boardPages || 1);
               }
             } else if (msg.type === 'note_text' && msg.itemKey) {
               mutateNote(curStu, msg.itemKey, msg.meta, (n) => { n.text = msg.text || ''; });
