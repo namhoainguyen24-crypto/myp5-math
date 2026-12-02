@@ -5441,6 +5441,61 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .st-ad-btn.primary, .st-ad-btn.pri { background: #2563eb; border-color: #2563eb; color: #ffffff; }
     .st-ad-btn.purp { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
 
+    /* Fix base .qhp-ans span rule leaking 4px right-margin into every KaTeX inner span */
+    .qhp-ans span { font-family: inherit !important; color: inherit !important; margin-right: 0 !important; }
+    .qhp-ans > span:first-child { font-family: var(--font, system-ui, sans-serif) !important; color: #475569 !important; margin-right: 5px !important; }
+    .qhp-ans .katex, .qhp-ans .katex * { margin-right: 0 !important; }
+    .qhp-ans .katex span { font-family: revert !important; color: inherit !important; }
+
+    /* Ultra-Fast Question Picker + Always-Visible Drop Dock in Tiến độ & Kho */
+    #st-mx-pick-bar[hidden] { display: none !important; }
+    #st-mx-pick-bar {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 145;
+      display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95); color: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28); backdrop-filter: blur(8px);
+      max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center;
+      font: 600 11.5px/1.2 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
+    }
+    .st-mxp-grp { display: inline-flex; align-items: center; gap: 4px; }
+    .st-mxp-sep { width: 1px; height: 18px; background: rgba(148, 163, 184, 0.3); margin: 0 2px; }
+    .st-mxp-btn {
+      border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0; border-radius: 999px; padding: 5px 10px; cursor: pointer;
+      font: 700 11px/1.2 var(--font, system-ui, sans-serif); white-space: nowrap;
+      transition: background-color .12s, border-color .12s, color .12s;
+    }
+    .st-mxp-btn:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    .st-mxp-btn.on { background: #334155; border-color: #94a3b8; color: #ffffff; }
+    .st-mxp-btn.on.is-today { background: #2563eb; border-color: #60a5fa; color: #ffffff; }
+    .st-mxp-btn.on.is-hw { background: #7c3aed; border-color: #c084fc; color: #ffffff; }
+    .st-mxp-drop {
+      border: 1px dashed rgba(148, 163, 184, 0.55); background: rgba(255, 255, 255, 0.09);
+      color: #f8fafc; border-radius: 999px; padding: 5px 11px; cursor: pointer;
+      font: 700 11px/1.2 var(--font, system-ui, sans-serif); white-space: nowrap;
+      transition: transform .12s, background-color .12s, border-color .12s;
+    }
+    .st-mxp-drop.is-today { border-color: rgba(96, 165, 250, 0.7); background: rgba(37, 99, 235, 0.25); }
+    .st-mxp-drop.is-hw { border-color: rgba(192, 132, 252, 0.7); background: rgba(124, 58, 237, 0.25); }
+    .st-mxp-drop.is-over { transform: scale(1.06); background: #2563eb !important; border-style: solid !important; border-color: #93c5fd !important; }
+    .st-mxp-drop.is-hw.is-over { background: #7c3aed !important; border-color: #d8b4fe !important; }
+    [data-tv-curtab="skills"] [data-pt-jump].is-in-today {
+      box-shadow: 0 0 0 2px #2563eb !important; background: #eff6ff !important;
+      border-color: #2563eb !important; color: #1d4ed8 !important; font-weight: 800 !important;
+    }
+    body.st-mx-in-skills #hw-float-dock-wrap { display: none !important; }
+    body.st-mx-pick-today [data-tv-curtab="skills"] [data-pt-jump],
+    body.st-mx-pick-hw [data-tv-curtab="skills"] [data-pt-jump] {
+      cursor: cell !important;
+    }
+    body.st-mx-pick-today [data-tv-curtab="skills"] [data-pt-jump]:hover {
+      box-shadow: 0 0 0 2px #2563eb !important;
+    }
+    body.st-mx-pick-hw [data-tv-curtab="skills"] [data-pt-jump]:hover {
+      box-shadow: 0 0 0 2px #7c3aed !important;
+    }
+
   </style></head><body>
 <header class="app is-teacher"><div class="in"><div class="logo">MYP 5 Math<em class="role-pill is-teacher">Giáo viên</em></div><button class="nv tch on" data-v="book" data-tab="dash">📅 Buổi học</button><button class="nv" data-v="book" data-tab="hw">🏠 BTVN <span class="bd" id="tch-hwb" style="display:none"></span></button><button class="nv" data-v="book" data-tab="skills">📊 Tiến độ &amp; Kho</button><button class="nv" data-v="book" data-tab="vis">🔒 Quyền HS</button><span class="sp"></span><button type="button" class="hdr-screen-link is-pro-teach" id="pro-enter-teach" title="Vào ngay màn hình Dạy Live (Learn / Try it / Practise + Đồng bộ 0ms)">▶ Dạy Live</button><button type="button" class="hdr-screen-link is-graph" id="hdr-graph-lab" title="Bảng vẽ đồ thị &amp; nháp thông minh">📈 Đồ thị</button><a class="hdr-screen-link" id="hdr-stu-link" href="MYP5_Student_Pro.html" target="_blank" rel="noopener">🎓 Màn HS ↗</a></div></header><div class="tch-sandbox-bar" id="tch-sandbox-bar"><span>🛡️ <b>Màn hình Giáo viên soạn bài:</b> Kéo thả ô tròn / cụm dạng vào <b>🏫 Trên lớp</b> hoặc <b>🏠 BTVN</b> · Bạn bấm thử câu hỏi sẽ <b>không ghi</b> vào lịch sử học sinh.</span><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><label class="tch-mon-lbl">👁 Xem ✓/✕ trực tiếp của: <select id="tch-live-stu"></select></label><button type="button" class="btn pill sm" onclick="window.SATTEST&&SATTEST.nav('book','dash')">📊 Báo cáo buổi học →</button></div></div>
 <div id="st-stu-strip" class="st-stu-strip"></div>
@@ -28218,6 +28273,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       stuConnected: false,
       boardOpen: false,
       boardShare: true,
+      mxPickMode: 'open',
       allowStuDraw: true,
       boardExpanded: false,
       boardFull: false,
@@ -30779,6 +30835,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       /* 3. Persistent 2-Way Shared Whiteboard & Notes Dock (never destroys <canvas> mid-stroke) */
       renderBoardDock(inStage, stuId, dispName, info, note, padStrokes);
       bindLiveButtons();
+      syncMxPickBar();
     }
 
     function getQRefFigureHtml(q, tid, scode, caseIdx) {
@@ -32102,6 +32159,148 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
       renderUi();
     }
+
+    function todayISO() {
+      if (window.SAT_TRACK && typeof SAT_TRACK.todayISO === 'function') return SAT_TRACK.todayISO();
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function toggleTodayPlanRefs(refs, toggleSingle) {
+      if (!window.SAT_TRACK || !SAT_TRACK.upsertLessonPlan || !SAT_TRACK.getLessonPlan) return 0;
+      const stuId = getActiveStuId() || 'hs-01';
+      const curDate = todayISO();
+      const curPlan = SAT_TRACK.getLessonPlan(stuId, curDate);
+      const list = (curPlan && Array.isArray(curPlan.q_refs) ? curPlan.q_refs : []).slice();
+      const valid = (Array.isArray(refs) ? refs : [refs]).filter(Boolean);
+      if (!valid.length) return list.length;
+      if (toggleSingle && valid.length === 1) {
+        const ref = valid[0];
+        const idx = list.indexOf(ref);
+        if (idx >= 0) {
+          list.splice(idx, 1);
+          SAT_TRACK.upsertLessonPlan(stuId, curDate, { q_refs: list, clearIfEmpty: false });
+          showToast(`Đã gỡ khỏi Bài học hôm nay (Còn: ${list.length} câu)`);
+        } else {
+          list.push(ref);
+          SAT_TRACK.upsertLessonPlan(stuId, curDate, { q_refs: list, clearIfEmpty: false });
+          showToast(`✓ Đã thêm vào Bài học hôm nay (Tổng: ${list.length} câu)`);
+        }
+      } else {
+        let added = 0;
+        valid.forEach((r) => { if (!list.includes(r)) { list.push(r); added++; } });
+        SAT_TRACK.upsertLessonPlan(stuId, curDate, { q_refs: list, clearIfEmpty: false });
+        showToast(added > 0 ? `✓ Đã thêm ${added} câu vào Bài học hôm nay (Tổng: ${list.length} câu)` : `Câu đã có sẵn trong Bài học hôm nay (${list.length} câu)`);
+      }
+      syncMxPickBar();
+      return list.length;
+    }
+    function syncMxPickBar() {
+      const inSkills = !!document.querySelector('[data-tv-curtab="skills"]');
+      document.body.classList.toggle('st-mx-in-skills', inSkills);
+      document.body.classList.toggle('st-mx-pick-today', inSkills && ST.mxPickMode === 'today');
+      document.body.classList.toggle('st-mx-pick-hw', inSkills && ST.mxPickMode === 'hw');
+      let bar = document.getElementById('st-mx-pick-bar');
+      if (!inSkills) {
+        if (bar) bar.hidden = true;
+        return;
+      }
+      const stuId = getActiveStuId() || 'hs-01';
+      const curDate = todayISO();
+      const curPlan = (window.SAT_TRACK && SAT_TRACK.getLessonPlan) ? SAT_TRACK.getLessonPlan(stuId, curDate) : null;
+      const todayRefs = (curPlan && Array.isArray(curPlan.q_refs)) ? curPlan.q_refs : [];
+      const todaySet = new Set(todayRefs);
+      const hwCnt = typeof window.hwCartCount === 'function' ? window.hwCartCount() : 0;
+
+      document.querySelectorAll('[data-tv-curtab="skills"] [data-pt-jump][data-qref]').forEach((el) => {
+        el.classList.toggle('is-in-today', todaySet.has(el.dataset.qref));
+      });
+
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'st-mx-pick-bar';
+        bar.innerHTML = `
+          <div class="st-mxp-grp">
+            <button type="button" class="st-mxp-btn" data-mxp-mode="open" title="Click viên câu hỏi để mở xem đề">👁 Mở câu</button>
+            <button type="button" class="st-mxp-btn is-today" data-mxp-mode="today" title="Bật chế độ bấm nhanh 1-click vào từng viên để thêm/gỡ khỏi Bài học hôm nay">⚡ Bấm chọn → Hôm nay</button>
+            <button type="button" class="st-mxp-btn is-hw" data-mxp-mode="hw" title="Bật chế độ bấm nhanh 1-click vào từng viên để thêm/gỡ khỏi Giỏ BTVN">⚡ Bấm chọn → BTVN</button>
+          </div>
+          <span class="st-mxp-sep"></span>
+          <div class="st-mxp-grp">
+            <button type="button" class="st-mxp-drop is-today" id="st-mxp-drop-today" title="Kéo thả câu hoặc dạng vào đây · Bấm để mở Buổi học hôm nay"></button>
+            <button type="button" class="st-mxp-drop is-hw" id="st-mxp-drop-hw" title="Kéo thả câu hoặc dạng vào đây · Bấm để mở Giỏ BTVN"></button>
+          </div>`;
+        document.body.appendChild(bar);
+        bar.querySelectorAll('[data-mxp-mode]').forEach((btn) => {
+          btn.onclick = () => {
+            ST.mxPickMode = btn.dataset.mxpMode || 'open';
+            syncMxPickBar();
+          };
+        });
+        const wireDrop = (zone, onRefs, onClick) => {
+          if (!zone) return;
+          zone.addEventListener('dragenter', (e) => { e.preventDefault(); zone.classList.add('is-over'); });
+          zone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            try { e.dataTransfer.dropEffect = 'copy'; } catch (_) {}
+            zone.classList.add('is-over');
+          });
+          zone.addEventListener('dragleave', (e) => { if (!zone.contains(e.relatedTarget)) zone.classList.remove('is-over'); });
+          zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            zone.classList.remove('is-over');
+            document.body.classList.remove('is-dragging-q');
+            let refs = [];
+            try { refs = JSON.parse(e.dataTransfer.getData('text/plain') || '[]'); } catch (_) {}
+            if (Array.isArray(refs) && refs.length) onRefs(refs);
+          });
+          zone.addEventListener('click', onClick);
+        };
+        wireDrop(document.getElementById('st-mxp-drop-today'), (refs) => toggleTodayPlanRefs(refs, false), () => {
+          if (window.SATTEST && typeof SATTEST.nav === 'function') SATTEST.nav('book', 'dash');
+        });
+        wireDrop(document.getElementById('st-mxp-drop-hw'), (refs) => {
+          if (window.hwCartAdd) window.hwCartAdd(refs);
+          syncMxPickBar();
+        }, () => {
+          const curSid = getActiveStuId() || 'hs-01';
+          if (window.openHwBasketModal) window.openHwBasketModal(curSid, { kind: 'homework' });
+        });
+      }
+      bar.hidden = false;
+      bar.querySelectorAll('[data-mxp-mode]').forEach((b) => {
+        b.classList.toggle('on', b.dataset.mxpMode === ST.mxPickMode);
+      });
+      const tdDrop = document.getElementById('st-mxp-drop-today');
+      if (tdDrop) tdDrop.textContent = `🏫 Hôm nay (${todayRefs.length} câu)`;
+      const hwDrop = document.getElementById('st-mxp-drop-hw');
+      if (hwDrop) hwDrop.textContent = `🏠 Giỏ BTVN (${hwCnt} câu) →`;
+    }
+    document.addEventListener('click', (e) => {
+      if (ST.mxPickMode !== 'today' && ST.mxPickMode !== 'hw') return;
+      if (!document.querySelector('[data-tv-curtab="skills"]')) return;
+      const circle = e.target && e.target.closest ? e.target.closest('[data-tv-curtab="skills"] [data-pt-jump][data-qref]') : null;
+      if (!circle) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      const ref = circle.dataset.qref;
+      if (!ref) return;
+      if (ST.mxPickMode === 'today') {
+        toggleTodayPlanRefs([ref], true);
+      } else if (ST.mxPickMode === 'hw' && typeof window.hwCartToggle === 'function') {
+        window.hwCartToggle(ref);
+        syncMxPickBar();
+      }
+    }, true);
+    document.addEventListener('toggle', () => {
+      if (document.querySelector('[data-tv-curtab="skills"]')) requestAnimationFrame(syncMxPickBar);
+    }, true);
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('[data-mx-pickchap],[data-mx-dom],[data-mx-openchap],[data-pt-jump]')) {
+        setTimeout(syncMxPickBar, 40);
+      }
+    });
 
     const HUB_STORE_KEY = 'myp5_hub_store_v1';
     function simPrefixFor(stuId) {
