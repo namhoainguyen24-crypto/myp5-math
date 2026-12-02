@@ -5598,6 +5598,28 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       box-shadow: 0 0 0 2px #7c3aed !important;
     }
 
+
+    .tv-stu-add-card {
+      min-width: 168px; border: 1.5px dashed #94a3b8; background: #f8fafc; color: #1e293b;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+    .tv-stu-add-card:hover { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .tv-stu-add-card:hover .tv-sc-sub { color: #2563eb; }
+    .tv-sc-top-r { display: inline-flex; align-items: center; gap: 5px; }
+    .tv-stu-edit-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 6px; font-size: 12px; line-height: 1;
+      color: #64748b; background: #f1f5f9; border: 1px solid transparent; cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    .tv-stu-edit-btn:hover { background: #e0e7ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .tv-stu-card.on .tv-stu-edit-btn { background: #ffffff1f; color: #e2e8f0; }
+    .tv-stu-card.on .tv-stu-edit-btn:hover { background: #ffffff38; color: #fff; }
+    .stu-m-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .stu-m-foot-r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+    .stu-m-del { color: #b91c1c !important; border-color: #fecaca !important; background: #fef2f2 !important; }
+    .stu-m-del.armed { background: #dc2626 !important; color: #fff !important; border-color: #dc2626 !important; }
+
   </style></head><body>
 <header class="app is-teacher"><div class="in"><div class="logo">MYP 5 Math<em class="role-pill is-teacher">Giáo viên</em></div><button class="nv tch on" data-v="book" data-tab="dash">📅 Buổi học</button><button class="nv" data-v="book" data-tab="hw">🏠 BTVN <span class="bd" id="tch-hwb" style="display:none"></span></button><button class="nv" data-v="book" data-tab="skills">📊 Tiến độ &amp; Kho</button><button class="nv" data-v="book" data-tab="vis">🔒 Quyền HS</button><span class="sp"></span><button type="button" class="hdr-screen-link is-pro-teach" id="pro-enter-teach" title="Vào ngay màn hình Dạy Live (Learn / Try it / Practise + Đồng bộ 0ms)">▶ Dạy Live</button><button type="button" class="hdr-screen-link is-graph" id="hdr-graph-lab" title="Bảng vẽ đồ thị &amp; nháp thông minh">📈 Đồ thị</button><a class="hdr-screen-link" id="hdr-stu-link" href="MYP5_Student_Pro.html" target="_blank" rel="noopener">🎓 Màn HS ↗</a></div></header><div class="tch-sandbox-bar" id="tch-sandbox-bar"><span>🛡️ <b>Màn hình Giáo viên soạn bài:</b> Kéo thả ô tròn / cụm dạng vào <b>🏫 Trên lớp</b> hoặc <b>🏠 BTVN</b> · Bạn bấm thử câu hỏi sẽ <b>không ghi</b> vào lịch sử học sinh.</span><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><label class="tch-mon-lbl">👁 Xem ✓/✕ trực tiếp của: <select id="tch-live-stu"></select></label><button type="button" class="btn pill sm" onclick="window.SATTEST&&SATTEST.nav('book','dash')">📊 Báo cáo buổi học →</button></div></div>
 <div id="st-stu-strip" class="st-stu-strip"></div>
@@ -7034,7 +7056,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const st = loadStore();
     const p = getProfile();
     const map = Object.assign({}, st.students);
-    if (p.registered && !map[p.student_id]) {
+    if (p.registered && !map[p.student_id] && !(st.removedStudents && st.removedStudents[p.student_id] && Object.keys(map).length > 0)) {
       map[p.student_id] = {
         student_id: p.student_id,
         full_name: p.full_name,
@@ -8223,6 +8245,81 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     };
   }
 
+  function isStudentRemoved(sid) {
+    const st = loadStore();
+    return !!(st.removedStudents && st.removedStudents[sid]);
+  }
+  function suggestNextStudentId() {
+    const st = loadStore();
+    const p = getProfile();
+    const ids = new Set(Object.keys(st.students || {}));
+    if (p && p.student_id) ids.add(p.student_id);
+    let maxN = 1;
+    ids.forEach((id) => {
+      const m = String(id || '').match(/^hs-0*(\d+)$/i);
+      if (m) maxN = Math.max(maxN, parseInt(m[1], 10) || 0);
+    });
+    let cand = '';
+    do {
+      maxN++;
+      cand = 'hs-' + String(maxN).padStart(2, '0');
+    } while (ids.has(cand));
+    return cand;
+  }
+  function upsertStudent(data) {
+    if (!data) return null;
+    const rawId = String(data.student_id || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+    const sid = rawId || suggestNextStudentId();
+    const fullName = String(data.full_name || '').trim() || sid;
+    const tgRaw = parseInt(data.target_score, 10);
+    const targetScore = (tgRaw >= 1 && tgRaw <= 7) ? tgRaw : 6;
+    const examDate = String(data.exam_date || '').trim() || addDaysISO(45);
+    const minsRaw = parseInt(data.daily_minutes, 10);
+    const dailyMinutes = (minsRaw >= 10 && minsRaw <= 360) ? minsRaw : 45;
+    const note = String(data.note || '').trim();
+    const now = new Date().toISOString();
+    const st = loadStore();
+    const prev = st.students[sid] || {};
+    const row = Object.assign({}, prev, {
+      student_id: sid,
+      full_name: fullName,
+      curriculum: 'MYP5-MATH',
+      target_score: targetScore,
+      exam_date: examDate,
+      daily_minutes: dailyMinutes,
+      note,
+      updated_at: now,
+    });
+    if (data.clearDemo !== false) delete row.is_demo;
+    if (st.removedStudents && st.removedStudents[sid]) delete st.removedStudents[sid];
+    st.students[sid] = row;
+    st.queue.students[sid] = row;
+    saveStore(st, 'student_upsert');
+    const curP = getProfile();
+    if (curP && curP.student_id === sid) {
+      const nxtP = Object.assign({}, curP, {
+        full_name: fullName,
+        target_score: targetScore,
+        exam_date: examDate,
+        daily_minutes: dailyMinutes,
+        registered: true,
+        updated_at: now,
+      });
+      lsSet(PROF_KEY, JSON.stringify(nxtP));
+    }
+    try { if (typeof scheduleCloudFlush === 'function') scheduleCloudFlush(); } catch (_) {}
+    return row;
+  }
+  function removeStudent(sid) {
+    if (!sid) return false;
+    const st = loadStore();
+    delete st.students[sid];
+    if (st.queue && st.queue.students) delete st.queue.students[sid];
+    st.removedStudents = st.removedStudents || {};
+    st.removedStudents[sid] = true;
+    saveStore(st, 'student_remove');
+    return true;
+  }
   window.SAT_TRACK = {
     DIFF_PAR,
     DOM_WEIGHTS,
@@ -8250,6 +8347,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     setTestErrorTag,
     analyzeStudent,
     listStudents,
+    upsertStudent,
+    removeStudent,
+    isStudentRemoved,
+    suggestNextStudentId,
     seedDemoClass,
     clearDemoClass,
     exportJson,
@@ -23876,7 +23977,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const raw = SAT_TRACK.listStudents(true) || [];
       const byId = {};
       raw.forEach((s) => { if (s && s.student_id) byId[s.student_id] = s; });
-      if (curProf && curProf.student_id && !byId[curProf.student_id]) {
+      if (curProf && curProf.student_id && !byId[curProf.student_id] && !(SAT_TRACK.isStudentRemoved && SAT_TRACK.isStudentRemoved(curProf.student_id) && Object.keys(byId).length > 0)) {
         byId[curProf.student_id] = Object.assign({ is_local_profile: true }, curProf);
       }
       return Object.values(byId);
@@ -23902,6 +24003,90 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         return aSrc - bSrc;
       });
       return candidates.slice(0, Math.max(1, count)).map((q) => q._ref);
+    };
+
+    const openStudentModal = (editStuId) => {
+      document.querySelectorAll('.tv-modal-backdrop').forEach((n) => n.remove());
+      const curList = getTvStudents();
+      const existing = editStuId ? curList.find((s) => s.student_id === editStuId) : null;
+      const isEdit = !!existing;
+      const defId = existing ? existing.student_id : (SAT_TRACK.suggestNextStudentId ? SAT_TRACK.suggestNextStudentId() : 'hs-02');
+      const defName = existing ? (existing.full_name || existing.student_id) : '';
+      const defTarget = (existing && +existing.target_score >= 4 && +existing.target_score <= 7) ? +existing.target_score : 6;
+      const defExam = (existing && existing.exam_date) ? existing.exam_date : SAT_TRACK.addDaysISO(45);
+      const defNote = (existing && existing.note) ? existing.note : '';
+      const m = el('div', 'tv-modal-backdrop');
+      m.innerHTML = `<div class="prof-dialog tv-modal" role="dialog" aria-modal="true" aria-label="${isEdit ? 'Sửa thông tin học sinh' : 'Thêm học sinh mới'}">
+        <div class="gr-hd">
+          <div class="gr-title"><b>${isEdit ? '✎ Sửa thông tin Học sinh' : '＋ Thêm Học sinh mới'}</b><span class="gr-sub">${isEdit ? 'Cập nhật mục tiêu hoặc xóa khỏi danh sách lớp' : 'Tạo hồ sơ để soạn bài, chấm điểm và lấy link HS ngay'}</span></div>
+          <button type="button" class="scan-close" aria-label="Close">✕</button>
+        </div>
+        <div class="prof-form">
+          <div class="prof-grid">
+            <label><span>Họ và tên học sinh *</span><input id="stu-m-name" placeholder="VD: Nguyễn Bảo Anh" value="${escH(defName)}"></label>
+            <label><span>Mã học sinh (Student ID) *</span><input id="stu-m-id" placeholder="VD: hs-02" value="${escH(defId)}"${isEdit ? ' readonly style="background:#f8fafc;color:#64748b"' : ''}></label>
+            <label><span>Mục tiêu IB MYP Grade (4–7)</span><select id="stu-m-target">${[4, 5, 6, 7].map((v) => `<option value="${v}"${defTarget === v ? ' selected' : ''}>Grade ${v}</option>`).join('')}</select></label>
+            <label><span>Ngày thi dự kiến</span><input type="date" id="stu-m-exam" value="${escH(defExam)}"></label>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:4px;font:600 12px/1.3 var(--font);color:#334155"><span>Ghi chú lịch học / mục tiêu (tùy chọn)</span><input id="stu-m-note" placeholder="VD: T3 & T6 lúc 19:30 · Cần chắc Đại số" value="${escH(defNote)}" style="height:36px;padding:0 11px;border:1px solid #cbd5e1;border-radius:10px;font:500 13px var(--font)"></label>
+          <p class="note" id="stu-m-err" style="margin:0;color:#dc2626;display:none"></p>
+          <div class="stu-m-foot">
+            ${(isEdit && curList.length > 1) ? '<button type="button" class="btn pill sm stu-m-del" id="stu-m-del">🗑 Xóa khỏi lớp</button>' : '<span></span>'}
+            <div class="stu-m-foot-r">
+              <button type="button" class="btn pill sm" id="stu-m-save-inv">🔗 Lưu &amp; Mở Link HS/PH</button>
+              <button type="button" class="btn pri pill sm" id="stu-m-save">✓ Lưu học sinh</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+      const close = () => { m.remove(); document.removeEventListener('keydown', onEsc); };
+      const onEsc = (e) => { if (e.key === 'Escape') close(); };
+      m.onclick = (e) => { if (e.target === m) close(); };
+      $('.scan-close', m).onclick = close;
+      document.addEventListener('keydown', onEsc);
+      const doSave = (openInvAfter) => {
+        const nm = ($('#stu-m-name', m).value || '').trim();
+        const sid = ($('#stu-m-id', m).value || '').trim();
+        const errEl = $('#stu-m-err', m);
+        if (!nm) { errEl.textContent = 'Vui lòng nhập họ và tên học sinh.'; errEl.style.display = 'block'; $('#stu-m-name', m).focus(); return; }
+        if (!sid) { errEl.textContent = 'Vui lòng nhập mã học sinh (ví dụ hs-02).'; errEl.style.display = 'block'; $('#stu-m-id', m).focus(); return; }
+        const saved = SAT_TRACK.upsertStudent({
+          student_id: sid,
+          full_name: nm,
+          target_score: $('#stu-m-target', m).value,
+          exam_date: $('#stu-m-exam', m).value,
+          note: $('#stu-m-note', m).value,
+        });
+        if (!saved) return;
+        tvState.dashStu = saved.student_id;
+        tvState.simOverride = null;
+        tvState.toast = isEdit ? `Đã cập nhật "${saved.full_name}".` : `Đã thêm học sinh "${saved.full_name}" (${saved.student_id}).`;
+        close();
+        renderTeacherView();
+        if (openInvAfter) openInviteModal(getTvStudents());
+      };
+      $('#stu-m-save', m).onclick = () => doSave(false);
+      $('#stu-m-save-inv', m).onclick = () => doSave(true);
+      if ($('#stu-m-del', m)) {
+        const delBtn = $('#stu-m-del', m);
+        delBtn.onclick = () => {
+          if (!delBtn.dataset.armed) {
+            delBtn.dataset.armed = '1';
+            delBtn.classList.add('armed');
+            delBtn.textContent = 'Bấm lần nữa để xác nhận xóa?';
+            return;
+          }
+          SAT_TRACK.removeStudent(editStuId);
+          const rem = getTvStudents();
+          tvState.dashStu = (rem[0] && rem[0].student_id) || 'hs-01';
+          if (tvState.scope === editStuId) tvState.scope = '_all';
+          tvState.toast = `Đã xóa học sinh "${defName}" khỏi danh sách.`;
+          close();
+          renderTeacherView();
+        };
+      }
+      document.body.appendChild(m);
+      setTimeout(() => { try { $('#stu-m-name', m).focus(); } catch (_) {} }, 30);
     };
 
     const openInviteModal = (studentsList) => {
@@ -23974,6 +24159,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             <input id="inv-par-url" readonly value="${escH(buildLink(selStu.student_id, selStu.full_name, (+selStu.target_score >= 4 && +selStu.target_score <= 7 ? +selStu.target_score : 6), selStu.exam_date || SAT_TRACK.addDaysISO(45), selStu.daily_minutes || 45, true) + '&view=parent')}">
             <button type="button" class="btn pill sm" id="inv-par-copy">Copy link PH</button>
           </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn pill sm" id="inv-save-stu" title="Lưu học sinh này thành thẻ trực tiếp trên danh sách lớp">💾 Lưu HS vào danh sách lớp</button>
+          </div>
           <p class="note" id="inv-msg" style="margin:0">${baseCfg.url ? '✓ Link đã nhúng sẵn kết nối Supabase Cloud để đồng bộ tự động.' : '💡 Mẹo: Kết nối Supabase Cloud ở nút ☁ Cloud / JSON để dữ liệu từ máy học sinh bay thẳng về máy bạn.'}</p>
         </div>
       </div>`;
@@ -24001,6 +24189,24 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       $('#inv-copy', m).onclick = () => copyInp($('#inv-url', m), '✓ Đã sao chép link học sinh!');
       if ($('#inv-live-copy', m)) $('#inv-live-copy', m).onclick = () => copyInp($('#inv-live-url', m), '✓ Đã sao chép link Phòng Live!');
       if ($('#inv-par-copy', m)) $('#inv-par-copy', m).onclick = () => copyInp($('#inv-par-url', m), '✓ Đã sao chép link Báo cáo Phụ huynh!');
+      if ($('#inv-save-stu', m)) $('#inv-save-stu', m).onclick = () => {
+        const nm = ($('#inv-name', m).value || '').trim();
+        const sid = ($('#inv-id', m).value || '').trim();
+        if (!nm) { $('#inv-msg', m).innerHTML = '<b style="color:#dc2626">Vui lòng nhập họ và tên học sinh.</b>'; return; }
+        const saved = SAT_TRACK.upsertStudent({
+          student_id: sid,
+          full_name: nm,
+          target_score: $('#inv-target', m).value,
+          exam_date: $('#inv-exam', m).value,
+        });
+        if (saved) {
+          $('#inv-id', m).value = saved.student_id;
+          refreshUrl();
+          tvState.dashStu = saved.student_id;
+          renderTeacherView();
+          $('#inv-msg', m).innerHTML = `<b style="color:#16a34a">✓ Đã lưu "${escH(saved.full_name)}" (${escH(saved.student_id)}) vào danh sách lớp!</b>`;
+        }
+      };
       document.body.appendChild(m);
     };
 
@@ -24386,10 +24592,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           const stRep = SAT_TRACK.analyzeStudent(st.student_id);
           const on = st.student_id === tvState.dashStu;
           return `<button type="button" class="tv-stu-card${on ? ' on' : ''}" data-tv-dstu="${escH(st.student_id)}">
-            <div class="tv-sc-top"><b>${escH(st.full_name || st.student_id)}</b>${st.is_demo ? '<em>Mẫu</em>' : ''}</div>
+            <div class="tv-sc-top"><b>${escH(st.full_name || st.student_id)}</b><span class="tv-sc-top-r">${st.is_demo ? '<em>Mẫu</em>' : ''}<span role="button" tabindex="0" class="tv-stu-edit-btn" data-stu-edit="${escH(st.student_id)}" title="Sửa / Xóa học sinh">✎</span></span></div>
             <div class="tv-sc-sub">Mục tiêu Grade ${+stRep.student.target_score <= 7 ? stRep.student.target_score : 6} · <b>${stRep.overall.uniqueQuestions}</b> câu · ${stRep.overall.firstTryAcc != null ? `<b>${stRep.overall.firstTryAcc}%</b> đúng` : 'Mới'}</div>
           </button>`;
         }).join('');
+        const addStuCard = `<button type="button" class="tv-stu-card tv-stu-add-card" id="tv-add-stu-btn"><div class="tv-sc-top"><b>＋ Thêm học sinh</b></div><div class="tv-sc-sub">Tạo hồ sơ mới &amp; lấy link</div></button>`;
 
         const tvRecCard = (item, kind) => {
           const badge = kind === 'fix'
@@ -24416,7 +24623,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
         if (tvState.tab === 'dash') {
           bodyHtml = `<section class="tv-section">
-            <div class="tv-stu-strip">${stuCards}</div>
+            <div class="tv-stu-strip">${stuCards}${addStuCard}</div>
             ${renderDailyTrackerPanel(tvState.dashStu, tvState.dashDate || today(), true, null)}
           </section>`;
         } else {
@@ -24425,7 +24632,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             <button type="button" class="st-pill on" data-tv-tab="skills">📊 Ma trận Kỹ năng &amp; Biểu đồ</button>
             <button type="button" class="st-pill" data-tv-tab="bank">📖 Kho câu hỏi (${Object.keys(Q_BY_REF).length} câu)</button>
           </div>
-          <div class="tv-stu-strip">${stuCards}</div>
+          <div class="tv-stu-strip">${stuCards}${addStuCard}</div>
 
           ${renderPatternMatrixPanel({ studentId: tvState.dashStu, isTeacherView: true })}
 
@@ -24740,6 +24947,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
       /* --- Bind Tab 3 & Skills: Dashboard / Pattern Summary --- */
       } else if (tvState.tab === 'dash' || tvState.tab === 'skills') {
+        V.querySelectorAll('[data-stu-edit]').forEach((b) => {
+          b.onclick = (e) => { e.stopPropagation(); e.preventDefault(); openStudentModal(b.dataset.stuEdit); };
+          b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); openStudentModal(b.dataset.stuEdit); } };
+        });
+        if ($('#tv-add-stu-btn', V)) $('#tv-add-stu-btn', V).onclick = () => openStudentModal(null);
         V.querySelectorAll('[data-tv-dstu]').forEach((b) => {
           b.onclick = () => { tvState.dashStu = b.dataset.tvDstu; tvState.simOverride = null; tvState.toast = ''; renderTeacherView(); };
         });
