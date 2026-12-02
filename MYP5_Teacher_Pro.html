@@ -4742,6 +4742,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .day-tch-meta { display: none !important; }
     .prep-left-drop { min-height: 0 !important; justify-content: flex-start !important; padding: 9px 10px !important; }
     .prep-left-drop.is-empty { min-height: 150px !important; justify-content: center !important; }
+    .prep-empty-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
     .prep-left-col .prep-cw-acts { margin-left: 0 !important; width: 100%; justify-content: flex-start; }
     .prep-left-more { margin-top: 2px; border-top: 1px dashed #e2e8f0; padding-top: 6px !important; font-size: 11px !important; }
     .st-leg-d { display: inline-block; width: 7px; height: 7px; border-radius: 999px; margin-right: 3px; vertical-align: middle; }
@@ -20111,8 +20112,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             </div>`;
           }).join('')}</div><div class="prep-left-more">+ Kéo bài từ phải vào đây · ↑/↓ đổi thứ tự dạy · Kéo ngược ra để bỏ</div>`
         : `<div class="prep-left-empty">
-            <b>Kéo thả bài từ bảng bên phải vào đây</b>
-            <span>Hoặc bấm vào từng skill / viên tròn bên phải để chọn bài học</span>
+            <b>Chưa có bài trong Nội dung học hôm nay</b>
+            <span>Kéo thả hoặc bấm từng skill / viên tròn trong Bảng tóm tắt Skill, hoặc điền nhanh:</span>
+            <div class="prep-empty-acts">
+              <button type="button" class="btn pri pill sm" data-plan-autoprep="1">✨ Tự động điền bài (6 câu)</button>
+              <button type="button" class="btn pill sm" data-plan-tab="chapter">📚 Chọn từ 25 Chapter</button>
+            </div>
           </div>`;
 
       const noteEditing = !!(typeof tvState !== 'undefined' && tvState.planShowNote);
@@ -20124,9 +20129,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       // Data for 4 Smart Tabs: prev | weak | hw_due | chapter
       const pv = dr.prevSession || null;
       const pvQRefSet = new Set((pv && Array.isArray(pv.questions) ? pv.questions : []).map((q) => q.qRef).filter(Boolean));
-      const prevWorkedRows = pv
+      let prevWorkedRows = pv
         ? allPoolRows.filter((r) => r.qs.some((q) => pvQRefSet.has(q._ref || (r.tid + ':' + q.n))))
         : [];
+      let prevTheoryOnly = false;
+      if (pv && !prevWorkedRows.length && Array.isArray(pv.skillBadges) && pv.skillBadges.length) {
+        const bList = pv.skillBadges.map((b) => String(b || '').trim()).filter(Boolean);
+        prevWorkedRows = allPoolRows.filter((r) => bList.some((b) => b === r.secL || b === `${r.tid}:${r.secL}` || b.endsWith(':' + r.secL)));
+        if (!prevWorkedRows.length) prevWorkedRows = allPoolRows.filter((r) => bList.includes(r.tid)).slice(0, 6);
+        if (prevWorkedRows.length) prevTheoryOnly = true;
+      }
       let prevMaxIdx = -1;
       prevWorkedRows.forEach((pr) => {
         const ix = allPoolRows.indexOf(pr);
@@ -20152,6 +20164,15 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const nextTodo = r.qs.find((q) => q && q._ref && !planRefSet.has(q._ref) && stMapPrep.stateOf(q, r.tid) === 'todo');
         if (nextTodo && !prevContRefs.includes(nextTodo._ref)) prevContRefs.push(nextTodo._ref);
       });
+      if (prevTheoryOnly && prevContRefs.length < 6) {
+        prevWorkedRows.forEach((r) => {
+          r.qs.forEach((q) => {
+            if (prevContRefs.length < 6 && q && q._ref && !planRefSet.has(q._ref) && stMapPrep.stateOf(q, r.tid) === 'todo' && !prevContRefs.includes(q._ref)) {
+              prevContRefs.push(q._ref);
+            }
+          });
+        });
+      }
       prevNextRows.forEach((r) => {
         const nextTodo = r.qs.find((q) => q && q._ref && !planRefSet.has(q._ref) && stMapPrep.stateOf(q, r.tid) === 'todo');
         if (nextTodo && prevContRefs.length < 6 && !prevContRefs.includes(nextTodo._ref)) prevContRefs.push(nextTodo._ref);
@@ -20229,7 +20250,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           rowsBodyHtml = '<tr><td colspan="3" class="empty" style="padding:16px 12px">Chưa có buổi học trước đó. Chuyển sang tab <b>Tùy chọn Chapter</b> để chọn bài mở đầu.</td></tr>';
         } else {
           subBarHtml = `<div class="prep-subbar">
-            <span><b>${escH(pv.dayLabel)}</b>${pv.firstHHMM ? ` (${pv.firstHHMM}–${pv.lastHHMM})` : ''}: <b>${pv.firstTryCount}</b>✓ · <b>${pv.multiTryCount}</b> chậm · <b>${pv.wrongCount}</b> sai${prevNextRows.length ? ` · Tiếp: <b>${escH(prevNextRows.map((x) => x.tagUnique || `${x.secL}·${x.code}`).join(', '))}</b>` : ''}</span>
+            <span><b>${escH(pv.dayLabel)}</b>${pv.firstHHMM ? ` (${pv.firstHHMM}–${pv.lastHHMM})` : ''}: ${typeof prevTheoryOnly !== 'undefined' && prevTheoryOnly ? `Mới xem lý thuyết (<b>${escH((pv.skillBadges || []).join(', '))}</b>) → chọn bài luyện tập` : `<b>${pv.firstTryCount}</b>✓ · <b>${pv.multiTryCount}</b> chậm · <b>${pv.wrongCount}</b> sai`}${prevNextRows.length ? ` · Tiếp: <b>${escH(prevNextRows.map((x) => x.tagUnique || `${x.secL}·${x.code}`).join(', '))}</b>` : ''}</span>
             <div class="prep-sub-acts">
               ${prevContRefs.length ? `<button type="button" class="btn pri pill sm" data-plan-addrefs="${escH(JSON.stringify(prevContRefs))}">+ Chọn ${prevContRefs.length} câu tiếp nối</button>` : ''}
               <button type="button" class="btn pill sm" data-day-pick="${escH(pv.date)}">Báo cáo ${escH(pv.dayLabel)} →</button>
@@ -21654,27 +21675,110 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           }
         };
       }
-      const autoB = $('[data-plan-autoprep]', rootEl);
-      if (autoB) autoB.onclick = () => {
-        const picked = [];
-        rootEl.querySelectorAll('.prep-subbar [data-plan-addrefs]').forEach((sb) => {
-          if (picked.length >= 5) return;
-          try {
-            JSON.parse(sb.dataset.planAddrefs || '[]').forEach((r) => {
-              if (picked.length < 5 && r && !picked.includes(r)) picked.push(r);
+      rootEl.querySelectorAll('[data-plan-autoprep]').forEach((autoB) => {
+        autoB.onclick = () => {
+          const TARGET = 6;
+          const curPlan = (window.SAT_TRACK && SAT_TRACK.getLessonPlan) ? SAT_TRACK.getLessonPlan(stuId, curDate) : null;
+          const existingRefs = (curPlan && Array.isArray(curPlan.q_refs) ? curPlan.q_refs : []).slice();
+          const existSet = new Set(existingRefs);
+          const picked = [];
+          const pushRef = (r) => {
+            if (picked.length >= TARGET || !r || existSet.has(r) || picked.includes(r)) return;
+            if (typeof Q_BY_REF !== 'undefined' && Q_BY_REF[r]) picked.push(r);
+          };
+          // 1. Visible subbar & table add buttons
+          rootEl.querySelectorAll('.prep-subbar [data-plan-addrefs]').forEach((sb) => {
+            try { JSON.parse(sb.dataset.planAddrefs || '[]').forEach(pushRef); } catch (_) {}
+          });
+          rootEl.querySelectorAll('.prep-tbl .plan-add2-btn').forEach((b) => {
+            try { JSON.parse(b.dataset.planAddrefs || '[]').forEach(pushRef); } catch (_) {}
+          });
+          // 2. DailyReport unfinished BTVN + prevSession theory badges (e.g., 20A)
+          const repAuto = (window.SAT_TRACK && SAT_TRACK.getDailyReport) ? SAT_TRACK.getDailyReport(stuId, curDate) : null;
+          if (picked.length < TARGET && repAuto) {
+            (repAuto.homeworks || []).forEach((h) => {
+              const items = (h && h.prog && h.prog.items) || [];
+              items.filter((it) => it && it.status === 'red').forEach((it) => pushRef(it.ref));
+              items.filter((it) => it && it.status === 'todo').forEach((it) => pushRef(it.ref));
             });
-          } catch (_) {}
-        });
-        rootEl.querySelectorAll('.prep-tbl .plan-add2-btn').forEach((b) => {
-          if (picked.length >= 5) return;
-          try {
-            JSON.parse(b.dataset.planAddrefs || '[]').forEach((r) => {
-              if (picked.length < 5 && r && !picked.includes(r)) picked.push(r);
-            });
-          } catch (_) {}
-        });
-        if (picked.length) addPlanRefs(picked);
-      };
+            const badges = (repAuto.prevSession && Array.isArray(repAuto.prevSession.skillBadges)) ? repAuto.prevSession.skillBadges : [];
+            if (picked.length < TARGET && badges.length && D && D.topics) {
+              Object.keys(D.topics).forEach((tid) => {
+                const td = D.topics[tid];
+                const tEntryB = (typeof ALL_TOPICS_MAP !== 'undefined' && ALL_TOPICS_MAP[tid]) || null;
+                const allQsB = (tEntryB && tEntryB.allList) || (td && td.qs) || [];
+                const types = (td && td.types) || {};
+                Object.keys(types).forEach((scode) => {
+                  const tag = typeof sectionTagOf === 'function' ? sectionTagOf(tid, scode) : scode;
+                  if (badges.some((b) => b === tag || b === `${tid}:${tag}` || b === scode || b === tid)) {
+                    const qs = allQsB.filter((q) => q && q.ty === scode);
+                    const seenPat = new Set();
+                    qs.forEach((q) => {
+                      const pt = (q && (q.pt || (q.ci != null ? 'c' + q.ci : ''))) || '';
+                      const qr = q && (q._ref || (tid + ':' + q.n));
+                      if (picked.length < TARGET && qr && !seenPat.has(pt)) { seenPat.add(pt); pushRef(qr); }
+                    });
+                    qs.forEach((q) => { const qr = q && (q._ref || (tid + ':' + q.n)); if (picked.length < TARGET && qr) pushRef(qr); });
+                  }
+                });
+              });
+            }
+          }
+          // 3. Fallback: active topic or C20 (20A/20B) or first available topic, spread across patterns Easy->Med
+          if (picked.length < TARGET && D && D.topics) {
+            const prefTid = (typeof state !== 'undefined' && state && state.t && D.topics[state.t])
+              ? state.t
+              : (D.topics.C20 ? 'C20' : Object.keys(D.topics)[0]);
+            const prefSec = (typeof state !== 'undefined' && state && state.s) ? state.s : '';
+            const td = prefTid && D.topics[prefTid];
+            const tEntryP = (typeof ALL_TOPICS_MAP !== 'undefined' && ALL_TOPICS_MAP[prefTid]) || null;
+            const allQsP = (tEntryP && tEntryP.allList) || (td && td.qs) || [];
+            if (td && td.types && allQsP.length) {
+              const sKeys = Object.keys(td.types);
+              if (prefSec && sKeys.includes(prefSec)) {
+                sKeys.splice(sKeys.indexOf(prefSec), 1);
+                sKeys.unshift(prefSec);
+              }
+              sKeys.forEach((sc) => {
+                if (picked.length >= TARGET) return;
+                const qs = allQsP.filter((q) => q && q.ty === sc);
+                const seenPat = new Set();
+                qs.forEach((q) => {
+                  const pt = (q && (q.pt || (q.ci != null ? 'c' + q.ci : ''))) || '';
+                  const qr = q && (q._ref || (prefTid + ':' + q.n));
+                  if (picked.length < TARGET && qr && !seenPat.has(pt)) { seenPat.add(pt); pushRef(qr); }
+                });
+              });
+              sKeys.forEach((sc) => {
+                const qs = allQsP.filter((q) => q && q.ty === sc);
+                qs.forEach((q) => { const qr = q && (q._ref || (prefTid + ':' + q.n)); if (picked.length < TARGET && qr) pushRef(qr); });
+              });
+            }
+          }
+          if (!picked.length) return;
+          const merged = existingRefs.concat(picked);
+          let nextNote = (curPlan && curPlan.note) ? String(curPlan.note) : '';
+          if (!nextNote.trim()) {
+            const q0 = (typeof Q_BY_REF !== 'undefined' && Q_BY_REF[picked[0]]) || null;
+            const tid0 = q0 ? q0._topic : '';
+            const sc0 = q0 ? q0.ty : '';
+            const tag0 = (tid0 && sc0 && typeof sectionTagOf === 'function') ? sectionTagOf(tid0, sc0) : (sc0 || tid0);
+            const nm0 = (tid0 && sc0 && D && D.topics && D.topics[tid0] && D.topics[tid0].types && D.topics[tid0].types[sc0] && D.topics[tid0].types[sc0].name) || '';
+            const cleanNm = String(nm0 || '').replace(/&amp;/g, '&').trim();
+            nextNote = tag0
+              ? `Luyện tập ${tag0}${cleanNm ? ` · ${cleanNm}` : ''} (${merged.length} câu cơ bản → vận dụng)`
+              : `Luyện tập trọng tâm (${merged.length} câu)`;
+          }
+          if (window.SAT_TRACK && SAT_TRACK.upsertLessonPlan) {
+            saveScroll();
+            SAT_TRACK.upsertLessonPlan(stuId, curDate, { q_refs: merged, note: nextNote, clearIfEmpty: false });
+            paintSide();
+            keepScrollChange(curDate);
+          } else {
+            addPlanRefs(picked);
+          }
+        };
+      });
       if (isTeacherView) {
         syncPrepSectionSheet(stuId, curDate, { addPlanRefs, removePlanRefs, onRefresh: () => keepScrollChange(curDate) });
       }
