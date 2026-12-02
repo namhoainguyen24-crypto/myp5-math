@@ -23925,6 +23925,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         vis: ['Quyền truy cập Học sinh', 'Mở/khóa đáp án, gợi ý và từng chương theo lớp hoặc từng em'],
       };
       const [tabHeadT, tabHeadSub] = tvTabTitles[tvState.tab] || tvTabTitles.dash;
+      const simOn = !!(window.__MYP5_HAS_SIM_HISTORY && window.__MYP5_HAS_SIM_HISTORY(tvState.dashStu || 'hs-01'));
       V.innerHTML = `<div class="lesson tv-wrap" data-tv-curtab="${escH(tvState.tab)}">
         <header class="tv-top st-dash-hd">
           <div class="st-dash-title">
@@ -23939,6 +23940,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             <button type="button" class="btn pill sm st-parent-btn" id="st-parent-btn" title="Tạo tóm tắt gửi Zalo &amp; Link chỉ-xem cho Phụ huynh">👪 Báo cáo PH</button>
             <button type="button" class="btn pill sm" id="tv-invite-btn" title="Tạo link mời Học sinh và Phụ huynh">🔗 Link HS &amp; PH</button>
             <button type="button" class="btn pill sm" id="tv-cloud-btn">☁ Đồng bộ</button>
+            <button type="button" class="btn pill sm ${simOn ? 'pri' : ''}" id="st-sim-hist-btn" title="Điền hoặc xóa lịch sử giả lập 3 buổi trước + BTVN thiếu + Skill yếu">${simOn ? '🧪 Xóa giả lập' : '🧪 Giả lập 3 buổi'}</button>
             <button type="button" class="btn pill sm ${demoOn ? 'pri' : ''}" id="tv-demo-btn">${demoOn ? '🎭 Tắt Mẫu' : '🎭 Lớp mẫu'}</button>
           </div>
         </header>
@@ -32045,6 +32047,235 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
       renderUi();
     }
+
+    const HUB_STORE_KEY = 'myp5_hub_store_v1';
+    function simPrefixFor(stuId) {
+      return 'sim_hist_' + String(stuId || 'hs-01') + '_';
+    }
+    function hasSimHistory(stuId) {
+      const sid = String(stuId || getActiveStuId() || 'hs-01');
+      const pfx = simPrefixFor(sid);
+      const raw = loadJson(HUB_STORE_KEY, {});
+      return (Array.isArray(raw.attempts) && raw.attempts.some((a) => a && String(a.id || '').startsWith(pfx)))
+        || (Array.isArray(raw.assignments) && raw.assignments.some((a) => a && String(a.id || '').startsWith(pfx)))
+        || (Array.isArray(raw.studyLogs) && raw.studyLogs.some((a) => a && String(a.id || '').startsWith(pfx)));
+    }
+    function clearSimHistory(stuId) {
+      const sid = String(stuId || getActiveStuId() || 'hs-01');
+      const pfx = simPrefixFor(sid);
+      const raw = loadJson(HUB_STORE_KEY, {});
+      const keep = (x) => !x || !String(x.id || '').startsWith(pfx);
+      raw.attempts = Array.isArray(raw.attempts) ? raw.attempts.filter(keep) : [];
+      raw.studyLogs = Array.isArray(raw.studyLogs) ? raw.studyLogs.filter(keep) : [];
+      raw.assignments = Array.isArray(raw.assignments) ? raw.assignments.filter(keep) : [];
+      saveJson(HUB_STORE_KEY, raw);
+      return true;
+    }
+    function seedSimHistory(stuId, opts) {
+      const sid = String(stuId || getActiveStuId() || 'hs-01');
+      const o = opts || {};
+      const pfx = simPrefixFor(sid);
+      const topics = (window.SAT && window.SAT.topics) || {};
+      if (!Object.keys(topics).length) return false;
+      const raw = loadJson(HUB_STORE_KEY, {});
+      const st = Object.assign({ students: {}, attempts: [], studyLogs: [], assignments: [], testResults: [], visibility: {} }, raw);
+      if (o.clearDemo) {
+        Object.keys(st.students || {}).forEach((k) => { if (st.students[k] && st.students[k].is_demo) delete st.students[k]; });
+        st.attempts = (st.attempts || []).filter((x) => !x || !x.is_demo);
+        st.studyLogs = (st.studyLogs || []).filter((x) => !x || !x.is_demo);
+        st.assignments = (st.assignments || []).filter((x) => !x || !x.is_demo);
+        st.testResults = (st.testResults || []).filter((x) => !x || !x.is_demo);
+        st.demo_dismissed = true;
+      }
+      const stuName = (st.students[sid] && st.students[sid].full_name) || (sid === 'hs-01' ? 'Học sinh 1' : sid);
+      st.students[sid] = Object.assign({ student_id: sid, full_name: stuName, curriculum: 'MYP5-MATH', target_score: 6 }, st.students[sid] || {});
+      const keep = (x) => !x || !String(x.id || '').startsWith(pfx);
+      st.attempts = (st.attempts || []).filter(keep);
+      st.studyLogs = (st.studyLogs || []).filter(keep);
+      st.assignments = (st.assignments || []).filter(keep);
+
+      const dayIso = (delta) => {
+        const d = new Date(Date.now() + delta * 86400000);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      };
+      const d3 = dayIso(-3), d2 = dayIso(-2), d1 = dayIso(-1), d0 = dayIso(0);
+      const getSkInfo = (tid, prefCodes) => {
+        const td = topics[tid];
+        if (!td) return null;
+        const tKeys = Object.keys(td.types || {});
+        const sc = (prefCodes || []).find((c) => td.types && td.types[c]) || tKeys[0];
+        if (!sc) return null;
+        const sk = td.types[sc] || {};
+        const pool = [...(td.qs || []), ...(td.own || [])];
+        const qs = pool.filter((q) => q && q.ty === sc);
+        return { tid, sc, sk, td, qs };
+      };
+      const qRefOf = (tid, q) => q._ref || (tid + ':' + q.n);
+      const qIdOf = (q) => (q._ref && q._ref.includes(':')) ? q._ref.split(':').slice(1).join(':') : String(q.n);
+      let seq = 0;
+      const addLog = (info, dStr, hh, mm) => {
+        if (!info) return;
+        seq++;
+        st.studyLogs.push({
+          id: pfx + 'sl_' + seq, student_id: sid, student_name: stuName,
+          topic_id: info.tid, skill_id: info.tid + ':' + info.sc,
+          skill_code: info.sc, skill_name: info.sk.name || info.sc,
+          lesson_name: info.sk.lessonName || info.sc, kind: 'learn',
+          created_at: `${dStr}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`,
+          is_demo: false,
+        });
+      };
+      const addAtt = (info, qIdx, triesOk, dStr, hh, mm, src, secEach) => {
+        if (!info || !info.qs[qIdx]) return null;
+        const q = info.qs[qIdx];
+        const qid = qIdOf(q);
+        triesOk.forEach((ok, ti) => {
+          seq++;
+          st.attempts.push({
+            id: pfx + 'att_' + seq, student_id: sid, student_name: stuName,
+            domain_code: info.tid.slice(0, 1), topic_id: info.tid,
+            topic_name: (info.td.topic && info.td.topic.name) || info.tid,
+            skill_id: info.tid + ':' + info.sc, skill_code: info.sc,
+            skill_name: info.sk.name || info.sc, question_id: qid,
+            source: src || 'in_class', difficulty: q.diff || 'Medium',
+            is_correct: !!ok, first_try: ti === 0, attempt_no: ti + 1,
+            duration_sec: secEach || 46, used_hint: ti > 0, used_answer: false,
+            student_answer: ok ? '✓' : '0', expected_answer: '1',
+            created_at: `${dStr}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String((seq * 7) % 55).padStart(2, '0')}`,
+            is_demo: false,
+          });
+        });
+        return qRefOf(info.tid, q);
+      };
+
+      const s12a = getSkInfo('C12', ['C12_12A', 'NFL']);
+      const c12Keys = Object.keys((topics.C12 && topics.C12.types) || {});
+      const s12b = getSkInfo('C12', ['C12_12B', 'NMF', 'CTS']) || getSkInfo('C12', c12Keys.slice(1));
+      const s23a = getSkInfo('C23', ['C23_23A']);
+      const s20a = getSkInfo('C20', ['C20_20A', 'QFN']);
+      const c20Keys = Object.keys((topics.C20 && topics.C20.types) || {});
+      const s20c = getSkInfo('C20', ['C20_20C', 'C20_20B', 'QIN']) || getSkInfo('C20', c20Keys.slice(1));
+
+      // d3: 3 days ago (e.g. C12_12A: 2 green, 1 yellow, 1 red)
+      addLog(s12a, d3, 17, 15);
+      addAtt(s12a, 0, [true], d3, 17, 24, 'in_class', 36);
+      addAtt(s12a, 1, [true], d3, 17, 29, 'in_class', 42);
+      addAtt(s12a, 2, [false, true], d3, 17, 34, 'in_class', 58);
+      addAtt(s12a, 3, [false, false], d3, 17, 40, 'in_class', 64);
+
+      // d2: 2 days ago (C12_12B + C23_23A + BTVN 1)
+      addLog(s12b || s12a, d2, 17, 45);
+      addLog(s23a, d2, 18, 10);
+      addAtt(s12b || s12a, 0, [true], d2, 17, 50, 'in_class', 40);
+      addAtt(s12b || s12a, 1, [false, true], d2, 17, 56, 'in_class', 54);
+      addAtt(s23a, 0, [true], d2, 18, 15, 'in_class', 35);
+      addAtt(s23a, 1, [false, false], d2, 18, 22, 'in_class', 61);
+      const hw1Refs = [
+        addAtt(s12a, 4, [true], d2, 20, 10, 'homework', 45),
+        addAtt(s12a, 5, [false, true], d2, 20, 16, 'homework', 52),
+        addAtt(s23a, 2, [false, false], d2, 20, 22, 'homework', 59),
+        s23a && s23a.qs[3] ? qRefOf(s23a.tid, s23a.qs[3]) : null,
+        (s12b || s12a) && (s12b || s12a).qs[4] ? qRefOf((s12b || s12a).tid, (s12b || s12a).qs[4]) : null,
+      ].filter(Boolean);
+      if (hw1Refs.length) {
+        st.assignments.push({
+          id: pfx + 'hw_d2', kind: 'homework', session_date: d2, due_date: d1,
+          title: 'BTVN buổi ' + d2.slice(8, 10) + '/' + d2.slice(5, 7) + ' · Factorisation & Inequalities',
+          target_student: sid, lock_answer: true,
+          note: 'Ôn biểu diễn bất đẳng thức trên trục số & tách nhân tử.',
+          q_refs: hw1Refs, skills_summary: [s12a && s12a.sc, s23a && s23a.sc].filter(Boolean),
+          created_at: `${d2}T18:30:00`, is_demo: false,
+        });
+      }
+
+      // d1: yesterday (C20_20A: 3 green, 1 yellow, 2 red + BTVN 2)
+      addLog(s20a, d1, 17, 30);
+      addAtt(s20a, 0, [true], d1, 17, 36, 'in_class', 34);
+      addAtt(s20a, 1, [true], d1, 17, 40, 'in_class', 38);
+      addAtt(s20a, 2, [false, true], d1, 17, 45, 'in_class', 51);
+      const miss20a1 = addAtt(s20a, 3, [false, false], d1, 17, 52, 'in_class', 66);
+      const miss20a2 = addAtt(s20a, 6, [false, false], d1, 17, 58, 'in_class', 72);
+      addAtt(s20a, 4, [true], d1, 18, 4, 'in_class', 43);
+      const hw2Refs = [
+        addAtt(s20a, 5, [true], d1, 20, 12, 'homework', 42),
+        addAtt(s20a, 7, [false, true], d1, 20, 18, 'homework', 59),
+        addAtt(s20a, 8, [false, false], d1, 20, 25, 'homework', 63),
+        s20a && s20a.qs[9] ? qRefOf(s20a.tid, s20a.qs[9]) : null,
+        s20a && s20a.qs[10] ? qRefOf(s20a.tid, s20a.qs[10]) : null,
+      ].filter(Boolean);
+      if (hw2Refs.length) {
+        st.assignments.push({
+          id: pfx + 'hw_d1', kind: 'homework', session_date: d1, due_date: d0,
+          title: 'BTVN buổi ' + d1.slice(8, 10) + '/' + d1.slice(5, 7) + ' · Quadratic functions (20A)',
+          target_student: sid, lock_answer: true,
+          note: 'Hoàn thành các câu 20A còn thiếu trước buổi học.',
+          q_refs: hw2Refs, skills_summary: [s20a && s20a.sc].filter(Boolean),
+          created_at: `${d1}T18:35:00`, is_demo: false,
+        });
+      }
+
+      // d0: today mixed review + new lesson plan (2 chữa + 4 mới)
+      const planTodayRefs = [
+        miss20a1, miss20a2,
+        s20a && s20a.qs[11] ? qRefOf(s20a.tid, s20a.qs[11]) : null,
+        s20a && s20a.qs[12] ? qRefOf(s20a.tid, s20a.qs[12]) : null,
+        s20c && s20c.qs[0] ? qRefOf(s20c.tid, s20c.qs[0]) : null,
+        s20c && s20c.qs[1] ? qRefOf(s20c.tid, s20c.qs[1]) : null,
+      ].filter(Boolean);
+      if (planTodayRefs.length) {
+        st.assignments.push({
+          id: pfx + 'plan_d0', kind: 'in_class', is_lesson_plan: true,
+          session_date: d0, due_date: d0,
+          title: 'Bài học hôm nay (' + planTodayRefs.length + ' câu)',
+          target_student: sid, lock_answer: true,
+          note: 'Chữa 2 câu 20A còn vướng & học tiếp Quadratic functions (20A → 20C)',
+          q_refs: planTodayRefs, skills_summary: [s20a && s20a.sc, s20c && s20c.sc].filter(Boolean),
+          created_at: `${d0}T08:00:00`, is_demo: false,
+        });
+      }
+      saveJson(HUB_STORE_KEY, st);
+      return { stuId: sid, d3, d2, d1, d0, planCount: planTodayRefs.length };
+    }
+
+    window.__MYP5_HAS_SIM_HISTORY = hasSimHistory;
+    window.__MYP5_SEED_SIM_HISTORY = seedSimHistory;
+    window.__MYP5_CLEAR_SIM_HISTORY = clearSimHistory;
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('#st-sim-hist-btn') : null;
+      if (!btn) return;
+      const card = document.querySelector('.daily-tracker-card');
+      const stuId = (card && card.dataset && card.dataset.planStu) || getActiveStuId() || 'hs-01';
+      if (hasSimHistory(stuId)) {
+        clearSimHistory(stuId);
+        showToast('🧹 Đã xóa lịch sử giả lập của ' + stuId);
+      } else {
+        seedSimHistory(stuId);
+        showToast('🧪 Đã điền lịch sử giả lập 3 buổi trước + giáo án hôm nay!');
+      }
+      if (window.SATTEST && typeof SATTEST.nav === 'function') SATTEST.nav('book', 'dash');
+    });
+
+    (function maybeBootSimParam() {
+      let wantSim = false;
+      try { wantSim = new URLSearchParams(location.search || '').get('sim') === '1'; } catch (_) {}
+      if (!wantSim) return;
+      let tries = 0;
+      const runSim = () => {
+        tries++;
+        if (!(window.SAT && SAT.topics && Object.keys(SAT.topics).length && window.SATTEST && typeof SATTEST.nav === 'function')) {
+          if (tries < 30) setTimeout(runSim, 80);
+          return;
+        }
+        let paramStu = '';
+        try { paramStu = new URLSearchParams(location.search || '').get('student') || ''; } catch (_) {}
+        const sid = paramStu || 'hs-01';
+        seedSimHistory(sid, { clearDemo: !paramStu });
+        if (window.SATTEST && typeof SATTEST.nav === 'function') SATTEST.nav('book', 'dash');
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(runSim, 40));
+      else setTimeout(runSim, 40);
+    })();
 
     window.MYP5_STUDIO_PRO = {
       getState: () => ST,
