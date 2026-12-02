@@ -29057,12 +29057,27 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       adaptiveMode: localStorage.getItem('myp5_st_adapt_mode') || 'teacher',
       adaptiveThreshold: parseInt(localStorage.getItem('myp5_st_adapt_th') || '2', 10) || 2,
       adaptiveIncludeLearn: localStorage.getItem('myp5_st_adapt_learn') !== '0',
+      autoAdvance: localStorage.getItem('myp5_st_auto_adv') === '1',
+      autoAdvTimer: null,
+      autoAdvDeadline: 0,
+      autoAdvAct: '',
       adaptiveStreaks: {},
       adaptivePrompt: null,
       wrongRemed: null,
       readyPing: null,
       stuPeek: null,
     };
+    function cancelAutoAdvance() {
+      if (ST.autoAdvTimer) {
+        clearTimeout(ST.autoAdvTimer);
+        ST.autoAdvTimer = null;
+      }
+      ST.autoAdvDeadline = 0;
+      ST.autoAdvAct = '';
+      if (ST.adaptivePrompt && ST.adaptivePrompt.autoAdv) {
+        ST.adaptivePrompt = Object.assign({}, ST.adaptivePrompt, { autoAdv: false });
+      }
+    }
     const PLAN_KEY = 'myp5_adaptive_plan_v1';
     const TIER_LBL_MAP = {
       easy: { icon: '🟢', name: 'Dễ', full: '🟢 Dễ' },
@@ -29140,7 +29155,117 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       renderUi();
     }
 
+    function cleanCaseTitleStr(raw) {
+      return decH(String(raw || ''))
+        .replace(/^Case\s*\d+\s*·\s*/i, '')
+        .replace(/\s*\((?:Example|Haese|p\.\s*\d+)[^)]*\)\s*$/i, '')
+        .replace(/\$[^$]*\$/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function findNextNaturalTarget(tid, scode, ci) {
+      if (!tid || !D.topics || !D.topics[tid]) return null;
+      const td = D.topics[tid];
+      const sk = td.types && td.types[scode];
+      const cases = (sk && sk.ki && Array.isArray(sk.ki.cases)) ? sk.ki.cases : [];
+      const curCi = Math.max(0, parseInt(ci, 10) || 0);
+      if (curCi + 1 < cases.length) {
+        const nxtCi = curCi + 1;
+        const cName = cleanCaseTitleStr((cases[nxtCi] && cases[nxtCi].tab) || ('Case ' + (nxtCi + 1)));
+        return {
+          kind: 'case',
+          tid,
+          scode,
+          ci: nxtCi,
+          id: tid + ':' + scode + ':' + nxtCi,
+          shortName: cName,
+          fullLabel: 'Case ' + (nxtCi + 1) + ' · ' + cName,
+          dockLbl: 'Sang Case ' + (nxtCi + 1) + ' →',
+        };
+      }
+      const orderedSkills = [];
+      (td.lessons || []).forEach((ls) => {
+        (ls.types || []).forEach((s) => { if (td.types && td.types[s] && !orderedSkills.includes(s)) orderedSkills.push(s); });
+      });
+      Object.keys(td.types || {}).forEach((s) => { if (!orderedSkills.includes(s)) orderedSkills.push(s); });
+      const sIdx = orderedSkills.indexOf(scode);
+      if (sIdx >= 0 && sIdx + 1 < orderedSkills.length) {
+        const nxtS = orderedSkills[sIdx + 1];
+        const secTag = sectionTagOf(tid, nxtS);
+        const sName = cleanCaseTitleStr((td.types[nxtS] && td.types[nxtS].name) || nxtS);
+        return {
+          kind: 'skill',
+          tid,
+          scode: nxtS,
+          ci: 0,
+          id: tid + ':' + nxtS + ':0',
+          shortName: sName,
+          fullLabel: secTag + ' · ' + sName,
+          dockLbl: 'Sang ' + secTag + ' →',
+        };
+      }
+      const chIds = sortedTopicIds();
+      const chIdx = chIds.indexOf(tid);
+      if (chIdx >= 0 && chIdx + 1 < chIds.length) {
+        const nxtT = chIds[chIdx + 1];
+        const nTd = D.topics && D.topics[nxtT];
+        const firstSk = (nTd && nTd.lessons && nTd.lessons[0] && nTd.lessons[0].types && nTd.lessons[0].types[0])
+          || (nTd && nTd.types && Object.keys(nTd.types)[0]);
+        if (firstSk) {
+          const secTag = sectionTagOf(nxtT, firstSk);
+          const sName = cleanCaseTitleStr((nTd.types[firstSk] && nTd.types[firstSk].name) || firstSk);
+          return {
+            kind: 'chapter',
+            tid: nxtT,
+            scode: firstSk,
+            ci: 0,
+            id: nxtT + ':' + firstSk + ':0',
+            shortName: sName,
+            fullLabel: secTag + ' · ' + sName,
+            dockLbl: 'Sang ' + secTag + ' →',
+          };
+        }
+      }
+      return null;
+    }
+
+    function openNaturalTarget(target, startStage) {
+      if (!target || !window.SATTEST) return;
+      cancelAutoAdvance();
+      ST.activeTwin = null;
+      ST.adaptivePrompt = null;
+      ST.wrongRemed = null;
+      ST.readyPing = null;
+      ST.stuPeek = null;
+      ST.showHint = false;
+      ST.showStuSol = false;
+      ST.showScan = false;
+      pauseAgendaIfActive();
+      if (SATTEST.loadTopic) SATTEST.loadTopic(target.tid);
+      const stIdx = startStage === 'learn' ? 0 : (startStage === 'example' ? 1 : 2);
+      if (SATTEST.nav) SATTEST.nav('type', target.scode, stIdx);
+      const td = D.topics && D.topics[target.tid];
+      const sk = td && td.types && td.types[target.scode];
+      const nCases = (sk && sk.ki && Array.isArray(sk.ki.cases) && sk.ki.cases.length) || 1;
+      if (nCases > 1) {
+        const btns = document.querySelectorAll('#subtopic-bar .ki-case');
+        if (btns[target.ci]) btns[target.ci].click();
+      }
+      ST.focus.mode = stIdx === 0 ? 'learn' : (stIdx === 1 ? 'example' : 'question');
+      ST.focus.topic = target.tid;
+      ST.focus.skill = target.scode;
+      ST.focus.caseIdx = target.ci || 0;
+      const cQs = caseQuestionsOf(target.tid, target.scode, target.ci || 0);
+      if (stIdx === 2 && cQs.length) ST.focus.qRef = cQs[0]._ref;
+      else ST.focus.qRef = '';
+      pushLiveFocus({ force: true });
+      renderUi();
+      showToast('⏭ Đã chuyển sang ' + target.fullLabel);
+    }
+
     function triggerTwinOnActive(stuId) {
+      cancelAutoAdvance();
       const info = currentItemInfo();
       const baseQ = info.baseQ || info.q;
       if (!baseQ || typeof window.__proGenerateTwinQuestion !== 'function') return false;
@@ -29165,6 +29290,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     }
 
     function computeAdaptivePrompt(stuId, qObj, isOk) {
+      cancelAutoAdvance();
       if (!qObj) return;
       const tid = qObj._topic || ST.focus.topic || 'C20';
       const scode = qObj.ty || ST.focus.skill || 'QFN';
@@ -29185,43 +29311,172 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
       const cnt = (ST.adaptiveStreaks[skKey] || 0) + 1;
       ST.adaptiveStreaks[skKey] = cnt;
-      if (cnt < ST.adaptiveThreshold) {
-        ST.adaptivePrompt = null;
-        return;
+
+      const ag = agendaInfoFor(qObj._ref);
+      const td = D.topics && D.topics[tid];
+      const sk = td && td.types && td.types[scode];
+      const curCaseMeta = (sk && sk.ki && Array.isArray(sk.ki.cases)) ? sk.ki.cases[ci] : null;
+      const curCaseName = cleanCaseTitleStr((curCaseMeta && curCaseMeta.tab) || (sk && sk.name) || scode);
+
+      let prompt = null;
+      if (ag && ag.inAgenda) {
+        if (ag.hasNext) {
+          const nxtRef = ag.refs[ag.idx + 1];
+          const nxtQ = findQByRef(nxtRef, tid);
+          const crossCase = !!(nxtQ && (nxtQ._topic !== tid || nxtQ.ty !== scode || (nxtQ.ci || 0) !== ci));
+          const crossPat = !!(nxtQ && nxtQ.pt !== qObj.pt);
+          let targetLbl = nxtQ ? ('Câu ' + (nxtQ._partLbl || nxtQ.num || (ag.idx + 2))) : ('Câu ' + (ag.idx + 2));
+          if (crossCase && nxtQ) {
+            const nTd = D.topics && D.topics[nxtQ._topic];
+            const nSk = nTd && nTd.types && nTd.types[nxtQ.ty];
+            const nCases = (nSk && nSk.ki && Array.isArray(nSk.ki.cases)) ? nSk.ki.cases : [];
+            const nCase = nCases[nxtQ.ci || 0];
+            if (nxtQ._topic === tid && nxtQ.ty === scode && nCase) {
+              targetLbl = 'Case ' + ((nxtQ.ci || 0) + 1) + ' · ' + cleanCaseTitleStr(nCase.tab);
+            } else {
+              targetLbl = sectionTagOf(nxtQ._topic, nxtQ.ty) + ' · ' + cleanCaseTitleStr((nSk && nSk.name) || nxtQ.ty);
+            }
+          } else if (crossPat && nxtQ) {
+            const nTd = D.topics && D.topics[nxtQ._topic];
+            const nSk = nTd && nTd.types && nTd.types[nxtQ.ty];
+            const pm = (nSk && Array.isArray(nSk.microPatterns)) ? nSk.microPatterns.find((p) => p.id === nxtQ.pt) : null;
+            if (pm && pm.short) targetLbl = pm.short;
+          }
+          prompt = {
+            caseKey,
+            actionType: 'next_agenda',
+            crossCase,
+            crossPat,
+            tierId,
+            tierLabel: TIER_LBL_MAP[tierId] ? TIER_LBL_MAP[tierId].full : '🟢 Dễ',
+            count: ag.idx + 1,
+            threshold: ag.refs.length,
+            nextTargetLabel: targetLbl,
+            nextRef: nxtRef,
+            headline: crossCase
+              ? ('Xong phần hiện tại → Sang ' + targetLbl)
+              : (crossPat ? ('Đúng rồi → Chuyển dạng: ' + targetLbl) : ('Làm đúng (' + (ag.idx + 1) + '/' + ag.refs.length + ' Giáo án) → ' + targetLbl)),
+            ctaLabel: crossCase ? ('⏭ Sang ' + targetLbl) : ('→ ' + targetLbl),
+          };
+        } else {
+          const nat = findNextNaturalTarget(tid, scode, ci);
+          prompt = {
+            caseKey,
+            actionType: nat ? 'next_case' : '',
+            nat,
+            tierId,
+            tierLabel: TIER_LBL_MAP[tierId] ? TIER_LBL_MAP[tierId].full : '🟡 Vừa',
+            count: ag.refs.length,
+            threshold: ag.refs.length,
+            hasNextSkill: !!nat,
+            nextSkillId: nat ? nat.id : '',
+            nextSkillName: nat ? nat.fullLabel : '',
+            nextTargetLabel: nat ? nat.fullLabel : '',
+            headline: nat ? ('Hoàn thành Giáo án hôm nay! Đề xuất học tiếp: ' + nat.fullLabel) : 'Hoàn thành toàn bộ Giáo án hôm nay!',
+            ctaLabel: nat ? ('⏭ Sang ' + nat.fullLabel) : '',
+          };
+        }
+      } else {
+        const curTIdx = (ladder.tiers || []).findIndex((t) => t.id === tierId);
+        const nextTierObj = (curTIdx >= 0 && curTIdx + 1 < ladder.tiers.length) ? ladder.tiers[curTIdx + 1] : null;
+        const lv = getLiveForStu(stuId);
+        const subs = (lv && (lv.stuSubmits || lv.submissions)) || {};
+        const tierItems = (matchedTier && Array.isArray(matchedTier.items)) ? matchedTier.items : [];
+        const tierLen = tierItems.length || 1;
+        const doneInTier = tierItems.filter((it) => {
+          const iq = (it && it.q) || it;
+          if (!iq) return false;
+          if (iq._ref === qObj._ref) return true;
+          const srec = subs[iq._ref];
+          return srec && (srec.st === 'ok' || srec.st === 'grn');
+        }).length;
+        const prNextEl = document.getElementById('pr-next');
+        const atCaseEnd = !!(prNextEl && prNextEl.disabled);
+        const tierMastered = atCaseEnd || cnt >= ST.adaptiveThreshold || tierLen <= 1 || doneInTier >= tierLen;
+        const tm = TIER_LBL_MAP[tierId] || TIER_LBL_MAP.med;
+        const ntm = nextTierObj ? (TIER_LBL_MAP[nextTierObj.id] || TIER_LBL_MAP.hard) : null;
+        const nextTierQ = nextTierObj && nextTierObj.items && nextTierObj.items[0] ? ((nextTierObj.items[0] && nextTierObj.items[0].q) || nextTierObj.items[0]) : null;
+
+        if (tierMastered && nextTierObj && nextTierQ && !atCaseEnd) {
+          prompt = {
+            caseKey,
+            actionType: 'next_tier',
+            tierId,
+            tierLabel: tm.full,
+            count: cnt,
+            threshold: ST.adaptiveThreshold,
+            hasNextTier: true,
+            nextTierId: nextTierObj.id,
+            nextTierLabel: ntm.full,
+            nextTierRef: nextTierQ._ref,
+            nextTargetLabel: 'Mức ' + ntm.full,
+            headline: `Đã vững mức ${tm.full} → Đề xuất lên mức ${ntm.full}`,
+            ctaLabel: `⬆ Duyệt lên mức ${ntm.full}`,
+          };
+        } else if (tierMastered) {
+          const list = loadPlanForStu(stuId);
+          const curPIdx = list.findIndex((it) => it.id === caseKey);
+          if (curPIdx >= 0) { list[curPIdx].done = true; savePlanForStu(stuId, list); }
+          const nat = findNextNaturalTarget(tid, scode, ci);
+          if (nat) {
+            prompt = {
+              caseKey,
+              actionType: 'next_case',
+              nat,
+              tierId,
+              tierLabel: tm.full,
+              count: cnt,
+              threshold: ST.adaptiveThreshold,
+              hasNextSkill: true,
+              nextSkillId: nat.id,
+              nextSkillName: nat.fullLabel,
+              nextTargetLabel: nat.fullLabel,
+              headline: `Đã xong ${curCaseName} → Đề xuất chuyển sang ${nat.fullLabel}`,
+              ctaLabel: `⏭ Sang ${nat.fullLabel}`,
+            };
+          }
+        } else {
+          const nextInTier = tierItems.map((it) => (it && it.q) || it).find((iq) => iq && iq._ref !== qObj._ref && !(subs[iq._ref] && (subs[iq._ref].st === 'ok' || subs[iq._ref].st === 'grn')))
+            || cQs[(cQs.findIndex((x) => x._ref === qObj._ref) + 1)] || null;
+          if (nextInTier) {
+            const qLbl = 'Câu ' + (nextInTier._partLbl || nextInTier.num || '');
+            prompt = {
+              caseKey,
+              actionType: 'next_q',
+              tierId,
+              tierLabel: tm.full,
+              count: doneInTier,
+              threshold: Math.min(tierLen, ST.adaptiveThreshold),
+              nextRef: nextInTier._ref,
+              nextTargetLabel: qLbl,
+              headline: `Đúng (${doneInTier}/${tierLen} câu ${tm.full}) → Tiếp tục ${qLbl}`,
+              ctaLabel: `→ Sang ${qLbl}`,
+            };
+          }
+        }
       }
-      const curTIdx = (ladder.tiers || []).findIndex((t) => t.id === tierId);
-      const nextTierObj = (curTIdx >= 0 && curTIdx + 1 < ladder.tiers.length) ? ladder.tiers[curTIdx + 1] : null;
-      const list = loadPlanForStu(stuId);
-      const curPIdx = list.findIndex((it) => it.id === caseKey);
-      if (!nextTierObj && curPIdx >= 0) {
-        list[curPIdx].done = true;
-        savePlanForStu(stuId, list);
+
+      ST.adaptivePrompt = prompt;
+      if (ST.autoAdvance && prompt && prompt.actionType) {
+        prompt.autoAdv = true;
+        ST.autoAdvAct = prompt.actionType === 'next_case' ? 'next_case_prac' : prompt.actionType;
+        ST.autoAdvDeadline = Date.now() + 2000;
+        ST.autoAdvTimer = setTimeout(() => {
+          const act = ST.autoAdvAct;
+          cancelAutoAdvance();
+          if (act) applyAdaptiveAction(act, stuId);
+        }, 2000);
       }
-      const nextPlanItem = (curPIdx >= 0 && curPIdx + 1 < list.length) ? list[curPIdx + 1] : null;
-      const nextSkObj = nextPlanItem && D.topics && D.topics[nextPlanItem.tid] && D.topics[nextPlanItem.tid].types && D.topics[nextPlanItem.tid].types[nextPlanItem.scode];
-      const nextSkNm = nextPlanItem
-        ? (sectionTagOf(nextPlanItem.tid, nextPlanItem.scode) + ' · ' + decH(String((nextSkObj && nextSkObj.name) || nextPlanItem.scode).replace(/\$[^$]*\$/g, '')))
-        : '';
-      const tm = TIER_LBL_MAP[tierId] || TIER_LBL_MAP.med;
-      const ntm = nextTierObj ? (TIER_LBL_MAP[nextTierObj.id] || TIER_LBL_MAP.hard) : null;
-      const nextQ = nextTierObj && nextTierObj.items && nextTierObj.items[0] ? nextTierObj.items[0].q : null;
-      ST.adaptivePrompt = {
-        caseKey,
-        tierId,
-        tierLabel: tm.full,
-        count: cnt,
-        threshold: ST.adaptiveThreshold,
-        hasNextTier: !!(nextTierObj && nextQ),
-        nextTierId: nextTierObj ? nextTierObj.id : null,
-        nextTierLabel: ntm ? ntm.full : '',
-        nextTierRef: nextQ ? nextQ._ref : '',
-        hasNextSkill: !!nextPlanItem,
-        nextSkillId: nextPlanItem ? nextPlanItem.id : '',
-        nextSkillName: nextSkNm,
-      };
     }
 
     function applyAdaptiveAction(act, stuId) {
+      cancelAutoAdvance();
+      if (act === 'cancel_auto') {
+        pushLiveFocus({ force: true });
+        renderUi();
+        showToast('⏸ Đã giữ nguyên câu hiện tại');
+        return;
+      }
       if (act === 'dismiss') {
         ST.adaptivePrompt = null;
         ST.wrongRemed = null;
@@ -29250,11 +29505,31 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
       const p = ST.adaptivePrompt;
       if (!p) return;
+      if (act === 'next_agenda') {
+        ST.adaptivePrompt = null;
+        ST.wrongRemed = null;
+        ST.stuPeek = null;
+        if (stepAgenda(1)) return;
+        if (p.nextRef) openLiveAtQuestion(p.nextRef, stuId, { keepAgenda: true });
+        return;
+      }
+      if (act === 'next_q' && p.nextRef) {
+        ST.adaptivePrompt = null;
+        ST.wrongRemed = null;
+        ST.stuPeek = null;
+        openLiveAtQuestion(p.nextRef, stuId, { keepAgenda: false });
+        return;
+      }
       if (act === 'next_tier' && p.hasNextTier && p.nextTierRef) {
         ST.adaptivePrompt = null;
         ST.wrongRemed = null;
         ST.stuPeek = null;
-        openLiveAtQuestion(p.nextTierRef, stuId, { keepAgenda: true });
+        openLiveAtQuestion(p.nextTierRef, stuId, { keepAgenda: false });
+        return;
+      }
+      if ((act === 'next_case' || act === 'next_case_prac' || act === 'next_skill') && p.nat) {
+        const stage = act === 'next_case_prac' ? 'practise' : (ST.adaptiveIncludeLearn ? 'learn' : 'practise');
+        openNaturalTarget(p.nat, stage);
         return;
       }
       if (act === 'next_skill' && p.hasNextSkill) {
@@ -29435,6 +29710,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         autoFollow: !!ST.liveFollow,
         adaptiveMode: ST.adaptiveMode,
         adaptivePrompt: ST.adaptivePrompt,
+        autoAdvance: !!ST.autoAdvance,
         updatedAt: Date.now(),
       });
       postRt({ type: 'focus', state: next, force: !!opts.force });
@@ -29460,6 +29736,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         groupRefs: ST.groupEx ? (ST.groupRefs || []) : [],
         adaptiveMode: ST.adaptiveMode,
         adaptivePrompt: ST.adaptivePrompt,
+        autoAdvance: !!ST.autoAdvance,
         updatedAt: Date.now(),
       });
       postRt({ type: 'board_cfg', state: next });
@@ -30007,6 +30284,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       return { refs, idx, inAgenda: idx >= 0, hasPrev: idx > 0, hasNext: idx >= 0 && idx + 1 < refs.length, expandBank: !!ST.agenda.expandBank };
     }
     function stepAgenda(delta) {
+      cancelAutoAdvance();
       const ag = agendaInfoFor(ST.focus.qRef);
       if (!ag) return false;
       const base = ag.inAgenda ? ag.idx : 0;
@@ -30303,7 +30581,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const inAgPos = !!(ag && ag.inAgenda);
       const cntTxt = inAgPos ? `${ag.idx + 1}/${ag.refs.length}` : (prLbl ? prLbl.textContent.replace(/^Q\s*/i, '') : '1/1');
       const prevDis = inAgPos ? !ag.hasPrev : !!(prPrev && prPrev.disabled);
-      const nextDis = inAgPos ? !ag.hasNext : !!(prNext && prNext.disabled);
+      const natNext = ((inAgPos && !ag.hasNext) || (!inAgPos && prNext && prNext.disabled))
+        ? findNextNaturalTarget((baseQ && baseQ._topic) || q._topic || ST.focus.topic, (baseQ && baseQ.ty) || q.ty || ST.focus.skill, typeof (baseQ ? baseQ.ci : q.ci) === 'number' ? (baseQ ? baseQ.ci : q.ci) : (ST.focus.caseIdx || 0))
+        : null;
+      const nextDis = inAgPos ? (!ag.hasNext && !natNext) : (!!(prNext && prNext.disabled) && !natNext);
+      const nextBtnTxt = inAgPos ? (ag.hasNext ? 'Câu tiếp →' : (natNext ? natNext.dockLbl : 'Xong buổi')) : (natNext ? natNext.dockLbl : 'Câu tiếp →');
+      const nextBtnTitle = natNext ? ('Chuyển sang: ' + natNext.fullLabel) : 'Chuyển sang câu tiếp theo (→)';
       const steps = Array.isArray(q.sol) ? q.sol.filter(Boolean) : [];
       const keyStr = q.key != null ? String(q.key).trim() : '';
       const hasAnySol = !!(steps.length || keyStr || (typeof window.__proShadedVennForQ === 'function' && window.__proShadedVennForQ(q)));
@@ -30320,19 +30603,25 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const sp = ST.stuPeek;
         let aHtml = '';
         if (p) {
-          const curL = p.tierLabel || '🟡 Vừa';
-          const nxtL = p.nextTierLabel || '🔴 Khó';
-          if (p.hasNextTier) {
-            aHtml += `<span class="st-ad-msg">✨ <strong>${escH(dispName)}</strong> đúng ${p.count}/${p.threshold} câu mức <b>${escH(curL)}</b>. Đề xuất lên mức <b>${escH(nxtL)}</b>:</span>`
-              + `<button type="button" class="st-ad-btn primary" id="st-ad-next-tier">⬆ Duyệt lên mức ${escH(nxtL)}</button>`
-              + `<button type="button" class="st-ad-btn" id="st-ad-more-twin">↻ Thêm câu đổi số</button>`
-              + `<button type="button" class="st-ad-btn" id="st-ad-dismiss">Bỏ qua</button>`;
-          } else {
-            aHtml += `<span class="st-ad-msg">🎯 <strong>${escH(dispName)}</strong> đã hoàn thành mức <b>${escH(curL)}</b> của dạng này!</span>`
-              + (p.hasNextSkill ? `<button type="button" class="st-ad-btn primary" id="st-ad-next-skill">⏭ Qua mục tiếp</button>` : '')
-              + `<button type="button" class="st-ad-btn" id="st-ad-more-twin">↻ Thêm câu đổi số</button>`
-              + `<button type="button" class="st-ad-btn" id="st-ad-dismiss">Đóng</button>`;
+          const isAutoPending = !!(p.autoAdv && ST.autoAdvDeadline > Date.now());
+          const msgTxt = p.headline || `✨ ${dispName} đúng ${p.count}/${p.threshold} câu mức ${p.tierLabel || ''}`;
+          aHtml += `<span class="st-ad-msg">✨ <b>${escH(dispName)}</b>: ${escH(msgTxt)}</span>`;
+          if (isAutoPending) {
+            aHtml += `<span class="st-ad-peek">⚡ Tự chuyển sau 2s...</span>`
+              + `<button type="button" class="st-ad-btn" id="st-ad-cancel-auto">⏸ Giữ lại</button>`;
           }
+          if (p.actionType === 'next_case' && p.nat) {
+            aHtml += `<button type="button" class="st-ad-btn primary" id="st-ad-next-case">${escH(p.ctaLabel || ('⏭ Sang ' + p.nat.fullLabel))}</button>`
+              + `<button type="button" class="st-ad-btn grn" id="st-ad-next-case-prac">✏️ Vào Bài tập ngay</button>`;
+          } else if (p.actionType === 'next_tier' && p.hasNextTier) {
+            aHtml += `<button type="button" class="st-ad-btn primary" id="st-ad-next-tier">${escH(p.ctaLabel || ('⬆ Duyệt lên mức ' + (p.nextTierLabel || '')))}</button>`;
+          } else if (p.actionType === 'next_agenda' || p.actionType === 'next_q') {
+            aHtml += `<button type="button" class="st-ad-btn primary" id="st-ad-next-step">${escH(p.ctaLabel || '→ Câu tiếp theo')}</button>`;
+          } else if (p.hasNextSkill) {
+            aHtml += `<button type="button" class="st-ad-btn primary" id="st-ad-next-skill">⏭ Qua mục tiếp</button>`;
+          }
+          aHtml += `<button type="button" class="st-ad-btn" id="st-ad-more-twin">↻ Thêm câu đổi số</button>`
+            + `<button type="button" class="st-ad-btn" id="st-ad-dismiss">Đóng</button>`;
         } else if (wr) {
           aHtml += `<span class="st-ad-msg">🛠 <strong>${escH(dispName)}</strong> vừa làm chưa đúng${wr.qLabel ? ' (' + escH(wr.qLabel) + ')' : ''}:</span>`
             + `<button type="button" class="st-ad-btn primary" id="st-ad-rem-twin">↻ Sinh câu tương tự đổi số</button>`
@@ -30350,6 +30639,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
         abar.innerHTML = aHtml;
         pgc.appendChild(abar);
+        const adCancelAuto = document.getElementById('st-ad-cancel-auto');
+        if (adCancelAuto) adCancelAuto.onclick = () => applyAdaptiveAction('cancel_auto', stuId);
+        const adNextCase = document.getElementById('st-ad-next-case');
+        if (adNextCase) adNextCase.onclick = () => applyAdaptiveAction('next_case', stuId);
+        const adNextCasePrac = document.getElementById('st-ad-next-case-prac');
+        if (adNextCasePrac) adNextCasePrac.onclick = () => applyAdaptiveAction('next_case_prac', stuId);
+        const adNextStep = document.getElementById('st-ad-next-step');
+        if (adNextStep && p) adNextStep.onclick = () => applyAdaptiveAction(p.actionType, stuId);
         const adNextTier = document.getElementById('st-ad-next-tier');
         if (adNextTier) adNextTier.onclick = () => applyAdaptiveAction('next_tier', stuId);
         const adNextSkill = document.getElementById('st-ad-next-skill');
@@ -30389,9 +30686,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         </div>
         <div class="${stuCls}" id="st-dock-stu">${stuTxt}</div>
         <div class="st-dock-grp">
+          <button type="button" class="st-dock-btn${ST.autoAdvance ? ' on' : ''}" id="st-auto-adv" title="Bật/tắt tự động chuyển sang câu hoặc dạng tiếp theo sau 2 giây khi học sinh làm đúng">⚡ ${ST.autoAdvance ? 'Đang tự chuyển' : 'Tự chuyển'}</button>
           <button type="button" class="st-mini-sq" id="st-dock-prev"${prevDis ? ' disabled' : ''} title="Câu trước (←)">‹</button>
           <span class="st-dock-cnt" id="st-dock-cnt">${escH(cntTxt)}</span>
-          <button type="button" class="st-next-btn" id="st-dock-next"${nextDis ? ' disabled' : ''} title="Chuyển sang câu tiếp theo (→)">${inAgPos && !ag.hasNext ? 'Xong buổi' : 'Câu tiếp →'}</button>
+          <button type="button" class="st-next-btn" id="st-dock-next"${nextDis ? ' disabled' : ''} title="${escH(nextBtnTitle)}">${escH(nextBtnTxt)}</button>
         </div>
       `;
 
@@ -30489,14 +30787,28 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (dZoomPg && window.SATTEST && SATTEST.openCbImgModal) {
         dZoomPg.onclick = () => SATTEST.openCbImgModal('pg/' + q.page + '.webp', `Haese MYP 5 · Trang ${q.page}`);
       }
+      const autoAdvBtn = document.getElementById('st-auto-adv');
+      if (autoAdvBtn) autoAdvBtn.onclick = () => {
+        ST.autoAdvance = !ST.autoAdvance;
+        if (!ST.autoAdvance) cancelAutoAdvance();
+        try { localStorage.setItem('myp5_st_auto_adv', ST.autoAdvance ? '1' : '0'); } catch (_) {}
+        pushLiveFocus({ force: true });
+        renderUi();
+        showToast(ST.autoAdvance ? '⚡ Đã bật Tự chuyển sau 2 giây khi HS làm đúng' : '⏸ Đã tắt Tự chuyển — Thầy tự bấm chuyển câu');
+      };
       const dPrev = document.getElementById('st-dock-prev');
-      if (dPrev) dPrev.onclick = () => { if (inAgPos) stepAgenda(-1); else if (prPrev) prPrev.click(); };
+      if (dPrev) dPrev.onclick = () => { cancelAutoAdvance(); if (inAgPos) stepAgenda(-1); else if (prPrev) prPrev.click(); };
       const dNext = document.getElementById('st-dock-next');
       if (dNext) dNext.onclick = () => {
+        cancelAutoAdvance();
         if (inAgPos) {
-          if (!stepAgenda(1)) showToast(`🎉 Đã đi qua toàn bộ ${ag.refs.length}/${ag.refs.length} câu trong Giáo án!`);
-        } else if (prNext) {
+          if (ag.hasNext) stepAgenda(1);
+          else if (natNext) openNaturalTarget(natNext, ST.adaptiveIncludeLearn ? 'learn' : 'practise');
+          else showToast(`🎉 Đã đi qua toàn bộ ${ag.refs.length}/${ag.refs.length} câu trong Giáo án!`);
+        } else if (prNext && !prNext.disabled) {
           prNext.click();
+        } else if (natNext) {
+          openNaturalTarget(natNext, ST.adaptiveIncludeLearn ? 'learn' : 'practise');
         }
       };
     }
@@ -32250,6 +32562,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     /* ---- Navigation Helpers ---- */
     function openLiveAtQuestion(qRef, stuId, opts) {
       opts = opts || {};
+      cancelAutoAdvance();
       if (!window.SATTEST || !qRef) return;
       if (Array.isArray(opts.agendaRefs) && opts.agendaRefs.length) {
         ST.savedAgenda = null;
@@ -32713,7 +33026,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               showToast(`🙋 ${shortStuName(getStuObj(curStu).full_name, curStu)} báo đã xem xong — sẵn sàng sang bước tiếp!`);
             } else if (msg.type === 'stu_adaptive_act') {
               ST.stuConnected = true;
-              applyAdaptiveAction(msg.act, curStu);
+              applyAdaptiveAction(msg.act || msg.action, curStu);
             } else if (msg.type === 'stu_help') {
               ST.stuConnected = true;
               ST.lastHelp = { stuId: curStu, qRef: msg.qRef || ST.focus.qRef, at: Date.now() };

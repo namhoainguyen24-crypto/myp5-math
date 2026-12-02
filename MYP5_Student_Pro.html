@@ -26839,23 +26839,32 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         </div>`;
 
         const ap = (!isLearn && q && lv.adaptivePrompt && lv.adaptivePrompt.caseKey === (tid + ':' + scode + ':' + (lv.caseIdx || 0))) ? lv.adaptivePrompt : null;
-        const adaptBannerHtml = ap ? (lv.adaptiveMode === 'student'
-          ? `<div class="spro-adapt-card" id="spro-adapt-card">
-              <div class="spro-adapt-hd">🎉 Tuyệt vời! Bạn đã đúng ${ap.count}/${ap.threshold} câu ${escH(ap.tierLabel)} — chọn bước tiếp:</div>
+        const adaptBannerHtml = ap ? (() => {
+          const hdTxt = ap.headline || `🎉 Tuyệt vời! Bạn đã đúng ${ap.count}/${ap.threshold} câu ${ap.tierLabel || ''}!`;
+          const autoSub = ap.autoAdv && ap.nextTargetLabel
+            ? `<div style="font-size:12px;font-weight:700;color:#0f766e">⚡ Đang tự động chuyển sang ${escH(ap.nextTargetLabel)}...</div>`
+            : '';
+          if (lv.adaptiveMode === 'student') {
+            return `<div class="spro-adapt-card" id="spro-adapt-card">
+              <div class="spro-adapt-hd">✨ ${escH(hdTxt)}</div>
+              ${autoSub}
               <div class="spro-adapt-acts">
+                ${(ap.actionType === 'next_case' && ap.nextTargetLabel) ? `<button type="button" class="spro-adapt-btn pri" data-spro-adapt="next_case">${escH(ap.ctaLabel || ('⏭ Sang ' + ap.nextTargetLabel))}</button>` : ''}
                 ${ap.hasNextTier ? `<button type="button" class="spro-adapt-btn grn" data-spro-adapt="next_tier">⬆ Thử sức mức ${escH(ap.nextTierLabel)}</button>` : ''}
-                ${ap.hasNextSkill ? `<button type="button" class="spro-adapt-btn pri" data-spro-adapt="next_skill">⏭ Qua mục ${escH(ap.nextSkillName)}</button>` : ''}
+                ${(ap.actionType === 'next_agenda' || ap.actionType === 'next_q') ? `<button type="button" class="spro-adapt-btn pri" data-spro-adapt="${escH(ap.actionType)}">${escH(ap.ctaLabel || '→ Sang bước tiếp')}</button>` : ''}
+                ${(!ap.actionType && ap.hasNextSkill) ? `<button type="button" class="spro-adapt-btn pri" data-spro-adapt="next_skill">⏭ Qua mục ${escH(ap.nextSkillName)}</button>` : ''}
                 <button type="button" class="spro-adapt-btn purp" data-spro-adapt="more_twin">↻ Làm thêm 1 câu đổi số</button>
               </div>
-            </div>`
-          : `<div class="spro-adapt-card" id="spro-adapt-card">
-              <div class="spro-adapt-hd">🎉 Tuyệt vời! Bạn đã đúng ${ap.count}/${ap.threshold} câu ${escH(ap.tierLabel)}!</div>
-              <div style="font-size:12px">Đang chờ Thầy chọn mở ${ap.hasNextTier ? `mức ${escH(ap.nextTierLabel)}` : (ap.hasNextSkill ? `mục ${escH(ap.nextSkillName)}` : 'bước tiếp theo')}...</div>
-              <div class="spro-adapt-acts">
-                <button type="button" class="spro-adapt-btn" data-spro-adapt="ping_ready">✋ Báo Thầy em sẵn sàng</button>
-              </div>
-            </div>`)
-          : '';
+            </div>`;
+          }
+          return `<div class="spro-adapt-card" id="spro-adapt-card">
+            <div class="spro-adapt-hd">✨ ${escH(hdTxt)}</div>
+            ${autoSub || `<div style="font-size:12px">Đang chờ Thầy chọn mở ${ap.nextTargetLabel ? escH(ap.nextTargetLabel) : (ap.hasNextTier ? `mức ${escH(ap.nextTierLabel)}` : (ap.hasNextSkill ? `mục ${escH(ap.nextSkillName)}` : 'bước tiếp theo'))}...</div>`}
+            <div class="spro-adapt-acts">
+              <button type="button" class="spro-adapt-btn" data-spro-adapt="ping_ready">✋ Báo Thầy em sẵn sàng</button>
+            </div>
+          </div>`;
+        })() : '';
 
         const mainCard = (!isLearn && q && (SUI.localPeek === 'learn' || SUI.localPeek === 'example'))
           ? `<div class="spro-peek-banner" id="spro-peek-banner">
