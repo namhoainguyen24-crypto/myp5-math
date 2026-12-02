@@ -4749,82 +4749,88 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .st-leg-d.is-fix { background: #f59e0b; }
     .st-leg-d.is-new { background: #2563eb; }
 
-    /* Agenda Step Cards & Question Chips on Left Column */
-    .prep-left-list { gap: 6px !important; }
+    /* Agenda Step Cards & Compact Pastel Beads on Left Column */
+    .prep-left-list { gap: 4px !important; }
     .st-lchap-sep {
       display: flex; align-items: center; gap: 5px;
-      padding: 2px 4px 0; margin-top: 2px;
-      font: 700 10.5px/1.2 var(--font, system-ui, sans-serif); color: #64748b;
+      padding: 2px 2px 0; margin-top: 2px;
+      font: 700 10px/1.2 var(--font, system-ui, sans-serif); color: #64748b;
       letter-spacing: .01em;
     }
     .st-lchap-sep:first-child { margin-top: 0; }
     .st-lchap-sep span {
-      padding: 1px 5px; border-radius: 5px; background: #e2e8f0; color: #334155; font-weight: 800;
+      padding: 1px 5px; border-radius: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; font-weight: 800;
     }
     .st-lrow {
-      display: flex; flex-direction: column; gap: 6px;
-      padding: 8px 10px; border-radius: 10px;
+      display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 4px 6px;
+      padding: 5px 8px; border-radius: 8px;
       background: #ffffff; border: 1px solid #e2e8f0;
-      border-left: 3px solid #3b82f6;
+      border-left: 2.5px solid #60a5fa;
       transition: border-color .14s, box-shadow .14s;
     }
-    .st-lrow.has-fix { border-left-color: #ef4444; }
-    .st-lrow:hover { border-color: #cbd5e1; border-left-color: #2563eb; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
-    .st-lrow.has-fix:hover { border-left-color: #dc2626; }
+    .st-lrow.has-fix { border-left-color: #f87171; }
+    .st-lrow:hover { border-color: #cbd5e1; border-left-color: #3b82f6; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
+    .st-lrow.has-fix:hover { border-left-color: #ef4444; }
     .st-lrow-hd {
-      display: flex; align-items: center; gap: 6px; min-width: 0;
+      display: inline-flex; align-items: center; gap: 5px; flex: 1 1 135px; min-width: 0;
     }
     .st-lrow-num {
-      flex: none; width: 19px; height: 19px; border-radius: 999px;
+      flex: none; width: 17px; height: 17px; border-radius: 999px;
       background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8;
-      font: 800 10.5px/1 var(--font, system-ui, sans-serif);
+      font: 800 10px/1 var(--font, system-ui, sans-serif);
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .st-lrow.has-fix .st-lrow-num { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .st-lrow.has-fix .st-lrow-num { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
     .st-lrow-ttl {
       flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      font: 700 12px/1.25 var(--font, system-ui, sans-serif); color: #0f172a;
+      font: 600 11.5px/1.2 var(--font, system-ui, sans-serif); color: #334155;
     }
-    .st-lrow-meta {
-      flex: none; display: inline-flex; align-items: center; gap: 5px;
-      font: 600 10.5px/1 var(--font, system-ui, sans-serif); color: #64748b; white-space: nowrap;
+    .st-lrow-acts {
+      flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 1px;
+      opacity: .55; transition: opacity .12s;
     }
-    .st-lrow-meta .is-fix {
-      font-style: normal; padding: 1px 5px; border-radius: 5px;
-      background: #fef2f2; color: #b91c1c; font-weight: 700;
-    }
-    .st-lrow-acts { flex: none; display: inline-flex; align-items: center; gap: 2px; }
+    .st-lrow:hover .st-lrow-acts, .st-lrow:focus-within .st-lrow-acts { opacity: 1; }
     .st-lrow-mv {
-      width: 20px; height: 20px; border-radius: 5px; border: 1px solid transparent;
-      background: transparent; color: #64748b; font: 700 11px/1 var(--font, system-ui, sans-serif);
+      width: 18px; height: 18px; border-radius: 4px; border: 1px solid transparent;
+      background: transparent; color: #64748b; font: 700 10.5px/1 var(--font, system-ui, sans-serif);
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;
     }
     .st-lrow-mv:hover:not(:disabled) { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
-    .st-lrow-mv:disabled { opacity: .28; cursor: default; }
-    .st-lrow .prep-grp-rm { width: 20px; height: 20px; font-size: 13px; margin-left: 1px !important; }
+    .st-lrow-mv:disabled { opacity: .25; cursor: default; }
+    .st-lrow .prep-grp-rm { width: 18px !important; height: 18px !important; font-size: 12px !important; margin-left: 0 !important; }
     .st-lrow-chips {
-      display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding-left: 25px;
+      display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; flex: 0 1 auto;
     }
     .st-agenda-chip {
-      display: inline-flex; align-items: stretch; border-radius: 8px; overflow: hidden;
-      border: 1px solid #cbd5e1; background: #f8fafc; font: 700 11.5px/1.1 var(--font, system-ui, sans-serif);
+      position: relative; display: inline-flex; align-items: center; height: 21px; min-width: 24px;
+      border-radius: 999px; overflow: visible;
+      border: 1px solid #cbd5e1; background: #f8fafc; font: 700 10.5px/1 var(--font, system-ui, sans-serif);
       cursor: grab; transition: transform .12s, box-shadow .12s;
     }
-    .st-agenda-chip:hover { box-shadow: 0 2px 6px rgba(15,23,42,.08); transform: translateY(-1px); }
-    .st-agenda-chip.is-plan-todo { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
-    .st-agenda-chip.is-red { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
-    .st-agenda-chip.is-grn { background: #ecfdf5; border-color: #86efac; color: #047857; }
+    .st-agenda-chip:hover { box-shadow: 0 2px 6px rgba(15,23,42,.10); transform: translateY(-1px); z-index: 2; }
+    .st-agenda-chip.is-plan-todo { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .st-agenda-chip.is-red { background: #fef2f2; border-color: #fca5a5; color: #dc2626; }
+    .st-agenda-chip.is-grn { background: #ecfdf5; border-color: #86efac; color: #15803d; }
     .st-agenda-chip.is-ylw { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
     .st-agenda-go {
-      border: 0; background: transparent; color: inherit; font: inherit; padding: 4px 6px 4px 8px;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+      border: 0; background: transparent; color: inherit; font: inherit; padding: 0 6px; height: 100%;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 1.5px; white-space: nowrap;
     }
-    .st-agenda-go em { font-style: normal; font-weight: 600; opacity: .88; font-size: 10.5px; }
+    .st-agenda-go .st-bd-st { font-size: 8px; font-weight: 800; line-height: 1; opacity: .9; }
     .st-agenda-rm {
-      border: 0; border-left: 1px solid rgba(15,23,42,.1); background: rgba(255,255,255,.55);
-      color: #64748b; font: 700 12px/1 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif); padding: 0 6px; cursor: pointer;
+      position: absolute; top: -5px; right: -5px; width: 13px; height: 13px; border-radius: 999px;
+      border: 1px solid #cbd5e1; background: #ffffff; color: #64748b;
+      font: 800 9px/11px var(--font, system-ui, sans-serif); padding: 0; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .12s, background-color .12s, color .12s;
+      box-shadow: 0 1px 3px rgba(15,23,42,.16);
     }
-    .st-agenda-rm:hover { background: #fee2e2; color: #dc2626; }
+    .st-agenda-chip:hover .st-agenda-rm,
+    .st-agenda-chip:focus-within .st-agenda-rm { opacity: 1; pointer-events: auto; }
+    .st-agenda-rm:hover { background: #fee2e2; border-color: #fca5a5; color: #dc2626; }
+    @media (hover: none) {
+      .st-agenda-rm { opacity: .9; pointer-events: auto; }
+    }
 
     /* Textbook Part Code Beads on Right Column */
     .ses-qchips, .prep-tbl .pt-sr-dots { gap: 4px !important; }
@@ -20141,22 +20147,23 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               const cls = st === 'ok' ? (isYlw ? 'is-ylw' : 'is-grn') : st === 'miss' ? 'is-red' : 'is-plan-todo';
               const cCode = codeOfQ(q, q._topic, q.n);
               const pLbl = pLblOf(q, kZero + 1);
-              const stTag = st === 'ok' ? (isYlw ? ` · ${inf.attemptsToCorrect}L` : ' · ✓') : st === 'miss' ? (inf.usedAnswer ? ' · ĐA' : ' · Sai') : '';
-              return `<span class="st-agenda-chip ${cls}" data-plan-rmdrag="${escH(JSON.stringify([r]))}" data-qref="${escH(r)}" data-qctx="🏫 Giáo án hôm nay (${escH(cCode)}) · Bấm tên để dạy ngay · Bấm × để gỡ"><button type="button" class="st-agenda-go" data-st-open-q="${escH(r)}" title="Mở dạy Live ngay câu ${escH(cCode)}"><b>${escH(pLbl)}</b>${stTag ? `<em>${escH(stTag)}</em>` : ''}</button><button type="button" class="st-agenda-rm" data-plan-rm="${escH(r)}" aria-label="Gỡ câu ${escH(cCode)}" title="Gỡ khỏi giáo án">×</button></span>`;
+              const stSym = st === 'ok' ? (isYlw ? String(inf.attemptsToCorrect) : '✓') : st === 'miss' ? (inf.usedAnswer ? '👁' : '✕') : '';
+              const stDesc = st === 'ok' ? (isYlw ? `Đúng (${inf.attemptsToCorrect} lần)` : 'Đúng L1') : st === 'miss' ? (inf.usedAnswer ? 'Đã xem đáp án' : 'Làm sai') : 'Chưa làm';
+              return `<span class="st-agenda-chip ${cls}" data-plan-rmdrag="${escH(JSON.stringify([r]))}" data-qref="${escH(r)}" data-qctx="🏫 Giáo án hôm nay (${escH(cCode)} · ${escH(stDesc)}) · Bấm mở Live · Rê xem đề"><button type="button" class="st-agenda-go" data-st-open-q="${escH(r)}" title="Mở dạy Live ngay câu ${escH(cCode)} (${escH(stDesc)})"><b>${escH(pLbl)}</b>${stSym ? `<sup class="st-bd-st">${escH(stSym)}</sup>` : ''}</button><button type="button" class="st-agenda-rm" data-plan-rm="${escH(r)}" aria-label="Gỡ câu ${escH(cCode)}" title="Gỡ câu ${escH(cCode)} khỏi giáo án">×</button></span>`;
             }).join('');
+            const rowTip = `${g.tag}${g.title ? ' · ' + g.title : ''} (${g.items.length} câu${fixCntG ? ' · ' + fixCntG + ' chữa' : ''}${pgTagG ? ' · ' + pgTagG : ''})`;
             return `${chapSepHtml}<div class="st-lrow${fixCntG ? ' has-fix' : ''}" data-plan-rmdrag="${escH(JSON.stringify(gRefs))}" data-grefs="${escH(JSON.stringify(gRefs))}">
-              <div class="st-lrow-hd">
+              <div class="st-lrow-hd" title="${escH(rowTip)}">
                 <span class="st-lrow-num">${gIdx + 1}</span>
                 <span class="plan-code-tag">${escH(g.tag)}</span>
-                ${g.title ? `<span class="st-lrow-ttl" title="${escH(g.title)}">${M(g.title)}</span>` : ''}
-                <span class="st-lrow-meta">${fixCntG ? `<em class="is-fix">${fixCntG} chữa</em>` : ''}<span>${g.items.length} câu</span>${pgTagG ? `<span>${escH(pgTagG)}</span>` : ''}</span>
-                <div class="st-lrow-acts">
-                  <button type="button" class="st-lrow-mv" data-st-movegrp="${gIdx}:-1"${gIdx === 0 ? ' disabled' : ''} aria-label="Đưa lên trước" title="Đưa lên trước">↑</button>
-                  <button type="button" class="st-lrow-mv" data-st-movegrp="${gIdx}:1"${gIdx === cwGroups.length - 1 ? ' disabled' : ''} aria-label="Đưa xuống sau" title="Đưa xuống sau">↓</button>
-                  <button type="button" class="hw-bsk-rm prep-grp-rm" data-plan-rmgrp="${escH(JSON.stringify(gRefs))}" aria-label="Gỡ mục" title="Gỡ cả mục này (${g.items.length} câu)">×</button>
-                </div>
+                ${g.title ? `<span class="st-lrow-ttl">${M(g.title)}</span>` : ''}
               </div>
               <div class="st-lrow-chips">${beadsHtml}</div>
+              <div class="st-lrow-acts">
+                <button type="button" class="st-lrow-mv" data-st-movegrp="${gIdx}:-1"${gIdx === 0 ? ' disabled' : ''} aria-label="Đưa lên trước" title="Đưa lên trước">↑</button>
+                <button type="button" class="st-lrow-mv" data-st-movegrp="${gIdx}:1"${gIdx === cwGroups.length - 1 ? ' disabled' : ''} aria-label="Đưa xuống sau" title="Đưa xuống sau">↓</button>
+                <button type="button" class="hw-bsk-rm prep-grp-rm" data-plan-rmgrp="${escH(JSON.stringify(gRefs))}" aria-label="Gỡ mục" title="Gỡ cả mục này (${g.items.length} câu)">×</button>
+              </div>
             </div>`;
           }).join('')}</div><div class="prep-left-more">+ Kéo bài từ phải vào đây · ↑/↓ đổi thứ tự dạy · Kéo ngược ra để bỏ</div>`
         : `<div class="prep-left-empty">
