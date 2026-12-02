@@ -5447,22 +5447,122 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .qhp-ans .katex, .qhp-ans .katex * { margin-right: 0 !important; }
     .qhp-ans .katex span { font-family: revert !important; color: inherit !important; }
 
-    /* Ultra-Fast Question Picker + Always-Visible Drop Dock in Tiến độ & Kho */
+    /* Never show legacy bottom-right Kéo thả floating dock or duplicate tv-float-bar */
+    #hw-float-dock-wrap, .tv-float-bar { display: none !important; }
+
+    /* Compact Header Demo Dropdown */
+    .st-demo-dd { position: relative; display: inline-block; }
+    .st-demo-dd > summary { list-style: none; cursor: pointer; user-select: none; }
+    .st-demo-dd > summary::-webkit-details-marker { display: none; }
+    .st-demo-menu {
+      position: absolute; right: 0; top: calc(100% + 6px); z-index: 120;
+      min-width: 185px; padding: 6px; border-radius: 12px; background: #ffffff;
+      border: 1px solid #cbd5e1; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .st-demo-menu .btn { width: 100%; justify-content: flex-start; text-align: left; border-radius: 8px !important; }
+
+    /* Pastel Textbook-Code Beads & Action Pills in Tiến độ & Kho */
+    .pt-circle.st-mx-bead {
+      position: relative; width: auto !important; min-width: 24px !important; height: 22px !important;
+      padding: 0 5px !important; border-radius: 6px !important;
+      font: 700 10.5px/1 var(--font, system-ui, sans-serif) !important;
+      border: 1px solid #cbd5e1 !important; background: #ffffff !important; color: #334155 !important;
+      display: inline-flex; align-items: center; justify-content: center; gap: 1px;
+    }
+    .pt-circle.st-mx-bead.is-grn { background: #ecfdf5 !important; border-color: #86efac !important; color: #166534 !important; }
+    .pt-circle.st-mx-bead.is-ylw { background: #fffbeb !important; border-color: #fcd34d !important; color: #92400e !important; }
+    .pt-circle.st-mx-bead.is-red { background: #fef2f2 !important; border-color: #fca5a5 !important; color: #991b1b !important; }
+    .pt-circle.st-mx-bead .st-bd-st {
+      font-size: 8px; line-height: 1; font-weight: 800; margin-left: 1px; vertical-align: super; opacity: 0.9;
+    }
+    .pt-circle.st-mx-bead.in-hw { box-shadow: 0 0 0 2px #7c3aed !important; }
+    .pt-circle.st-mx-bead.in-cw,
+    [data-tv-curtab="skills"] [data-pt-jump].is-in-today {
+      box-shadow: 0 0 0 2px #2563eb !important; border-color: #2563eb !important; font-weight: 800 !important;
+    }
+    [data-tv-curtab="skills"] [data-pt-jump].is-todo.is-in-today {
+      background: #eff6ff !important; color: #1d4ed8 !important;
+    }
+    .pt-act-btn.is-today-add {
+      background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 700;
+    }
+    .pt-act-btn.is-today-add:hover { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .pt-act-btn.is-hw-sm {
+      background: #f5f3ff; border-color: #c4b5fd; color: #6d28d9; font-weight: 700;
+    }
+    .pt-act-btn.is-hw-sm:hover { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
+
+    /* Bank Question Stem, Answer & + Hôm nay Button */
+    .st-bank-code { font: 700 12px/1.2 var(--font, system-ui, sans-serif); color: #0f172a; white-space: nowrap; }
+    .st-bank-pg { font: 500 10.5px/1.2 var(--font, system-ui, sans-serif); color: #64748b; margin-top: 2px; }
+    .st-bank-stem {
+      max-width: 420px; max-height: 62px; overflow: hidden;
+      font: 500 12.5px/1.38 var(--font, system-ui, sans-serif); color: #0f172a;
+    }
+    .st-bank-stem .qbox { display: block; margin: 0; }
+    .st-bank-stem .ostm { margin: 0; }
+    .st-bank-stem .oeq { margin: 3px 0 0; padding: 3px 8px; border-radius: 7px; font-size: 12px; display: inline-flex; flex-wrap: wrap; gap: 6px; }
+    .st-bank-ans { max-width: 190px; font-weight: 600; color: #0f172a; word-break: break-word; }
+    .st-bank-ans .katex, .st-bank-ans .katex * { margin-right: 0 !important; }
+    .st-bank-td-btn {
+      border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 999px;
+      padding: 4px 10px; font: 700 11px/1.2 var(--font, system-ui, sans-serif); cursor: pointer; white-space: nowrap;
+      transition: background-color .12s, border-color .12s, color .12s;
+    }
+    .st-bank-td-btn:hover { background: #dbeafe; border-color: #3b82f6; }
+    .st-bank-td-btn.on { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    [data-tv-curtab="skills"] .tv-section,
+    [data-tv-curtab="bank"] .tv-section { padding-bottom: 76px !important; }
+
+    /* BTVN Tracker-First Top Bar */
+    .st-hw-top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .st-hw-flts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Quyền HS Compact 25-Chapter Grid */
+    .st-vis-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px;
+    }
+    .st-vis-card {
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 9px 10px;
+      display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, box-shadow .15s;
+    }
+    .st-vis-card.is-hidden-topic { background: #f8fafc; border-color: #e2e8f0; opacity: 0.72; }
+    .st-vis-card.is-open { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14); }
+    .st-vis-ctop { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .st-vis-cnm {
+      font: 700 12.5px/1.25 var(--font, system-ui, sans-serif); color: #0f172a;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 30px;
+    }
+    .st-vis-cft { display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 600 11px/1.2 var(--font, system-ui, sans-serif); color: #64748b; }
+    .st-vis-det-btn {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 999px;
+      padding: 2px 8px; font: 600 10.5px/1.2 var(--font, system-ui, sans-serif); cursor: pointer;
+    }
+    .st-vis-det-btn:hover, .st-vis-card.is-open .st-vis-det-btn { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .tv-topic-card.is-vis-detail { margin-top: 10px; border-color: #2563eb; }
+
+    /* Ultra-Fast Question Picker + Always-Visible Drop Dock in Tiến độ & Kho (1-Row Compact) */
     #st-mx-pick-bar[hidden] { display: none !important; }
     #st-mx-pick-bar {
-      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 145;
-      display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 145;
+      display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
       background: rgba(15, 23, 42, 0.95); color: #ffffff;
       border: 1px solid rgba(148, 163, 184, 0.35);
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28); backdrop-filter: blur(8px);
-      max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28); backdrop-filter: blur(8px);
+      max-width: calc(100vw - 24px); flex-wrap: nowrap; white-space: nowrap; justify-content: center;
       font: 600 11.5px/1.2 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
     }
-    .st-mxp-grp { display: inline-flex; align-items: center; gap: 4px; }
-    .st-mxp-sep { width: 1px; height: 18px; background: rgba(148, 163, 184, 0.3); margin: 0 2px; }
+    .st-mxp-grp { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+    .st-mxp-grp[hidden], .st-mxp-btn[hidden] { display: none !important; }
+    .st-mxp-sep { width: 1px; height: 18px; background: rgba(148, 163, 184, 0.3); margin: 0 2px; flex: none; }
+    .st-mxp-lbl { font: 600 11px/1.2 var(--font, system-ui, sans-serif); color: #cbd5e1; padding: 0 4px; white-space: nowrap; }
     .st-mxp-btn {
       border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0; border-radius: 999px; padding: 5px 10px; cursor: pointer;
+      color: #e2e8f0; border-radius: 999px; padding: 4px 9px; cursor: pointer;
       font: 700 11px/1.2 var(--font, system-ui, sans-serif); white-space: nowrap;
       transition: background-color .12s, border-color .12s, color .12s;
     }
@@ -5472,7 +5572,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .st-mxp-btn.on.is-hw { background: #7c3aed; border-color: #c084fc; color: #ffffff; }
     .st-mxp-drop {
       border: 1px dashed rgba(148, 163, 184, 0.55); background: rgba(255, 255, 255, 0.09);
-      color: #f8fafc; border-radius: 999px; padding: 5px 11px; cursor: pointer;
+      color: #f8fafc; border-radius: 999px; padding: 4px 10px; cursor: pointer;
       font: 700 11px/1.2 var(--font, system-ui, sans-serif); white-space: nowrap;
       transition: transform .12s, background-color .12s, border-color .12s;
     }
@@ -5480,11 +5580,6 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .st-mxp-drop.is-hw { border-color: rgba(192, 132, 252, 0.7); background: rgba(124, 58, 237, 0.25); }
     .st-mxp-drop.is-over { transform: scale(1.06); background: #2563eb !important; border-style: solid !important; border-color: #93c5fd !important; }
     .st-mxp-drop.is-hw.is-over { background: #7c3aed !important; border-color: #d8b4fe !important; }
-    [data-tv-curtab="skills"] [data-pt-jump].is-in-today {
-      box-shadow: 0 0 0 2px #2563eb !important; background: #eff6ff !important;
-      border-color: #2563eb !important; color: #1d4ed8 !important; font-weight: 800 !important;
-    }
-    body.st-mx-in-skills #hw-float-dock-wrap { display: none !important; }
     body.st-mx-pick-today [data-tv-curtab="skills"] [data-pt-jump],
     body.st-mx-pick-hw [data-tv-curtab="skills"] [data-pt-jump] {
       cursor: cell !important;
@@ -7608,9 +7703,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const p = getProfile();
     const sId = studentId || p.student_id || '_all';
     const dStr = (dateISO && /^\d{4}-\d{2}-\d{2}$/.test(dateISO)) ? dateISO : todayISO();
+    const isDemoStu = !!(sId && st.students && st.students[sId] && st.students[sId].is_demo);
     const list = (st.assignments || []).filter((h) => h && !h.archived && h.kind === 'in_class');
     return list.find((h) => h.is_lesson_plan && (h.session_date || h.due_date) === dStr && (h.target_student === sId || (sId === '_all' && h.target_student === '_all')))
-      || list.find((h) => (h.session_date || h.due_date) === dStr && (h.target_student === sId || h.target_student === '_all') && !h.is_demo)
+      || list.find((h) => (h.session_date || h.due_date) === dStr && (h.target_student === sId || (!isDemoStu && h.target_student === '_all')) && !h.is_demo)
       || null;
   }
 
@@ -7706,11 +7802,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     });
 
     const todayStrNow = todayISO();
+    const isDemoStu = !!(sId && st.students && st.students[sId] && st.students[sId].is_demo);
     const planCountByDate = {};
-    (st.assignments || []).filter((h) => h && !h.archived && h.kind === 'in_class' && (!sId || sId === '_all' || h.target_student === '_all' || h.target_student === sId)).forEach((h) => {
+    (st.assignments || []).filter((h) => h && !h.archived && h.kind === 'in_class' && (!sId || sId === '_all' || h.target_student === sId || (!isDemoStu && h.target_student === '_all'))).forEach((h) => {
       const pd = h.session_date || h.due_date || '';
-      if (!pd) return;
-      if (h.is_demo && pd !== todayStrNow) return;
+      if (!pd || pd < todayStrNow) return;
+      if (h.is_demo && !isDemoStu) return;
       planCountByDate[pd] = (planCountByDate[pd] || 0) + (Array.isArray(h.q_refs) ? h.q_refs.length : 0);
     });
 
@@ -11963,7 +12060,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const stuLocked = !!(window.SAT_TRACK && SAT_TRACK.isStudentLockedMode());
     const cwPending = pendingCwList().length, cwb = $('#cwb');
     if (cwb) { cwb.textContent = cwPending; cwb.style.display = cwPending ? '' : 'none'; }
-    const allAsgCnt = window.SAT_TRACK ? SAT_TRACK.listAssignments('_all', true).length : 0;
+    const allAsgCnt = window.SAT_TRACK ? SAT_TRACK.listAssignments('_all', true).filter((h) => h && h.kind !== 'in_class').length : 0;
     const thb = $('#tch-hwb');
     if (thb) { thb.textContent = allAsgCnt; thb.style.display = allAsgCnt ? '' : 'none'; }
     const testBtn = document.querySelector('[data-v="tests"]');
@@ -22136,7 +22233,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     if (prevSeedStu !== stuId && !opts.isModal && !opts.filterTopic) {
       openChaps.clear();
       const activeCids = chapDataList.filter((c) => c.chOk > 0 || c.chMiss > 0).map((c) => c.tid);
-      if (activeCids.length) activeCids.forEach((cid) => openChaps.add(cid));
+      if (activeCids.length) openChaps.add(activeCids[activeCids.length - 1]);
       else if (chapDataList[0]) openChaps.add(chapDataList[0].tid);
       if (typeof tvState !== 'undefined' && tvState) tvState.mxSeededStu = stuId;
       else window.__mxSeededStu = stuId;
@@ -22187,7 +22284,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               const dotsHtml = pQs.map((q, k) => {
                 const st = stMap.stateOf(q, tid);
                 const inf = stMap.attInfoOf ? stMap.attInfoOf(q, tid) : { tries: 0, attemptsToCorrect: null };
-                const sym = st === 'ok' ? '✓' : st === 'miss' ? '✕' : String(k + 1);
+                const pLbl = (q && q._partLbl && q._partLbl.length <= 8) ? q._partLbl : String(k + 1);
+                const isYlw = st === 'ok' && inf.attemptsToCorrect && inf.attemptsToCorrect >= 2;
+                const beadCls = st === 'ok' ? (isYlw ? 'is-ylw' : 'is-grn') : st === 'miss' ? 'is-red' : 'is-todo';
+                const bdg = st === 'ok'
+                  ? `<sup class="st-bd-st">${isYlw ? inf.attemptsToCorrect : '✓'}</sup>`
+                  : st === 'miss'
+                    ? `<sup class="st-bd-st">${inf.usedAnswer ? '👁' : '✕'}</sup>`
+                    : '';
                 const qRef = q._ref || (tid + ':' + q.n);
                 const inHw = window.hwCartHas && window.hwCartHas(qRef);
                 const inCw = (window.cwCartHas && window.cwCartHas(qRef)) || assignedCwRefSet.has(qRef);
@@ -22197,7 +22301,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                     ? `✕ Làm sai (${inf.tries || 1} lần thử)`
                     : 'Chưa làm';
                 const refTxt = q.qid || q.title || ('Q' + (q.num || q.n));
-                return `<button type="button" class="pt-circle is-${st}${inHw ? ' in-hw' : ''}${inCw ? ' in-cw' : ''}" data-pt-jump="${escH(tid + ':' + scode + ':' + rowCi + ':' + q.n)}" data-qref="${escH(qRef)}" title="${escH(pat.code + ' · ' + pat.short + ' · Câu #' + (k + 1) + ' (' + refTxt + ') — ' + stTxt + ' (Bấm để mở · Kéo thả vào Trên lớp / BTVN)')}">${sym}</button>`;
+                return `<button type="button" class="pt-circle st-mx-bead ${beadCls}${inHw ? ' in-hw' : ''}${inCw ? ' in-cw' : ''}" data-pt-jump="${escH(tid + ':' + scode + ':' + rowCi + ':' + q.n)}" data-qref="${escH(qRef)}" title="${escH(pat.code + ' · ' + pat.short + ' · ' + refTxt + ' — ' + stTxt)}">${escH(pLbl)}${bdg}</button>`;
               }).join('');
 
               let evalBadge = '<span class="mx-eval-badge is-todo">○ Chưa làm</span>';
@@ -22236,7 +22340,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 title: `${allSolved ? 'Ôn lại' : 'BTVN'} · ${tid} ${pat.code}: ${pat.short} (${sugRefs.length} câu)`,
                 reason: sugText,
               };
-              const assignBtn = `<button type="button" class="pt-act-btn ${allSolved ? 'is-rev' : 'is-hw'} mx-assign-btn" data-mx-sug="${escH(JSON.stringify(payload))}">+ Giao thêm bài</button>`;
+              const todayAddBtn = `<button type="button" class="pt-act-btn is-today-add" data-mx-add-today="${escH(JSON.stringify(sugRefs))}" title="Đưa nhanh ${sugRefs.length} câu gợi ý vào Bài học hôm nay">+ Hôm nay</button>`;
+              const assignBtn = `<button type="button" class="pt-act-btn is-hw-sm mx-assign-btn" data-mx-sug="${escH(JSON.stringify(payload))}" title="${escH(sugText)}">+ BTVN</button>`;
               const drillBtn = pat.isMicro
                 ? `<button type="button" class="pt-act-btn is-drill mx-drill-btn" style="--pt:${pat.color};--pt-bg:${pat.bg};--pt-bd:${pat.bd};--pt-ink:${pat.ink}" data-mx-drill="${escH(tid + ':' + scode + ':' + pat.id)}" title="Sinh câu mới vô hạn cho dạng này">♾</button>`
                 : `<button type="button" class="pt-act-btn is-drill mx-drill-btn" style="--pt:${pat.color};--pt-bg:${pat.bg};--pt-bd:${pat.bd};--pt-ink:${pat.ink}" data-mx-try="${escH(tid + ':' + scode + ':' + rowCi)}" title="Mở bài mẫu & luyện nhanh mục này">♾</button>`;
@@ -22249,13 +22354,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 </td>
                 <td class="mx-col-dots"><div class="pt-sr-dots">${dotsHtml}</div></td>
                 <td class="mx-col-eval">${evalBadge}</td>
-                <td class="mx-col-sug">${escH(sugText)}</td>
-                <td class="mx-col-act"><div class="mx-act-grp">${assignBtn}${drillBtn}</div></td>
+                <td class="mx-col-act"><div class="mx-act-grp">${todayAddBtn}${assignBtn}${drillBtn}</div></td>
               </tr>`);
             });
             if (patRowsHtml.length) {
               if (caseStats.length > 1 && cs.title) {
-                tbodyRows.push(`<tr class="pt-mx-case-tr"><td colspan="5">${M(cs.title)}</td></tr>`);
+                tbodyRows.push(`<tr class="pt-mx-case-tr"><td colspan="4">${M(cs.title)}</td></tr>`);
               }
               tbodyRows.push(...patRowsHtml);
             }
@@ -22269,7 +22373,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               </div>
               <div style="overflow-x:auto">
                 <table class="pt-mx-tbl">
-                  <thead><tr><th>Dạng bài</th><th>Tiến độ từng câu</th><th>Đánh giá</th><th>Gợi ý</th><th style="text-align:right">Action</th></tr></thead>
+                  <thead><tr><th>Dạng bài</th><th>Tiến độ từng câu</th><th>Đánh giá</th><th style="text-align:right">Thao tác</th></tr></thead>
                   <tbody>${tbodyRows.join('')}</tbody>
                 </table>
               </div>
@@ -22301,12 +22405,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       </details>`);
     });
 
-    const mxDropsHtml = !opts.isModal
-      ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <button type="button" class="hw-drop-box is-cw-drop" data-mx-cwdrop="${escH(stuId)}" title="Kéo thả ô tròn vào đây để gom Bài thực hành trên lớp · Bấm để mở Giỏ Trên lớp"></button>
-          <button type="button" class="hw-drop-box" data-mx-drop="${escH(stuId)}" title="Kéo thả ô tròn vào đây để gom BTVN · Bấm để mở Giỏ BTVN"></button>
-        </div>`
-      : '';
+    const mxDropsHtml = '';
     const activeChCount = chapDataList.filter((c) => c.chOk > 0 || c.chMiss > 0).length;
     const weakChCount = chapDataList.filter((c) => c.chWeak > 0 || c.chMiss > 0).length;
     const doneTotal = totOk + totMiss;
@@ -22349,7 +22448,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }).join('')}</div>`
       : '';
     const detailHdHtml = (useFastGrid && chapterBlocks.length)
-      ? `<div class="st-mx-sec-hd"><span>📋 Chi tiết ${chapterBlocks.length} chương đang chọn (kéo thả ô tròn để chọn câu · bấm + Giao thêm bài)</span><button type="button" class="btn pill sm" data-mx-closeall="1">Thu gọn tất cả</button></div>`
+      ? `<div class="st-mx-sec-hd"><span>📋 Chi tiết chương đang chọn · rê xem đề, bấm chọn nhanh ở thanh đáy</span><button type="button" class="btn pill sm" data-mx-closeall="1">Thu gọn</button></div>`
       : '';
     const kpisHtml = useFastGrid
       ? `<div class="pt-mx-kpis">
@@ -22367,7 +22466,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const innerHtml = `<div class="pt-mx-hd">
         <div>
           <h2 style="margin:0;font-size:17px">${opts.isTeacherView && !opts.isModal ? '📊 Tổng quan Tiến độ 25 Chương' : '📊 Thống kê theo Dạng bài'}${` · <span style="color:#2563eb">${escH(stuName)}</span>`}</h2>
-          <p class="note" style="margin:2px 0 0">${useFastGrid ? 'Chương đang học tự mở sẵn bên dưới. Bấm vào bất kỳ ô chương nào trên lưới để xem hoặc đóng chi tiết.' : 'Bấm từng Chương để mở bảng đánh giá &amp; kéo thả ô tròn để chọn câu.'}</p>
+          <p class="note" style="margin:2px 0 0">${useFastGrid ? 'Bấm vào bất kỳ ô chương nào trên lưới để mở chi tiết (mở gọn 1 chương mỗi lần).' : 'Bấm từng Chương để mở bảng đánh giá &amp; kéo thả ô tròn để chọn câu.'}</p>
         </div>
         ${mxDropsHtml}
       </div>
@@ -22440,6 +22539,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     });
     const closeAllBtn = rootEl.querySelector('[data-mx-closeall]');
     if (closeAllBtn) closeAllBtn.onclick = () => { openChaps.clear(); window.__mxLastPicked = ''; refreshMxHost(); };
+    rootEl.querySelectorAll('[data-mx-add-today]').forEach((b) => {
+      b.onclick = () => {
+        let refs = [];
+        try { refs = JSON.parse(b.dataset.mxAddToday || '[]'); } catch (_) {}
+        if (Array.isArray(refs) && refs.length && typeof window.__MYP5_ADD_TODAY_REFS === 'function') {
+          window.__MYP5_ADD_TODAY_REFS(refs);
+          refreshMxHost();
+        }
+      };
+    });
     rootEl.querySelectorAll('.pt-mx-chap[data-mx-chap]').forEach((det) => {
       const tid = det.dataset.mxChap;
       const rightBox = det.querySelector('summary .pt-mx-chap-r');
@@ -23289,6 +23398,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     bankPt: '',
     hwPt: '',
     classRefs: new Set(),
+    hwComposerOpen: false,
+    hwKindFilter: 'homework',
+    visOpenChap: '',
     mxOpenChaps: new Set(),
     mxDomFilter: '',
     mxSeededStu: '',
@@ -23611,48 +23723,67 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const hiddenSkills = new Set(effTarget.hiddenSkills || []);
         const scopeStu = students.find((s) => s.student_id === tvState.scope);
 
+        const openVisTid = (tvState.visOpenChap && D.topics[tvState.visOpenChap]) ? tvState.visOpenChap : '';
         const topicCardsHtml = topicDisplayOrder.map((tid) => {
           const td = D.topics[tid];
           if (!td) return '';
           const codesInT = td.lessons.flatMap((l) => l.types);
           const visCnt = codesInT.filter((c) => !hiddenSkills.has(`${tid}:${c}`)).length;
           const tVisible = !hiddenTopics.has(tid);
-          const pills = codesInT.map((c) => {
-            const on = !hiddenSkills.has(`${tid}:${c}`);
-            const ty = td.types[c] || {};
-            const secLbl = sectionTagOf(tid, c);
-            return `<button type="button" class="tv-skill-pill ${on ? 'is-on' : 'is-off'}" data-tv-sk="${escH(tid + ':' + c)}">
-              <b>${escH(secLbl)}</b><span>${M(ty.name || c)}</span><i>${on ? 'Đang mở' : 'Đang khóa'}</i>
-            </button>`;
-          }).join('');
-          const chName = (td.topic && td.topic.name) || td.name || (tid === 'C12' ? 'Chapter 12 · Quadratic equations' : tid === 'C20' ? 'Chapter 20 · Quadratic functions' : tid);
-          return `<div class="panel tv-topic-card ${tVisible ? '' : 'is-hidden-topic'}">
-            <div class="tv-tc-hd">
+          const rawNm = (td.topic && td.topic.name) || td.name || tid;
+          const chName = String(rawNm).replace(/^Chapter\s+\d+\s*[·:]\s*/i, '').trim() || rawNm;
+          const isVisOpen = openVisTid === tid;
+          return `<div class="st-vis-card ${tVisible ? '' : 'is-hidden-topic'}${isVisOpen ? ' is-open' : ''}">
+            <div class="st-vis-ctop">
               <label class="tv-sw">
                 <input type="checkbox" data-tv-top="${escH(tid)}" ${tVisible ? 'checked' : ''}>
                 <span class="tv-sw-track"></span>
-                <span><span class="sub-id">${escH(tid)}</span> <b>${escH(chName)}</b> <small class="note">(${visCnt}/${codesInT.length} mục đang mở)</small></span>
+                <span class="sub-id">${escH(tid)}</span>
               </label>
-              <div class="tv-tc-acts">
-                <button type="button" class="btn pill sm" data-tv-top-all="${escH(tid)}:1">Bật hết kỹ năng</button>
-                <button type="button" class="btn pill sm" data-tv-top-all="${escH(tid)}:0">Ẩn hết kỹ năng</button>
-              </div>
+              <button type="button" class="st-vis-det-btn" data-vis-pick="${escH(tid)}">${isVisOpen ? 'Đang mở ▴' : 'Chi tiết ▾'}</button>
             </div>
-            ${tVisible ? '' : '<p class="tv-hidden-warn">⚠ Toàn bộ chuyên đề này đang ẩn khỏi học sinh.</p>'}
-            <div class="tv-skill-grid">${pills}</div>
+            <div class="st-vis-cnm" title="${escH(rawNm)}">${escH(chName)}</div>
+            <div class="st-vis-cft"><span>${tVisible ? `${visCnt}/${codesInT.length} mục mở` : 'Đang ẩn cả chương'}</span></div>
           </div>`;
         }).join('');
 
-        bodyHtml = `<section class="tv-section">
-          <div class="panel tv-scope-bar">
-            <div>
-              <b>Phạm vi áp dụng: ${isStuScope ? escH(scopeStu ? scopeStu.full_name : tvState.scope) : 'Cả lớp (Mặc định chung)'}</b>
-              <p class="note" style="margin:2px 0 0">${isStuScope
-                ? (cfg.useCustom ? 'Đang dùng cấu hình hiển thị RIÊNG cho học sinh này.' : 'Đang kế thừa cấu hình Cả lớp. Bật tùy chọn bên phải hoặc đổi mục bất kỳ để tách riêng.')
-                : 'Mọi học sinh sẽ thấy đúng các mục được bật dưới đây (trừ học sinh có cấu hình riêng).'}</p>
+        let visDetailHtml = '';
+        if (openVisTid) {
+          const tdD = D.topics[openVisTid];
+          const codesD = tdD.lessons.flatMap((l) => l.types);
+          const visCntD = codesD.filter((c) => !hiddenSkills.has(`${openVisTid}:${c}`)).length;
+          const tVisD = !hiddenTopics.has(openVisTid);
+          const chNmD = (tdD.topic && tdD.topic.name) || tdD.name || openVisTid;
+          const pillsD = codesD.map((c) => {
+            const on = !hiddenSkills.has(`${openVisTid}:${c}`);
+            const ty = tdD.types[c] || {};
+            const secLbl = sectionTagOf(openVisTid, c);
+            return `<button type="button" class="tv-skill-pill ${on ? 'is-on' : 'is-off'}" data-tv-sk="${escH(openVisTid + ':' + c)}">
+              <b>${escH(secLbl)}</b><span>${M(ty.name || c)}</span><i>${on ? 'Đang mở' : 'Đang khóa'}</i>
+            </button>`;
+          }).join('');
+          visDetailHtml = `<div class="panel tv-topic-card is-vis-detail ${tVisD ? '' : 'is-hidden-topic'}">
+            <div class="tv-tc-hd">
+              <div><span class="sub-id">${escH(openVisTid)}</span> <b>${escH(chNmD)}</b> <small class="note">(${visCntD}/${codesD.length} mục đang mở)</small></div>
+              <div class="tv-tc-acts">
+                <button type="button" class="btn pill sm" data-tv-top-all="${escH(openVisTid)}:1">Bật hết kỹ năng</button>
+                <button type="button" class="btn pill sm" data-tv-top-all="${escH(openVisTid)}:0">Ẩn hết kỹ năng</button>
+                <button type="button" class="btn pill sm" data-vis-pick="">✕ Đóng</button>
+              </div>
             </div>
-            ${isStuScope ? `<label class="tv-sw"><input type="checkbox" id="tv-use-custom" ${cfg.useCustom ? 'checked' : ''}><span class="tv-sw-track"></span><b>Cấu hình riêng cho HS này</b></label>` : ''}
-          </div>
+            ${tVisD ? '' : '<p class="tv-hidden-warn">⚠ Toàn bộ chuyên đề này đang ẩn khỏi học sinh.</p>'}
+            <div class="tv-skill-grid">${pillsD}</div>
+          </div>`;
+        }
+
+        bodyHtml = `<section class="tv-section">
+          ${isStuScope ? `<div class="panel tv-scope-bar">
+            <div>
+              <b>Cài đặt riêng cho: ${escH(scopeStu ? scopeStu.full_name : tvState.scope)}</b>
+              <span class="note" style="margin-left:8px">${cfg.useCustom ? 'Đang dùng cấu hình riêng' : 'Đang dùng chung cấu hình Cả lớp'}</span>
+            </div>
+            <label class="tv-sw"><input type="checkbox" id="tv-use-custom" ${cfg.useCustom ? 'checked' : ''}><span class="tv-sw-track"></span><b>Cấu hình riêng cho HS này</b></label>
+          </div>` : ''}
 
           <div class="panel tv-step-box">
             <div class="tv-step-hd"><b>Bước 1: Quyền hạn &amp; chế độ làm bài của Học sinh</b><span>Chọn nhanh 1 trong 3 chế độ hoặc tự bật/tắt bên dưới</span></div>
@@ -23702,7 +23833,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             ${D.domains.map((dm) => `<button type="button" class="btn pill sm" data-tv-dom-only="${escH(dm.code)}">Chỉ mở Mảng ${escH(dm.code)} (${dm.topics.length} chương)</button>`).join('')}
           </div>
 
-          <div class="tv-topics-list">${topicCardsHtml}</div>
+          <div class="st-vis-grid">${topicCardsHtml}</div>
+          ${visDetailHtml}
         </section>`;
 
       /* --- TAB 2: HOMEWORK (BTVN) --- */
@@ -23712,13 +23844,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const pickSkills = (D.topics[dr.pickTopic] && D.topics[dr.pickTopic].lessons || []).flatMap((l) => l.types);
         const selList = Array.from(tvState.selectedRefs);
         const allHw = SAT_TRACK.listAssignments('_all', true);
+        const onlyHw = allHw.filter((h) => h && h.kind !== 'in_class');
+        const onlyCw = allHw.filter((h) => h && h.kind === 'in_class');
+        const hwK = tvState.hwKindFilter || 'homework';
+        const dispHw = hwK === 'homework' ? onlyHw : hwK === 'in_class' ? onlyCw : allHw;
+        const compOpen = !!(tvState.hwComposerOpen || selList.length > 0);
 
         const selChips = selList.map((r) => {
           const q = Q_BY_REF[r];
           return `<span class="tv-qchip" title="${escH(r)}"><b>${q ? `${q._topic} · #${q.num || q.n}` : r}</b><small>${q ? q.ty : ''}</small><button type="button" data-rm-ref="${escH(r)}" aria-label="Bỏ câu này">×</button></span>`;
         }).join('');
 
-        const hwCardsHtml = allHw.map((hw) => {
+        const hwCardsHtml = dispHw.map((hw) => {
           const targetLabel = hw.target_student === '_all'
             ? 'Cả lớp'
             : ((students.find((s) => s.student_id === hw.target_student) || {}).full_name || hw.target_student);
@@ -23779,9 +23916,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           </article>`;
         }).join('');
 
-        bodyHtml = `<section class="tv-section">
-          <div class="panel tv-hw-composer">
-            <h2 style="margin:0 0 12px">Soạn &amp; Giao BTVN mới (Câu hỏi gốc Haese MYP 5)</h2>
+        const compHtml = compOpen ? `<div class="panel tv-hw-composer" style="margin-bottom:16px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+              <h2 style="margin:0">Soạn &amp; Giao BTVN mới (Câu hỏi gốc Haese MYP 5)</h2>
+              <button type="button" class="btn pill sm" id="hw-close-comp">Thu gọn ✕</button>
+            </div>
             <div class="tv-comp-grid">
               <label><span>Tiêu đề bài tập</span><input id="hw-c-title" placeholder="VD: BTVN Tuần 2 - Hệ phương trình" value="${escH(dr.title)}"></label>
               <label><span>Giao cho</span><select id="hw-c-target"><option value="_all"${dr.target_student === '_all' ? ' selected' : ''}>Cả lớp</option>${students.map((s) => `<option value="${escH(s.student_id)}"${dr.target_student === s.student_id ? ' selected' : ''}>${escH(s.full_name || s.student_id)}</option>`).join('')}</select></label>
@@ -23810,8 +23949,23 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             </div>
           </div>
 
-          <h2 class="hw-sec-title" style="margin-top:20px">Theo dõi BTVN đã giao (${allHw.length})</h2>
-          <div class="tv-hw-list">${hwCardsHtml || '<div class="panel"><p class="empty">Chưa có bài BTVN nào được giao.</p></div>'}</div>
+            </div>
+          </div>` : '';
+
+        bodyHtml = `<section class="tv-section">
+          <div class="st-hw-top-bar">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <h2 class="hw-sec-title" style="margin:0">Theo dõi BTVN đã giao (${dispHw.length})</h2>
+              <div class="st-hw-flts">
+                <button type="button" class="pt-pill${hwK === 'homework' ? ' on' : ''}" data-hw-kflt="homework">🏠 BTVN (${onlyHw.length})</button>
+                <button type="button" class="pt-pill${hwK === 'in_class' ? ' on' : ''}" data-hw-kflt="in_class">🏫 Trên lớp (${onlyCw.length})</button>
+                <button type="button" class="pt-pill${hwK === 'all' ? ' on' : ''}" data-hw-kflt="all">Tất cả (${allHw.length})</button>
+              </div>
+            </div>
+            <button type="button" class="btn pri pill sm" id="hw-toggle-comp">${compOpen ? 'Thu gọn form ▴' : '+ Soạn BTVN mới'}</button>
+          </div>
+          ${compHtml}
+          <div class="tv-hw-list">${hwCardsHtml || '<div class="panel"><p class="empty">Chưa có phiếu nào trong mục này.</p></div>'}</div>
         </section>`;
 
       /* --- TAB 3: DASHBOARD (MINIMALIST + VISUAL BAR/CHART SUB-BRANCH) --- */
@@ -23867,67 +24021,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
           ${renderPatternMatrixPanel({ studentId: tvState.dashStu, isTeacherView: true })}
 
-          <details class="panel tv-collapse tv-extra-stats">
-            <summary>Xem thêm Phân tích chuyên sâu &amp; Biểu đồ tốc độ toàn khóa</summary>
-            <div class="tv-extra-body">
-          <div class="tv-kpis">
-            <div class="stat"><b>${rep.overall.uniqueQuestions}</b><span>câu gốc đã giải (${rep.overall.attemptsCount} lượt · ${fmtT(rep.overall.totalSec)})</span></div>
-            <div class="stat"><b>${rep.overall.firstTryAcc != null ? rep.overall.firstTryAcc + '%' : '–'}</b><span>đúng ngay lần 1 (chuẩn Grade ${+rep.student.target_score <= 7 ? rep.student.target_score : 6}: ≥ ${rep.tier.accThreshold}%)</span></div>
-            <div class="stat"><b>${rep.overall.avgSec ? rep.overall.avgSec + 's/câu' : '–'}</b><span>tốc độ TB (${stuData.mastered.length}/${stuData.visSkills.length} kỹ năng đạt)</span></div>
-            <div class="stat"><b>${rep.totalHoursBudget}h</b><span>quỹ giờ ôn (${rep.daysLeft} ngày × ${rep.dailyMinutes}p)</span></div>
-          </div>
 
-          ${renderProgressCharts(rep, stuData, { isTeacher: true })}
-
-          ${renderExamAnalyticsSection(rep, { isTeacher: true })}
-
-          <div class="rec-grid">
-            <section class="rec-col panel">
-              <div class="rec-col-hd"><span class="rec-badge is-new">1. HỌC MỚI</span><b>${stuData.learnNewBuilt.length} kỹ năng</b></div>
-              <p class="note">Ưu tiên học sinh chưa chạm hoặc thiếu câu đo chuẩn.</p>
-              <div class="rec-list">${stuData.learnNewBuilt.slice(0, 3).map((it) => tvRecCard(it, 'new')).join('') || '<p class="empty">Đã học qua toàn bộ kỹ năng mở khóa.</p>'}</div>
-            </section>
-            <section class="rec-col panel">
-              <div class="rec-col-hd"><span class="rec-badge is-fix">2. ĐỘ CHÍNH XÁC</span><b>${stuData.fixAccuracy.length} kỹ năng</b></div>
-              <p class="note">Rớt dưới ${rep.tier.accThreshold}% hoặc có câu sai trong Đề thi thử.</p>
-              <div class="rec-list">${stuData.fixAccuracy.slice(0, 3).map((it) => tvRecCard(it, 'fix')).join('') || '<p class="empty">Không có kỹ năng nào dưới ngưỡng chính xác.</p>'}</div>
-            </section>
-            <section class="rec-col panel">
-              <div class="rec-col-hd"><span class="rec-badge is-spd">3. TỐC ĐỘ</span><b>${stuData.speedDrill.length} kỹ năng</b></div>
-              <p class="note">Đã vững kiến thức nhưng cần bấm giờ cho nhanh hơn.</p>
-              <div class="rec-list">${stuData.speedDrill.slice(0, 3).map((it) => tvRecCard(it, 'speed')).join('') || '<p class="empty">Tốc độ các kỹ năng đã làm đều đạt chuẩn.</p>'}</div>
-            </section>
-          </div>
-
-          <details class="panel tv-collapse">
-            <summary>⚙ Giả lập mục tiêu điểm &amp; quỹ giờ học cho ${escH(rep.student.full_name)} ${tvState.simOverride ? '<span class="hw-badge is-demo">Đang giả lập</span>' : ''}</summary>
-            <div class="goal-bar" style="padding:12px 0 0!important;margin:0;border:0">
-              <label><span>Mục tiêu IB MYP Grade (1–7)</span><select id="sim-target">${[4, 5, 6, 7].map((v) => `<option value="${v}"${(+rep.student.target_score >= 4 && +rep.student.target_score <= 7 ? +rep.student.target_score : 6) === v ? ' selected' : ''}>Grade ${v}</option>`).join('')}</select></label>
-              <label><span>Ngày thi giả lập</span><input type="date" id="sim-exam" value="${escH(rep.student.exam_date || SAT_TRACK.addDaysISO(45))}"></label>
-              <label><span>Phút / ngày</span><input type="number" id="sim-mins" min="15" max="240" step="5" value="${rep.dailyMinutes}"></label>
-              <div class="prof-acts" style="padding:0">
-                <button type="button" class="btn pri pill sm" id="sim-apply">Thử giả lập</button>
-                ${tvState.simOverride ? '<button type="button" class="btn pill sm" id="sim-reset">Về gốc</button>' : ''}
-              </div>
-            </div>
-          </details>
-
-          <section class="panel sk-chart-panel">
-            <div class="prog-card-hd">
-              <div><h3>Chi tiết từng Kỹ năng của ${escH(rep.student.full_name)}</h3><p class="note" style="margin:2px 0 0">Bấm <b>+ Giao 5 câu</b> để giao thẳng bài tập cho kỹ năng yếu.</p></div>
-              <div class="sk-filter-bar">${dashFilters.map(([k, l]) => `<button type="button" class="flt-pill${tvState.dashFilter === k ? ' on' : ''}" data-tv-skf="${k}">${l}</button>`).join('')}</div>
-            </div>
-            <div id="tv-sk-bars">${renderSkillBarsList(rep, stuData, tvState.dashFilter, { isTeacher: true })}</div>
-          </section>
-
-          <details class="panel tv-collapse">
-            <summary>Lịch sử 20 lượt làm bài gần nhất của ${escH(rep.student.full_name)} (${(rep.attempts || []).length} lượt)</summary>
-            <div style="margin-top:10px;overflow-x:auto">
-              ${stuAttempts.length ? `<table class="tt"><thead><tr><th>Chuyên đề</th><th>Kỹ năng</th><th>Câu</th><th>Độ khó</th><th>Thời gian</th><th>Kết quả</th></tr></thead><tbody>${stuAttempts.map((a) => `<tr><td><b>${escH(a.topic_id)}</b></td><td>${escH(a.skill_code)}</td><td>#${escH(a.question_id)}</td><td>${escH(a.difficulty || 'Medium')}</td><td>${a.duration_sec}s</td><td>${a.is_correct ? '<span class="got" style="padding:1px 8px;font-size:12px">✓ Đúng</span>' : '<span class="tag" style="background:#fee2e2;color:#b91c1c;margin:0">✗ Sai</span>'}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">Học sinh này chưa làm câu hỏi nào.</p>'}
-            </div>
-          </details>
-            </div>
-          </details>
         </section>`;
         }
 
@@ -23954,11 +24048,17 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           return true;
         });
 
-        const srcLabel = () => 'Haese MYP 5';
+        const bankStuId = tvState.dashStu || 'hs-01';
+        const bankPlan = (window.SAT_TRACK && SAT_TRACK.getLessonPlan) ? SAT_TRACK.getLessonPlan(bankStuId, today()) : null;
+        const bankTodaySet = new Set((bankPlan && Array.isArray(bankPlan.q_refs)) ? bankPlan.q_refs : []);
         const rowsHtml = filteredQ.map((q) => {
           const checked = tvState.selectedRefs.has(q._ref);
+          const inToday = bankTodaySet.has(q._ref);
           const isExp = tvState.expandedPreviewRef === q._ref;
           const tMeta = td.types[q.ty] || {};
+          const secTag = q._subEx || sectionTagOf(bTopic, q.ty);
+          const pLbl = (q._partLbl && q._partLbl.length <= 8) ? q._partLbl : ('#' + (q.num || q.n));
+          const _pm = q.pt && Array.isArray(tMeta.microPatterns) ? tMeta.microPatterns.find((p) => p.id === q.pt) : null;
           const previewRow = isExp ? `<tr class="x"><td colspan="7" class="tv-bank-prev">
             <div class="tv-prev-stem">${ostem(q)}</div>
             ${q.eqs && q.eqs.length ? `<div class="eqs">${q.eqs.map((e, i) => `<div><span class="l">[${i + 1}]</span><span>${M(e)}</span></div>`).join('')}</div>` : ''}
@@ -23970,13 +24070,13 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             </div>
           </td></tr>` : '';
           return `<tr class="r${checked ? ' is-sel' : ''}" data-bank-ref="${escH(q._ref)}">
-            <td class="tv-cb-cell"><input type="checkbox" data-pick-ref="${escH(q._ref)}" ${checked ? 'checked' : ''} aria-label="Chọn câu"></td>
-            <td><b>#${escH(q.num || q.n)}</b></td>
-            <td>${escH(srcLabel(q._src))}</td>
-            <td><span class="chip ty">${escH(q.ty)} · ${M(tMeta.name || q.ty)}</span>${(() => { const _pm = q.pt && Array.isArray(tMeta.microPatterns) ? tMeta.microPatterns.find((p) => p.id === q.pt) : null; return _pm ? ` <span class="pt-mini-chip" style="--pt:${_pm.color};--pt-bg:${_pm.bg};--pt-bd:${_pm.bd};--pt-ink:${_pm.ink}">${escH(_pm.code)}: ${escH(_pm.short)}</span>` : ''; })()}</td>
+            <td class="tv-cb-cell"><input type="checkbox" data-pick-ref="${escH(q._ref)}" ${checked ? 'checked' : ''} aria-label="Chọn BTVN"></td>
+            <td><b class="st-bank-code">${escH(secTag)} · ${escH(pLbl)}</b>${q.page ? `<div class="st-bank-pg">tr. ${escH(q.page)}</div>` : ''}</td>
+            <td><div class="st-bank-stem">${ostem(q)}</div></td>
+            <td><span class="chip ty">${escH(secTag)}</span>${_pm ? ` <span class="pt-mini-chip" style="--pt:${_pm.color};--pt-bg:${_pm.bg};--pt-bd:${_pm.bd};--pt-ink:${_pm.ink}">${escH(_pm.code)}: ${escH(_pm.short)}</span>` : ''}</td>
             <td>${escH(q._diff || 'Medium')}</td>
-            <td><b>${M(q.key == null ? '' : q.key)}</b></td>
-            <td>${q.page ? `tr. ${q.page}` : '–'}</td>
+            <td><div class="st-bank-ans">${M(q.key == null ? '' : q.key)}</div></td>
+            <td style="text-align:right"><button type="button" class="st-bank-td-btn${inToday ? ' on' : ''}" data-bank-today="${escH(q._ref)}" title="Thêm / gỡ câu này khỏi Bài học hôm nay">${inToday ? '✓ Hôm nay' : '+ Hôm nay'}</button></td>
           </tr>${previewRow}`;
         }).join('');
 
@@ -24011,27 +24111,19 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           <div class="panel" style="padding:0;overflow:hidden">
             <div style="overflow-x:auto">
               <table class="bo">
-                <thead><tr><th style="width:40px">Chọn</th><th>#</th><th>Nguồn</th><th>Kỹ năng</th><th>Độ khó</th><th>Đáp án</th><th>Trang</th></tr></thead>
+                <thead><tr><th style="width:42px">BTVN</th><th style="width:94px">Mã câu</th><th>Đề bài</th><th style="width:170px">Kỹ năng</th><th style="width:68px">Độ khó</th><th style="width:175px">Đáp án</th><th style="width:98px;text-align:right">Hôm nay</th></tr></thead>
                 <tbody>${rowsHtml || '<tr><td colspan="7" class="empty" style="text-align:center">Không có câu hỏi khớp bộ lọc.</td></tr>'}</tbody>
               </table>
             </div>
           </div>
-
-          ${tvState.selectedRefs.size ? `<div class="tv-float-bar">
-            <span>Đã chọn <b>${tvState.selectedRefs.size}</b> câu hỏi Haese MYP 5</span>
-            <div style="display:flex;gap:8px;align-items:center">
-              <button type="button" class="btn pill sm" id="bank-float-clear">Bỏ chọn</button>
-              <button type="button" class="btn pri pill sm" id="bank-float-assign">Giao ${tvState.selectedRefs.size} câu làm BTVN →</button>
-            </div>
-          </div>` : ''}
         </section>`;
       }
 
       const tvTabTitles = {
         dash: ['Chuẩn bị & Dạy theo ngày', 'Chọn học sinh · soạn bài bên trái · bấm ▶ Dạy Live'],
-        hw: ['Giao & Theo dõi BTVN', 'Giao bài mới hoặc theo dõi tiến độ nộp từng học sinh'],
-        skills: ['Tiến độ kỹ năng & Biểu đồ', 'Theo dõi mức độ vững và tốc độ theo từng chương'],
-        bank: ['Kho câu hỏi (25 chương)', 'Tìm & chọn từng câu hỏi gốc để giao BTVN'],
+        hw: ['Giao & Theo dõi BTVN', 'Theo dõi tiến độ nộp từng học sinh hoặc soạn bài mới'],
+        skills: ['Tiến độ kỹ năng & Kho', 'Theo dõi từng chương hoặc tra cứu kho 5.438 câu hỏi'],
+        bank: ['Kho câu hỏi (25 chương)', 'Xem đề, lọc theo chương/kỹ năng · đưa nhanh vào Hôm nay hoặc BTVN'],
         vis: ['Quyền truy cập Học sinh', 'Mở/khóa đáp án, gợi ý và từng chương theo lớp hoặc từng em'],
       };
       const [tabHeadT, tabHeadSub] = tvTabTitles[tvState.tab] || tvTabTitles.dash;
@@ -24050,8 +24142,13 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             <button type="button" class="btn pill sm st-parent-btn" id="st-parent-btn" title="Tạo tóm tắt gửi Zalo &amp; Link chỉ-xem cho Phụ huynh">👪 Báo cáo PH</button>
             <button type="button" class="btn pill sm" id="tv-invite-btn" title="Tạo link mời Học sinh và Phụ huynh">🔗 Link HS &amp; PH</button>
             <button type="button" class="btn pill sm" id="tv-cloud-btn">☁ Đồng bộ</button>
-            <button type="button" class="btn pill sm ${simOn ? 'pri' : ''}" id="st-sim-hist-btn" title="Điền hoặc xóa lịch sử giả lập 3 buổi trước + BTVN thiếu + Skill yếu">${simOn ? '🧪 Xóa giả lập' : '🧪 Giả lập 3 buổi'}</button>
-            <button type="button" class="btn pill sm ${demoOn ? 'pri' : ''}" id="tv-demo-btn">${demoOn ? '🎭 Tắt Mẫu' : '🎭 Lớp mẫu'}</button>
+            <details class="st-demo-dd" id="st-demo-dd">
+              <summary class="btn pill sm${(simOn || demoOn) ? ' pri' : ''}" title="Công cụ dữ liệu mẫu &amp; giả lập">⚙ Demo${(simOn || demoOn) ? ' •' : ''} ▾</summary>
+              <div class="st-demo-menu">
+                <button type="button" class="btn pill sm ${simOn ? 'pri' : ''}" id="st-sim-hist-btn" title="Điền hoặc xóa lịch sử giả lập 3 buổi trước + BTVN thiếu + Skill yếu">${simOn ? '🧪 Xóa giả lập' : '🧪 Giả lập 3 buổi'}</button>
+                <button type="button" class="btn pill sm ${demoOn ? 'pri' : ''}" id="tv-demo-btn">${demoOn ? '🎭 Tắt Mẫu' : '🎭 Lớp mẫu'}</button>
+              </div>
+            </details>
           </div>
         </header>
 
@@ -24143,6 +24240,13 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             n.hiddenSkills = Array.from(s);
           });
         });
+        V.querySelectorAll('[data-vis-pick]').forEach((b) => {
+          b.onclick = () => {
+            const tid = b.dataset.visPick || '';
+            tvState.visOpenChap = (!tid || tvState.visOpenChap === tid) ? '' : tid;
+            renderTeacherView();
+          };
+        });
         V.querySelectorAll('[data-tv-top-all]').forEach((b) => {
           b.onclick = () => updateVis((n) => {
             const [tid, turnOn] = b.dataset.tvTopAll.split(':');
@@ -24158,17 +24262,22 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       /* --- Bind Tab 2: Homework --- */
       } else if (tvState.tab === 'hw') {
         const dr = tvState.hwDraft;
-        $('#hw-c-title', V).oninput = (e) => { dr.title = e.target.value; };
-        $('#hw-c-target', V).onchange = (e) => { dr.target_student = e.target.value; };
-        $('#hw-c-due', V).onchange = (e) => { dr.due_date = e.target.value; };
-        $('#hw-c-lock', V).onchange = (e) => { dr.lock_answer = e.target.checked; };
-        $('#hw-c-note', V).oninput = (e) => { dr.note = e.target.value; };
-        $('#hw-p-topic', V).onchange = (e) => { dr.pickTopic = e.target.value; dr.pickSkill = ''; dr.pickPt = ''; renderTeacherView(); };
-        $('#hw-p-skill', V).onchange = (e) => { dr.pickSkill = e.target.value; dr.pickPt = ''; renderTeacherView(); };
+        if ($('#hw-toggle-comp', V)) $('#hw-toggle-comp', V).onclick = () => { tvState.hwComposerOpen = !tvState.hwComposerOpen; renderTeacherView(); };
+        if ($('#hw-close-comp', V)) $('#hw-close-comp', V).onclick = () => { tvState.hwComposerOpen = false; renderTeacherView(); };
+        V.querySelectorAll('[data-hw-kflt]').forEach((b) => {
+          b.onclick = () => { tvState.hwKindFilter = b.dataset.hwKflt || 'homework'; renderTeacherView(); };
+        });
+        if ($('#hw-c-title', V)) $('#hw-c-title', V).oninput = (e) => { dr.title = e.target.value; };
+        if ($('#hw-c-target', V)) $('#hw-c-target', V).onchange = (e) => { dr.target_student = e.target.value; };
+        if ($('#hw-c-due', V)) $('#hw-c-due', V).onchange = (e) => { dr.due_date = e.target.value; };
+        if ($('#hw-c-lock', V)) $('#hw-c-lock', V).onchange = (e) => { dr.lock_answer = e.target.checked; };
+        if ($('#hw-c-note', V)) $('#hw-c-note', V).oninput = (e) => { dr.note = e.target.value; };
+        if ($('#hw-p-topic', V)) $('#hw-p-topic', V).onchange = (e) => { dr.pickTopic = e.target.value; dr.pickSkill = ''; dr.pickPt = ''; renderTeacherView(); };
+        if ($('#hw-p-skill', V)) $('#hw-p-skill', V).onchange = (e) => { dr.pickSkill = e.target.value; dr.pickPt = ''; renderTeacherView(); };
         if ($('#hw-p-pt', V)) $('#hw-p-pt', V).onchange = (e) => { dr.pickPt = e.target.value; };
-        $('#hw-p-diff', V).onchange = (e) => { dr.pickDiff = e.target.value; };
-        $('#hw-p-cnt', V).onchange = (e) => { dr.pickCount = +e.target.value; };
-        $('#hw-p-add', V).onclick = () => {
+        if ($('#hw-p-diff', V)) $('#hw-p-diff', V).onchange = (e) => { dr.pickDiff = e.target.value; };
+        if ($('#hw-p-cnt', V)) $('#hw-p-cnt', V).onchange = (e) => { dr.pickCount = +e.target.value; };
+        if ($('#hw-p-add', V)) $('#hw-p-add', V).onclick = () => {
           const picked = pickSkillQuestions(dr.pickTopic, dr.pickSkill, dr.pickDiff, +dr.pickCount || 5, dr.target_student !== '_all' ? dr.target_student : '', dr.pickPt || '');
           picked.forEach((r) => tvState.selectedRefs.add(r));
           if (!dr.title.trim()) {
@@ -24177,12 +24286,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           tvState.toast = picked.length ? `Đã thêm ${picked.length} câu vào danh sách BTVN.` : 'Không có câu phù hợp bộ lọc để thêm.';
           renderTeacherView();
         };
-        $('#hw-p-bank', V).onclick = () => { tvState.tab = 'bank'; tvState.bankTopic = dr.pickTopic; renderTeacherView(); };
+        if ($('#hw-p-bank', V)) $('#hw-p-bank', V).onclick = () => { tvState.tab = 'bank'; tvState.bankTopic = dr.pickTopic; renderTeacherView(); };
         if ($('#hw-c-clear', V)) $('#hw-c-clear', V).onclick = () => { tvState.selectedRefs.clear(); renderTeacherView(); };
         V.querySelectorAll('[data-rm-ref]').forEach((b) => {
           b.onclick = () => { tvState.selectedRefs.delete(b.dataset.rmRef); renderTeacherView(); };
         });
-        $('#hw-c-submit', V).onclick = () => {
+        if ($('#hw-c-submit', V)) $('#hw-c-submit', V).onclick = () => {
           const refs = Array.from(tvState.selectedRefs);
           if (!refs.length) return;
           const skillsSum = [...new Set(refs.map((r) => {
@@ -24330,6 +24439,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             const ref = cb.dataset.pickRef;
             if (cb.checked) tvState.selectedRefs.add(ref); else tvState.selectedRefs.delete(ref);
             renderTeacherView();
+          };
+        });
+        V.querySelectorAll('[data-bank-today]').forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const ref = btn.dataset.bankToday;
+            if (ref && typeof window.__MYP5_TOGGLE_TODAY_REF === 'function') {
+              window.__MYP5_TOGGLE_TODAY_REF(ref);
+              renderTeacherView();
+            }
           };
         });
         V.querySelectorAll('tr.r[data-bank-ref]').forEach((row) => {
@@ -32194,13 +32313,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       syncMxPickBar();
       return list.length;
     }
+    window.__MYP5_ADD_TODAY_REFS = (refs) => toggleTodayPlanRefs(refs, false);
+    window.__MYP5_TOGGLE_TODAY_REF = (ref) => toggleTodayPlanRefs([ref], true);
+    window.__MYP5_SYNC_PICK_BAR = syncMxPickBar;
     function syncMxPickBar() {
       const inSkills = !!document.querySelector('[data-tv-curtab="skills"]');
-      document.body.classList.toggle('st-mx-in-skills', inSkills);
+      const inBank = !!document.querySelector('[data-tv-curtab="bank"]');
+      const showBar = inSkills || inBank;
+      document.body.classList.toggle('st-mx-in-skills', showBar);
       document.body.classList.toggle('st-mx-pick-today', inSkills && ST.mxPickMode === 'today');
       document.body.classList.toggle('st-mx-pick-hw', inSkills && ST.mxPickMode === 'hw');
       let bar = document.getElementById('st-mx-pick-bar');
-      if (!inSkills) {
+      if (!showBar) {
         if (bar) bar.hidden = true;
         return;
       }
@@ -32214,20 +32338,29 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       document.querySelectorAll('[data-tv-curtab="skills"] [data-pt-jump][data-qref]').forEach((el) => {
         el.classList.toggle('is-in-today', todaySet.has(el.dataset.qref));
       });
+      document.querySelectorAll('[data-tv-curtab="bank"] [data-bank-today]').forEach((btn) => {
+        const on = todaySet.has(btn.dataset.bankToday);
+        btn.classList.toggle('on', on);
+        btn.textContent = on ? '✓ Hôm nay' : '+ Hôm nay';
+      });
 
       if (!bar) {
         bar = document.createElement('div');
         bar.id = 'st-mx-pick-bar';
         bar.innerHTML = `
-          <div class="st-mxp-grp">
-            <button type="button" class="st-mxp-btn" data-mxp-mode="open" title="Click viên câu hỏi để mở xem đề">👁 Mở câu</button>
-            <button type="button" class="st-mxp-btn is-today" data-mxp-mode="today" title="Bật chế độ bấm nhanh 1-click vào từng viên để thêm/gỡ khỏi Bài học hôm nay">⚡ Bấm chọn → Hôm nay</button>
-            <button type="button" class="st-mxp-btn is-hw" data-mxp-mode="hw" title="Bật chế độ bấm nhanh 1-click vào từng viên để thêm/gỡ khỏi Giỏ BTVN">⚡ Bấm chọn → BTVN</button>
+          <div class="st-mxp-grp" data-mxp-skills-grp="1">
+            <button type="button" class="st-mxp-btn" data-mxp-mode="open" title="Bấm viên câu hỏi để mở xem đề">👁 Xem</button>
+            <button type="button" class="st-mxp-btn is-today" data-mxp-mode="today" title="Bấm 1-click vào từng viên để thêm/gỡ khỏi Bài học hôm nay">⚡ + Hôm nay</button>
+            <button type="button" class="st-mxp-btn is-hw" data-mxp-mode="hw" title="Bấm 1-click vào từng viên để thêm/gỡ khỏi Giỏ BTVN">⚡ + BTVN</button>
+          </div>
+          <div class="st-mxp-grp" data-mxp-bank-grp="1" hidden>
+            <span class="st-mxp-lbl" id="st-mxp-bank-lbl">Tích BTVN hoặc bấm + Hôm nay</span>
+            <button type="button" class="st-mxp-btn is-today on" id="st-mxp-bank-totoday" hidden title="Đưa toàn bộ các câu đang tích vào Bài học hôm nay">→ + Hôm nay</button>
           </div>
           <span class="st-mxp-sep"></span>
           <div class="st-mxp-grp">
-            <button type="button" class="st-mxp-drop is-today" id="st-mxp-drop-today" title="Kéo thả câu hoặc dạng vào đây · Bấm để mở Buổi học hôm nay"></button>
-            <button type="button" class="st-mxp-drop is-hw" id="st-mxp-drop-hw" title="Kéo thả câu hoặc dạng vào đây · Bấm để mở Giỏ BTVN"></button>
+            <button type="button" class="st-mxp-drop is-today" id="st-mxp-drop-today" title="Kéo thả câu vào đây · Bấm để mở Buổi học hôm nay"></button>
+            <button type="button" class="st-mxp-drop is-hw" id="st-mxp-drop-hw" title="Kéo thả câu vào đây · Bấm để giao BTVN"></button>
           </div>`;
         document.body.appendChild(bar);
         bar.querySelectorAll('[data-mxp-mode]').forEach((btn) => {
@@ -32236,6 +32369,13 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             syncMxPickBar();
           };
         });
+        const bankToTodayBtn = document.getElementById('st-mxp-bank-totoday');
+        if (bankToTodayBtn) {
+          bankToTodayBtn.onclick = () => {
+            const refs = typeof window.hwCartRefs === 'function' ? window.hwCartRefs() : [];
+            if (refs.length) toggleTodayPlanRefs(refs, false);
+          };
+        }
         const wireDrop = (zone, onRefs, onClick) => {
           if (!zone) return;
           zone.addEventListener('dragenter', (e) => { e.preventDefault(); zone.classList.add('is-over'); });
@@ -32268,14 +32408,28 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         });
       }
       bar.hidden = false;
+      const skGrp = bar.querySelector('[data-mxp-skills-grp]');
+      const bkGrp = bar.querySelector('[data-mxp-bank-grp]');
+      if (skGrp) skGrp.hidden = !inSkills;
+      if (bkGrp) bkGrp.hidden = !inBank;
+      const bkLbl = document.getElementById('st-mxp-bank-lbl');
+      const bkBtn = document.getElementById('st-mxp-bank-totoday');
+      if (bkLbl) bkLbl.textContent = hwCnt > 0 ? `Đã tích ${hwCnt} câu` : 'Tích ô BTVN hoặc bấm + Hôm nay';
+      if (bkBtn) bkBtn.hidden = !(inBank && hwCnt > 0);
       bar.querySelectorAll('[data-mxp-mode]').forEach((b) => {
         b.classList.toggle('on', b.dataset.mxpMode === ST.mxPickMode);
       });
       const tdDrop = document.getElementById('st-mxp-drop-today');
       if (tdDrop) tdDrop.textContent = `🏫 Hôm nay (${todayRefs.length} câu)`;
       const hwDrop = document.getElementById('st-mxp-drop-hw');
-      if (hwDrop) hwDrop.textContent = `🏠 Giỏ BTVN (${hwCnt} câu) →`;
+      if (hwDrop) hwDrop.textContent = `🏠 BTVN (${hwCnt} câu) →`;
     }
+    document.addEventListener('click', (e) => {
+      const ddOpen = document.querySelectorAll('.st-demo-dd[open]');
+      ddOpen.forEach((dd) => {
+        if (!dd.contains(e.target)) dd.removeAttribute('open');
+      });
+    });
     document.addEventListener('click', (e) => {
       if (ST.mxPickMode !== 'today' && ST.mxPickMode !== 'hw') return;
       if (!document.querySelector('[data-tv-curtab="skills"]')) return;
@@ -32294,10 +32448,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
     }, true);
     document.addEventListener('toggle', () => {
-      if (document.querySelector('[data-tv-curtab="skills"]')) requestAnimationFrame(syncMxPickBar);
+      if (document.querySelector('[data-tv-curtab="skills"], [data-tv-curtab="bank"]')) requestAnimationFrame(syncMxPickBar);
     }, true);
     document.addEventListener('click', (e) => {
-      if (e.target && e.target.closest && e.target.closest('[data-mx-pickchap],[data-mx-dom],[data-mx-openchap],[data-pt-jump]')) {
+      if (e.target && e.target.closest && e.target.closest('[data-mx-pickchap],[data-mx-dom],[data-mx-openchap],[data-pt-jump],[data-bank-today],[data-pick-ref]')) {
         setTimeout(syncMxPickBar, 40);
       }
     });
