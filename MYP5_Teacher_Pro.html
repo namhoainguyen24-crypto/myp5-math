@@ -5567,6 +5567,39 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       padding: 3px 10px; font: 700 11.5px/1.2 var(--font, system-ui, sans-serif); cursor: pointer; margin-left: 8px;
     }
     .st-plan-undo-btn:hover { background: #dbeafe; }
+    .st-rsn-tag {
+      display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; flex-shrink: 0;
+      padding: 2px 7px; border-radius: 999px; font: 700 10.5px/1.15 var(--font, system-ui, sans-serif);
+      border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; margin-right: 4px;
+    }
+    .st-rsn-tag.is-prereq { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
+    .st-rsn-tag.is-fix { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .st-rsn-tag.is-review { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .st-rsn-tag.is-hint { background: #fefce8; border-color: #fde047; color: #854d0e; }
+    .st-rsn-tag.is-new { background: #f0fdf4; border-color: #86efac; color: #15803d; }
+    .st-elo-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 8px;
+      font: 700 11px/1.2 var(--font, system-ui, sans-serif); border: 1px solid #e2e8f0; background: #f8fafc; color: #334155;
+    }
+    .st-elo-pill.is-weak { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .st-elo-pill.is-mid { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .st-elo-pill.is-strong { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .st-mt-dlg {
+      background: #fff; border-radius: 16px; width: min(680px, 95vw); max-height: 88vh;
+      display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(15, 23, 42, .28);
+    }
+    .st-mt-body { padding: 14px 16px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+    .st-mt-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff;
+    }
+    .st-mt-row.is-wrong { background: #fef2f2; border-color: #fecaca; }
+    .st-mt-tgl {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 8px;
+      padding: 4px 10px; font: 700 11.5px/1.2 var(--font, system-ui, sans-serif); cursor: pointer;
+    }
+    .st-mt-tgl.is-ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .st-mt-tgl.is-bad { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
 
     /* ---- Tablet / iPad Portrait (<= 1080px) & Phone (<= 640px) Responsive Live Fixes ---- */
     @media (max-width: 1080px) {
@@ -7898,6 +7931,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     plan.due_date = dStr;
     plan.q_refs = nextRefs;
     if (patch.manual_order !== undefined) plan.manual_order = !!patch.manual_order;
+    if (patch.q_reasons !== undefined) plan.q_reasons = patch.q_reasons && typeof patch.q_reasons === 'object' ? patch.q_reasons : {};
+    if (patch.est_min !== undefined) plan.est_min = +patch.est_min || 0;
     plan.note = nextNote;
     plan.released_early = nextEarly;
     plan.title = nextTitle;
@@ -21133,6 +21168,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const orderedPlanRefs = (plan && plan.manual_order)
         ? planRefs
         : planRefs.slice().sort((a, b) => {
+            const pReasons = (plan && plan.q_reasons) || {};
+            const aPr = (pReasons[a] && pReasons[a].kind === 'prereq') ? 0 : 1;
+            const bPr = (pReasons[b] && pReasons[b].kind === 'prereq') ? 0 : 1;
+            if (aPr !== bPr) return aPr - bPr;
             const ra = bookRankMap.get(a), rb = bookRankMap.get(b);
             if (ra != null && rb != null) return ra - rb;
             const qa = Q_BY_REF[a], qb = Q_BY_REF[b];
@@ -21157,7 +21196,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         cwGrpMap.get(gTag).items.push({ r, q });
       });
       const goalMin = dr.summary.dailyGoalMinutes || 45;
-      const estMin = planRefs.length * 4;
+      const estMin = (window.MYP5_ADAPTIVE && planRefs.length) ? (window.MYP5_ADAPTIVE.estMinForPlan(studentId, planRefs) || (planRefs.length * 4)) : (planRefs.length * 4);
       const fixPctBar = goalMin ? Math.min(100, Math.round((100 * cwFixCnt * 4) / goalMin)) : 0;
       const newPctBar = goalMin ? Math.min(100 - fixPctBar, Math.round((100 * Math.max(0, planRefs.length - cwFixCnt) * 4) / goalMin)) : 0;
       const cwNewCnt = Math.max(0, planRefs.length - cwFixCnt);
@@ -21168,6 +21207,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           </div>`
         : '';
       const orderedAgendaRefs = cwGroups.flatMap((g) => g.items.map((x) => x.r));
+      const planReasonsMap = (plan && plan.q_reasons && typeof plan.q_reasons === 'object') ? plan.q_reasons : {};
       const leftDropInner = cwGroups.length
         ? `<div class="prep-left-list" data-st-agenda="${escH(JSON.stringify(orderedAgendaRefs))}">${cwGroups.map((g, gIdx) => {
             const gRefs = g.items.map((x) => x.r);
@@ -21183,6 +21223,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               return m ? m[1] : '';
             }).filter(Boolean))];
             const pgTagG = pgsG.length === 1 ? ('tr.' + pgsG[0]) : (pgsG.length > 1 ? ('tr.' + pgsG[0] + '–' + pgsG[pgsG.length - 1]) : '');
+            const rowRsn = g.items.map((x) => planReasonsMap[x.r]).find((rn) => rn && rn.tag) || null;
+            const rowRsnHtml = rowRsn ? `<span class="st-rsn-tag is-${escH(rowRsn.kind || 'new')}" title="${escH(rowRsn.detail || rowRsn.tag)}">${escH(rowRsn.tag)}</span>` : '';
             const beadsHtml = g.items.map(({ r, q }) => {
               const kZero = Math.max(0, (posByRefMap.get(r) || 1) - 1);
               const st = stMapPrep.stateOf(q, q._topic);
@@ -21191,9 +21233,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               const cls = st === 'ok' ? (isYlw ? 'is-ylw' : 'is-grn') : st === 'miss' ? 'is-red' : 'is-plan-todo';
               const cCode = codeOfQ(q, q._topic, q.n);
               const pLbl = pLblOf(q, kZero + 1);
+              const qRsn = planReasonsMap[r];
+              const qRsnStr = qRsn && qRsn.tag ? (' · ' + qRsn.tag) : '';
               const stSym = st === 'ok' ? (isYlw ? String(inf.attemptsToCorrect) : '✓') : st === 'miss' ? (inf.usedAnswer ? '👁' : '✕') : '';
               const stDesc = st === 'ok' ? (isYlw ? `Đúng (${inf.attemptsToCorrect} lần)` : 'Đúng L1') : st === 'miss' ? (inf.usedAnswer ? 'Đã xem đáp án' : 'Làm sai') : 'Chưa làm';
-              return `<span class="st-agenda-chip ${cls}" data-plan-rmdrag="${escH(JSON.stringify([r]))}" data-qref="${escH(r)}" data-qctx="🏫 Giáo án hôm nay (${escH(cCode)} · ${escH(stDesc)}) · Bấm mở Live · Rê xem đề"><button type="button" class="st-agenda-go" data-st-open-q="${escH(r)}" title="Mở dạy Live ngay câu ${escH(cCode)} (${escH(stDesc)})"><b>${escH(pLbl)}</b>${stSym ? `<sup class="st-bd-st">${escH(stSym)}</sup>` : ''}</button><button type="button" class="st-agenda-rm" data-plan-rm="${escH(r)}" aria-label="Gỡ câu ${escH(cCode)}" title="Gỡ câu ${escH(cCode)} khỏi giáo án">×</button></span>`;
+              return `<span class="st-agenda-chip ${cls}" data-plan-rmdrag="${escH(JSON.stringify([r]))}" data-qref="${escH(r)}" data-qctx="🏫 Giáo án hôm nay (${escH(cCode)} · ${escH(stDesc)}${escH(qRsnStr)}) · Bấm mở Live · Rê xem đề"><button type="button" class="st-agenda-go" data-st-open-q="${escH(r)}" title="Mở dạy Live ngay câu ${escH(cCode)} (${escH(stDesc)}${escH(qRsnStr)})"><b>${escH(pLbl)}</b>${stSym ? `<sup class="st-bd-st">${escH(stSym)}</sup>` : ''}</button><button type="button" class="st-agenda-rm" data-plan-rm="${escH(r)}" aria-label="Gỡ câu ${escH(cCode)}" title="Gỡ câu ${escH(cCode)} khỏi giáo án">×</button></span>`;
             }).join('');
             const rowTip = `${g.tag}${g.title ? ' · ' + g.title : ''} (${g.items.length} câu${fixCntG ? ' · ' + fixCntG + ' chữa' : ''}${pgTagG ? ' · ' + pgTagG : ''})`;
             return `${chapSepHtml}<div class="st-lrow${fixCntG ? ' has-fix' : ''}" data-plan-rmdrag="${escH(JSON.stringify(gRefs))}" data-grefs="${escH(JSON.stringify(gRefs))}">
@@ -21201,6 +21245,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 <span class="st-lrow-num">${gIdx + 1}</span>
                 <span class="plan-code-tag">${escH(g.tag)}</span>
                 ${g.title ? `<span class="st-lrow-ttl">${M(g.title)}</span>` : ''}
+                ${rowRsnHtml}
               </div>
               <div class="st-lrow-chips">${beadsHtml}</div>
               <div class="st-lrow-acts">
@@ -22814,10 +22859,36 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         autoB.onclick = () => {
           const repAuto = (window.SAT_TRACK && SAT_TRACK.getDailyReport) ? SAT_TRACK.getDailyReport(stuId, curDate) : null;
           const goalMin = (repAuto && repAuto.summary && repAuto.summary.dailyGoalMinutes) || 40;
-          const budgetCap = Math.max(4, Math.floor(goalMin / 4));
-          const TARGET = Math.min(6, budgetCap);
           const curPlan = (window.SAT_TRACK && SAT_TRACK.getLessonPlan) ? SAT_TRACK.getLessonPlan(stuId, curDate) : null;
           const existingRefs = (curPlan && Array.isArray(curPlan.q_refs) ? curPlan.q_refs : []).slice();
+          if (window.MYP5_ADAPTIVE && typeof window.MYP5_ADAPTIVE.buildSmartLessonPlan === 'function') {
+            const adpPlan = window.MYP5_ADAPTIVE.buildSmartLessonPlan(stuId, curDate, {});
+            if (adpPlan && Array.isArray(adpPlan.q_refs) && adpPlan.q_refs.length) {
+              const sameAsCurA = adpPlan.q_refs.length === existingRefs.length && adpPlan.q_refs.every((r, i) => r === existingRefs[i]);
+              if (sameAsCurA) {
+                if (typeof tvState !== 'undefined') tvState.toast = `Giáo án đã tối ưu (${adpPlan.q_refs.length} câu · ~${adpPlan.estMin}p/${adpPlan.goalMin}p).`;
+                keepScrollChange(curDate);
+                return;
+              }
+              if (existingRefs.length) {
+                window.__ST_PLAN_UNDO = { stuId, curDate, q_refs: existingRefs, note: (curPlan && curPlan.note) || '', manual_order: !!(curPlan && curPlan.manual_order) };
+              }
+              let nextNoteA = (curPlan && curPlan.note && curPlan.note.trim()) ? String(curPlan.note) : (adpPlan.note || '');
+              const flowTag = (adpPlan.chapters && adpPlan.chapters.length > 1) ? adpPlan.chapters.join(' → ') : 'Nền → Chữa → Mới';
+              if (typeof tvState !== 'undefined') {
+                tvState.toast = `✨ Giáo án thông minh: ${adpPlan.q_refs.length} câu (~${adpPlan.estMin}p/${adpPlan.goalMin}p · ${flowTag}).`;
+              }
+              if (window.SAT_TRACK && SAT_TRACK.upsertLessonPlan) {
+                saveScroll();
+                SAT_TRACK.upsertLessonPlan(stuId, curDate, { q_refs: adpPlan.q_refs, q_reasons: adpPlan.q_reasons, est_min: adpPlan.estMin, note: nextNoteA, manual_order: false, clearIfEmpty: false });
+                paintSide();
+                keepScrollChange(curDate);
+                return;
+              }
+            }
+          }
+          const budgetCap = Math.max(4, Math.floor(goalMin / 4));
+          const TARGET = Math.min(6, budgetCap);
           const picked = [];
           const pushRef = (r) => {
             if (picked.length >= TARGET || !r || picked.includes(r)) return;
@@ -24673,7 +24744,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const openCloudModal = () => {
       document.querySelectorAll('.tv-modal-backdrop').forEach((n) => n.remove());
       const cfg = SAT_TRACK.getCloudConfig(), cs = SAT_TRACK.getCloudStatus();
-      const schemaTxt = (D.sqlSchema || '').trim();
+      const schemaTxt = ((D.sqlSchema || '').trim() + '\n\n' + "-- ==== \u0110\u1ee2T B: SUPABASE SCHEMA M\u1ede R\u1ed8NG & T\u1ef0 H\u1eccC \u0110\u1ed8 KH\u00d3 (CH\u1ea0Y 1 L\u1ea6N TR\u00caN SQL EDITOR) ====\nalter table if exists sat_question_attempts\n  add column if not exists question_ref text,\n  add column if not exists error_tag text,\n  add column if not exists used_hint boolean default false,\n  add column if not exists used_answer boolean default false;\n\ncreate index if not exists idx_sat_att_qref on sat_question_attempts(question_ref);\ncreate index if not exists idx_sat_att_stu_created on sat_question_attempts(student_id, created_at desc);\n\ncreate table if not exists question_stats (\n  question_ref text primary key,\n  attempts_count int not null default 0,\n  clean_pass_rate numeric(5,4) not null default 0.5,\n  avg_duration_sec int not null default 90,\n  empirical_diff text not null default 'Medium',\n  elo_difficulty int not null default 1000,\n  updated_at timestamptz not null default now()\n);\n\n-- Truy v\u1ea5n c\u1eadp nh\u1eadt \u0111\u1ed9 kh\u00f3 th\u1ef1c nghi\u1ec7m m\u1ed7i \u0111\u00eam (pha m\u01b0\u1ee3t Empirical Bayes: n/(n+25)):\n-- insert into question_stats (question_ref, attempts_count, clean_pass_rate, avg_duration_sec, empirical_diff, elo_difficulty, updated_at)\n-- select\n--   coalesce(question_ref, topic_id || ':' || question_id) as question_ref,\n--   count(*) as attempts_count,\n--   avg(case when is_correct and first_try and not coalesce(used_hint,false) and not coalesce(used_answer,false) then 1.0 else 0.0 end) as clean_pass_rate,\n--   coalesce(round(avg(nullif(duration_sec,0))), 90)::int as avg_duration_sec,\n--   case\n--     when avg(case when is_correct and first_try and not coalesce(used_hint,false) then 1.0 else 0.0 end) < 0.40 then 'Hard'\n--     when avg(case when is_correct and first_try and not coalesce(used_hint,false) then 1.0 else 0.0 end) > 0.78 then 'Easy'\n--     else 'Medium'\n--   end as empirical_diff,\n--   round(1000 + 400 * ln((1 - greatest(0.05, least(0.95, avg(case when is_correct and first_try then 1.0 else 0.0 end)))) / greatest(0.05, least(0.95, avg(case when is_correct and first_try then 1.0 else 0.0 end)))))::int as elo_difficulty,\n--   now()\n-- from sat_question_attempts\n-- where coalesce(question_ref, topic_id || ':' || question_id) is not null\n-- group by 1\n-- having count(*) >= 20\n-- on conflict (question_ref) do update set\n--   attempts_count = excluded.attempts_count,\n--   clean_pass_rate = excluded.clean_pass_rate,\n--   avg_duration_sec = excluded.avg_duration_sec,\n--   empirical_diff = excluded.empirical_diff,\n--   elo_difficulty = excluded.elo_difficulty,\n--   updated_at = now();").trim();
       const m = el('div', 'tv-modal-backdrop');
       m.innerHTML = `<div class="prof-dialog tv-modal" role="dialog" aria-modal="true" aria-label="Cloud và Sao lưu dữ liệu">
         <div class="gr-hd">
@@ -29771,6 +29842,855 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
   (function () {
     'use strict';
+    if (window.MYP5_ADAPTIVE) return;
+
+    const QSTATS_KEY = 'myp5_qstats_v1';
+    const MINITEST_KEY = 'myp5_minitests_v1';
+    const LIVE_KEY = 'myp5_pro_live_v1';
+
+    /* ---- Curated Haese IB MYP 5 Prerequisite Graph (25 Chapters) ---- */
+    const CHAPTER_PREREQS = {
+      C03: ['C01'],
+      C05: ['C03'],
+      C06: ['C04'],
+      C08: ['C03', 'C05'],
+      C09: ['C05', 'C06'],
+      C10: ['C06'],
+      C12: ['C03', 'C05'],
+      C13: ['C06', 'C10'],
+      C14: ['C02'],
+      C15: ['C05'],
+      C16: ['C05'],
+      C17: ['C05'],
+      C18: ['C01', 'C17'],
+      C20: ['C12', 'C17'],
+      C21: ['C13'],
+      C23: ['C05', 'C12', 'C20'],
+      C24: ['C11', 'C09'],
+      C25: ['C13', 'C21'],
+    };
+
+    const SKILL_PREREQS = {
+      'C03:C03_3C': ['C03:C03_3A', 'C03:C03_3B'],
+      'C03:C03_3D': ['C03:C03_3B'],
+      'C03:C03_3F': ['C03:C03_3E'],
+      'C03:C03_3G': ['C03:C03_3E', 'C03:C03_3F'],
+      'C05:C05_5B': ['C05:C05_5A'],
+      'C05:C05_5C': ['C05:C05_5A', 'C05:C05_5B'],
+      'C08:C08_8D': ['C03:C03_3E', 'C03:C03_3F', 'C08:C08_8C'],
+      'C08:C08_8E': ['C08:C08_8D', 'C05:C05_5A'],
+      'C12:NMF': ['C12:NFL', 'C03:C03_3F'],
+      'C12:CTS': ['C12:SQB', 'C03:C03_3D'],
+      'C12:QFM': ['C12:NFL', 'C12:CTS'],
+      'C12:WNA': ['C12:NFL', 'C12:QFM'],
+      'C12:WGT': ['C06:C06_6A', 'C12:NFL'],
+      'C16:C16_16C': ['C16:C16_16B', 'C05:C05_5A'],
+      'C16:C16_16D': ['C16:C16_16B', 'C16:C16_16C'],
+      'C20:QFN': ['C12:NFL', 'C17:C17_17B'],
+      'C20:QIN': ['C12:NFL', 'C12:QFM'],
+      'C20:AOS': ['C20:QIN', 'C12:CTS'],
+      'C20:VTX': ['C12:CTS', 'C20:AOS'],
+      'C20:QTR': ['C20:VTX'],
+      'C20:OPT': ['C20:VTX', 'C12:NFL'],
+      'C21:C21_21B': ['C21:C21_21A', 'C13:C13_13A'],
+      'C23:C23_23C': ['C12:NFL', 'C20:QFN'],
+      'C23:C23_23D': ['C12:NFL', 'C20:QIN'],
+      'C25:C25_25B': ['C13:C13_13A', 'C25:C25_25A'],
+      'C25:C25_25C': ['C13:C13_13A', 'C25:C25_25B'],
+    };
+
+    function loadJson(k, fb) {
+      try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v != null ? v : fb; } catch (_) { return fb; }
+    }
+    function saveJson(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+    }
+
+    function getAllTopicsMap() {
+      const out = {};
+      if (window.SAT && window.SAT.topics) Object.assign(out, window.SAT.topics);
+      if (window.MYP5_EXTRA_TOPICS) Object.assign(out, window.MYP5_EXTRA_TOPICS);
+      return out;
+    }
+
+    function getQByRef() {
+      return (window.SATTEST && window.SATTEST.Q_BY_REF) || {};
+    }
+
+    function getTopicQList(tid, topicsMap) {
+      const td = topicsMap[tid];
+      if (!td) return [];
+      if (Array.isArray(td.allList) && td.allList.length) return td.allList;
+      if (Array.isArray(td.qs) && td.qs.length) return td.qs;
+      const own = Array.isArray(td.own) ? td.own : [];
+      const b2 = Array.isArray(td.b2) ? td.b2 : [];
+      const cb = Array.isArray(td.cb) ? td.cb : [];
+      if (own.length || b2.length || cb.length) return own.concat(b2, cb);
+      const qbr = getQByRef();
+      const out = [];
+      Object.values(qbr).forEach((q) => { if (q && q._topic === tid) out.push(q); });
+      return out;
+    }
+
+    function sectionTagOf(tid, scode, topicsMap) {
+      const tm = topicsMap || getAllTopicsMap();
+      const td = tm[tid];
+      if (td && Array.isArray(td.lessons)) {
+        for (const l of td.lessons) {
+          if (l && Array.isArray(l.types) && l.types.includes(scode)) {
+            const m = String(l.name || '').match(/^(\d+[A-Z]|\d+)/i);
+            if (m) return m[1];
+          }
+        }
+      }
+      const m2 = String(scode || '').match(/_(\d+[A-Z](?:_Rev)?)$/i) || String(scode || '').match(/^C\d+_(.+)$/i);
+      if (m2) return m2[1].replace(/_/g, ' ');
+      return scode || tid;
+    }
+
+    function getPrereqsFor(tid, scode) {
+      const out = [];
+      const seen = new Set();
+      const push = (t, s, why) => {
+        if (!t) return;
+        const k = t + ':' + (s || '*');
+        if (seen.has(k) || (t === tid && s === scode)) return;
+        seen.add(k);
+        out.push({ tid: t, scode: s || '', why: why || '' });
+      };
+      const skKey = tid + ':' + (scode || '');
+      if (scode && SKILL_PREREQS[skKey]) {
+        SKILL_PREREQS[skKey].forEach((ref) => {
+          const [pt, ps] = ref.split(':');
+          push(pt, ps, 'Nền cho ' + sectionTagOf(tid, scode));
+        });
+      }
+      (CHAPTER_PREREQS[tid] || []).forEach((pt) => {
+        push(pt, '', 'Nền cho ' + tid);
+      });
+      return out;
+    }
+
+    function qPriorRating(q, qStats) {
+      const ref = q && q._ref;
+      const diff = (q && (q._diff || q.diff || 'Medium')) || 'Medium';
+      let base = diff === 'Easy' ? 850 : (diff === 'Hard' ? 1180 : 1000);
+      const st = ref && qStats && qStats[ref];
+      if (st && +st.attempts_count >= 25 && +st.elo_difficulty) {
+        const w = (+st.attempts_count) / ((+st.attempts_count) + 25);
+        base = Math.round(base * (1 - w) + (+st.elo_difficulty) * w);
+      }
+      return base;
+    }
+
+    function sourceWeight(att) {
+      if (!att) return 0.5;
+      if (att.used_answer) return 0.6;
+      if (att.used_hint) return 0.2;
+      const src = String(att.source || 'practise').toLowerCase();
+      if (src === 'mini_test' || src === 'test' || src === 'exam' || src === 'class_test') return 1.0;
+      if (src === 'live_student' || src === 'live' || src === 'in_class') return 0.8;
+      if (src === 'homework' || src === 'btvn') return 0.5;
+      return 0.65;
+    }
+
+    function ratingToPct(elo) {
+      return Math.max(5, Math.min(99, Math.round(100 / (1 + Math.pow(10, (1000 - elo) / 360)))));
+    }
+
+    function computeAdaptiveMastery(stuId) {
+      const sid = String(stuId || 'hs-01');
+      const topicsMap = getAllTopicsMap();
+      const qByRef = getQByRef();
+      const qStats = loadJson(QSTATS_KEY, {});
+      const rep = (window.SAT_TRACK && typeof SAT_TRACK.analyzeStudent === 'function') ? SAT_TRACK.analyzeStudent(sid) : null;
+      const allLive = loadJson(LIVE_KEY, {});
+      const lv = (allLive && allLive[sid]) || {};
+      const subs = (lv.stuSubmits || lv.submissions) || {};
+
+      const refIndex = {};
+      Object.values(qByRef).forEach((q) => {
+        if (!q || !q._topic) return;
+        if (q._ref) refIndex[q._ref] = q;
+        if (q.n != null) refIndex[q._topic + ':' + q.n] = q;
+        if (q.id) refIndex[q._topic + ':' + q.id] = q;
+        if (q.qid) refIndex[q._topic + ':' + q.qid] = q;
+      });
+      const resolveQ = (ref, tid, qid) => qByRef[ref] || refIndex[ref] || (tid && qid ? refIndex[tid + ':' + qid] : null) || null;
+
+      const events = [];
+      const seenDayRefs = new Set();
+      const timedSecs = [];
+      ((rep && rep.attempts) || []).forEach((a) => {
+        if (!a) return;
+        const tsMs = a.created_at ? (Date.parse(a.created_at) || Date.now()) : Date.now();
+        const dk = new Date(tsMs).toISOString().slice(0, 10);
+        const qObj = resolveQ(a.question_ref || '', a.topic_id, a.question_id);
+        const ref = (qObj && qObj._ref) || a.question_ref || (a.topic_id && a.question_id ? (a.topic_id + ':' + a.question_id) : '');
+        const tid = a.topic_id || (qObj && qObj._topic) || '';
+        const scode = a.skill_code || (qObj && qObj.ty) || '';
+        if (!tid || !scode) return;
+        if (ref) seenDayRefs.add(ref + '|' + dk);
+        const sec = +a.duration_sec || 0;
+        if (sec >= 12 && sec <= 900) timedSecs.push(sec);
+        events.push({
+          ref,
+          qObj,
+          tid,
+          scode,
+          tsMs,
+          sec,
+          ok: !!a.is_correct,
+          firstTry: a.first_try !== false && ((a.attempt_no || a.try_count || 1) === 1),
+          usedHint: !!a.used_hint,
+          usedAnswer: !!a.used_answer,
+          source: a.source || 'practise',
+          errorTag: a.error_tag || a.error_hint || '',
+        });
+      });
+
+      Object.keys(subs).forEach((ref) => {
+        const r = subs[ref];
+        if (!r || r.selfCheck) return;
+        const tsMs = +r.at || Date.now();
+        const dk = new Date(tsMs).toISOString().slice(0, 10);
+        if (seenDayRefs.has(ref + '|' + dk)) return;
+        const qObj = qByRef[ref] || null;
+        const tid = (qObj && qObj._topic) || (ref.includes(':') ? ref.split(':')[0] : '');
+        const scode = (qObj && qObj.ty) || '';
+        if (!tid || !scode) return;
+        const sec = +r.sec || 0;
+        if (sec >= 12 && sec <= 900) timedSecs.push(sec);
+        const isOk = (r.st === 'ok' || r.st === 'grn' || r.st === 'ylw');
+        events.push({
+          ref,
+          qObj,
+          tid,
+          scode,
+          tsMs,
+          sec,
+          ok: isOk,
+          firstTry: (r.st === 'ok' || r.st === 'grn') && !r.usedHint && !r.usedAnswer && ((r.tries || 1) === 1),
+          usedHint: !!r.usedHint,
+          usedAnswer: !!r.usedAnswer,
+          source: 'live_student',
+          errorTag: r.hint || '',
+        });
+      });
+
+      events.sort((a, b) => a.tsMs - b.tsMs);
+      const nowMs = Date.now();
+      const bySkill = {};
+
+      events.forEach((ev) => {
+        const skId = ev.tid + ':' + ev.scode;
+        if (!bySkill[skId]) {
+          const td = topicsMap[ev.tid];
+          const skMeta = (td && td.types && td.types[ev.scode]) || {};
+          bySkill[skId] = {
+            skillId: skId,
+            tid: ev.tid,
+            scode: ev.scode,
+            secL: sectionTagOf(ev.tid, ev.scode, topicsMap),
+            name: String(skMeta.name || ev.scode).replace(/\$[^$]*\$/g, '').trim(),
+            rating: 1000,
+            attempts: 0,
+            cleanCnt: 0,
+            streak: 0,
+            lastTs: 0,
+            secs: [],
+            missedRefs: [],
+            hintAssistedRefs: [],
+            cleanRefs: [],
+            errorHints: {},
+          };
+        }
+        const sk = bySkill[skId];
+        sk.attempts++;
+        if (ev.tsMs > sk.lastTs) sk.lastTs = ev.tsMs;
+        if (ev.sec >= 12 && ev.sec <= 900) sk.secs.push(ev.sec);
+
+        const qDiffElo = qPriorRating(ev.qObj, qStats);
+        const expected = 1 / (1 + Math.pow(10, (qDiffElo - sk.rating) / 400));
+        const actual = (ev.ok && !ev.usedAnswer) ? 1 : 0;
+        const cleanSolve = ev.ok && ev.firstTry && !ev.usedHint && !ev.usedAnswer;
+
+        if (cleanSolve) {
+          sk.cleanCnt++;
+          sk.streak++;
+          if (ev.ref && !sk.cleanRefs.includes(ev.ref)) sk.cleanRefs.push(ev.ref);
+          sk.missedRefs = sk.missedRefs.filter((r) => r !== ev.ref);
+        } else {
+          if (!ev.ok || ev.usedAnswer) {
+            sk.streak = 0;
+            if (ev.ref && !sk.missedRefs.includes(ev.ref)) sk.missedRefs.push(ev.ref);
+            if (ev.errorTag && ev.ref) sk.errorHints[ev.ref] = String(ev.errorTag).slice(0, 60);
+          }
+          if ((ev.usedHint || ev.usedAnswer) && ev.ref && !sk.hintAssistedRefs.includes(ev.ref)) {
+            sk.hintAssistedRefs.push(ev.ref);
+          }
+        }
+
+        const wSrc = sourceWeight({ source: ev.source, used_hint: ev.usedHint, used_answer: ev.usedAnswer });
+        const daysAgo = Math.max(0, (nowMs - ev.tsMs) / 86400000);
+        const decay = Math.max(0.35, Math.exp(-daysAgo / 30));
+        const kEff = (cleanSolve && sk.streak >= 2 && sk.rating < 1000) ? 64 : 36;
+        sk.rating = Math.round(Math.max(600, Math.min(1450, sk.rating + kEff * wSrc * decay * (actual - expected))));
+      });
+
+      const byTopic = {};
+      Object.values(bySkill).forEach((sk) => {
+        sk.masteryPct = ratingToPct(sk.rating);
+        sk.band = (sk.rating < 940 || sk.missedRefs.length > 0)
+          ? (sk.rating < 960 ? 'weak' : 'mid')
+          : (sk.rating >= 1060 && sk.cleanCnt >= 2 ? 'strong' : 'mid');
+        sk.avgSec = sk.secs.length ? Math.round(sk.secs.reduce((a, b) => a + b, 0) / sk.secs.length) : 0;
+        if (!byTopic[sk.tid]) byTopic[sk.tid] = { tid: sk.tid, ratings: [], missedCount: 0, attempts: 0, lastTs: 0 };
+        byTopic[sk.tid].ratings.push(sk.rating);
+        byTopic[sk.tid].missedCount += sk.missedRefs.length;
+        byTopic[sk.tid].attempts += sk.attempts;
+        if (sk.lastTs > byTopic[sk.tid].lastTs) byTopic[sk.tid].lastTs = sk.lastTs;
+      });
+      Object.values(byTopic).forEach((tp) => {
+        tp.avgRating = tp.ratings.length ? Math.round(tp.ratings.reduce((a, b) => a + b, 0) / tp.ratings.length) : 1000;
+        tp.masteryPct = ratingToPct(tp.avgRating);
+      });
+
+      // Student real pace (trimmed median, clamped [2.0, 8.0] min/Q)
+      let estMinPerQ = 4.0;
+      if (timedSecs.length >= 3) {
+        const sortedT = timedSecs.slice().sort((a, b) => a - b);
+        const cut = Math.floor(sortedT.length * 0.15);
+        const trimmed = sortedT.slice(cut, sortedT.length - cut || sortedT.length);
+        const med = trimmed[Math.floor(trimmed.length / 2)] || 240;
+        estMinPerQ = Math.max(2.0, Math.min(8.0, Math.round((med / 60) * 10) / 10));
+      }
+
+      // Historical BTVN completion rate
+      let hwCount = 0;
+      let hwRateSum = 0;
+      if (window.SAT_TRACK && typeof SAT_TRACK.listAssignments === 'function' && typeof SAT_TRACK.getHomeworkProgress === 'function') {
+        const hws = SAT_TRACK.listAssignments(sid, false, 'homework') || [];
+        hws.slice(0, 6).forEach((h) => {
+          const pr = SAT_TRACK.getHomeworkProgress(h, sid, null);
+          if (pr && pr.total > 0 && (pr.triedCount > 0 || (h.due_date && h.due_date <= new Date().toISOString().slice(0, 10)))) {
+            hwCount++;
+            hwRateSum += (pr.doneCount || 0) / pr.total;
+          }
+        });
+      }
+      const hwStats = {
+        count: hwCount,
+        avgRate: hwCount ? (hwRateSum / hwCount) : 1.0,
+      };
+
+      const ratingsAll = Object.values(bySkill).map((s) => s.rating);
+      const overallRating = ratingsAll.length ? Math.round(ratingsAll.reduce((a, b) => a + b, 0) / ratingsAll.length) : 1000;
+
+      const weakestPrereqs = [];
+      Object.values(bySkill).forEach((sk) => {
+        if (sk.band === 'weak' || sk.rating < 980) {
+          getPrereqsFor(sk.tid, sk.scode).forEach((pr) => {
+            const pSk = pr.scode
+              ? bySkill[pr.tid + ':' + pr.scode]
+              : null;
+            const pTp = byTopic[pr.tid];
+            const isWeak = pSk ? (pSk.rating < 950 || pSk.missedRefs.length > 0) : (pTp ? (pTp.avgRating < 950 || pTp.missedCount > 0) : false);
+            if (isWeak && !weakestPrereqs.some((w) => w.tid === pr.tid && w.scode === pr.scode)) {
+              weakestPrereqs.push({
+                tid: pr.tid,
+                scode: pr.scode,
+                forTid: sk.tid,
+                forSec: sk.secL,
+                why: pr.why || ('Nền cho ' + sk.secL),
+                rating: pSk ? pSk.rating : (pTp ? pTp.avgRating : 900),
+              });
+            }
+          });
+        }
+      });
+
+      return {
+        stuId: sid,
+        bySkill,
+        byTopic,
+        estMinPerQ,
+        hwStats,
+        overallRating,
+        overallPct: ratingToPct(overallRating),
+        weakestPrereqs,
+        eventsCount: events.length,
+      };
+    }
+
+    function estMinForQ(q, mastery) {
+      const base = (mastery && mastery.estMinPerQ) ? mastery.estMinPerQ : 4.0;
+      const diff = (q && (q._diff || q.diff || 'Medium')) || 'Medium';
+      const delta = diff === 'Easy' ? -0.5 : (diff === 'Hard' ? 1.0 : 0);
+      return Math.max(1.5, Math.min(9.0, Math.round((base + delta) * 10) / 10));
+    }
+
+    function estMinForPlan(stuId, qRefs) {
+      const m = computeAdaptiveMastery(stuId);
+      const qByRef = getQByRef();
+      let sum = 0;
+      (qRefs || []).forEach((r) => { sum += estMinForQ(qByRef[r], m); });
+      return Math.round(sum);
+    }
+
+    function sortSkillQs(qs, topicsMap) {
+      const diffOrd = { Easy: 0, Medium: 1, Hard: 2 };
+      return (qs || []).slice().sort((a, b) => {
+        const da = diffOrd[(a && a._diff) || 'Medium'] ?? 1;
+        const db = diffOrd[(b && b._diff) || 'Medium'] ?? 1;
+        if (da !== db) return da - db;
+        return String((a && a._partLbl) || '').localeCompare(String((b && b._partLbl) || ''), undefined, { numeric: true });
+      });
+    }
+
+    /* ---- Smart Time-Budgeted Lesson Planner (Đợt A: 15% ôn · 35% chữa/nền · 50% mới, max 2 chương) ---- */
+    function buildSmartLessonPlan(stuId, curDate, opts) {
+      opts = opts || {};
+      const sid = String(stuId || 'hs-01');
+      const topicsMap = getAllTopicsMap();
+      const qByRef = getQByRef();
+      const m = computeAdaptiveMastery(sid);
+      const dr = (window.SAT_TRACK && SAT_TRACK.getDailyReport) ? SAT_TRACK.getDailyReport(sid, curDate) : null;
+      const curPlan = (window.SAT_TRACK && SAT_TRACK.getLessonPlan) ? SAT_TRACK.getLessonPlan(sid, curDate) : null;
+      const coach = typeof window.__MYP5_COACH_STATE === 'function' ? window.__MYP5_COACH_STATE(sid) : null;
+
+      const prof = (window.SAT_TRACK && SAT_TRACK.getStudentById && SAT_TRACK.getStudentById(sid))
+        || (dr && dr.summary && { daily_minutes: dr.summary.dailyGoalMinutes })
+        || {};
+      const goalMin = Math.max(15, Math.min(180, +(dr && dr.summary && dr.summary.dailyGoalMinutes) || +prof.daily_minutes || 45));
+
+      // 1. Determine Primary Active Chapter (most recent attempt vs prevSession -> existing plan -> active UI -> C20)
+      let primaryTid = (opts.primaryTid && topicsMap[opts.primaryTid]) ? opts.primaryTid : '';
+      const sortedTp = Object.values(m.byTopic).sort((a, b) => (b.lastTs || 0) - (a.lastTs || 0));
+      let prevTid = '';
+      let prevTs = 0;
+      if (dr && dr.prevSession && Array.isArray(dr.prevSession.skillBadges) && dr.prevSession.skillBadges.length) {
+        const b = String(dr.prevSession.skillBadges[0] || '');
+        const match = b.match(/^(C\d{2})|(\d{1,2})[A-Z]/);
+        const guess = match ? (match[1] || ('C' + String(match[2]).padStart(2, '0'))) : '';
+        if (guess && topicsMap[guess]) {
+          prevTid = guess;
+          prevTs = dr.prevSession.date ? (Date.parse(dr.prevSession.date + 'T23:59:59Z') || 0) : 0;
+        }
+      }
+      if (!primaryTid && sortedTp[0] && topicsMap[sortedTp[0].tid]) {
+        primaryTid = (prevTid && prevTs > (sortedTp[0].lastTs || 0)) ? prevTid : sortedTp[0].tid;
+      }
+      if (!primaryTid && prevTid) primaryTid = prevTid;
+      if (!primaryTid && curPlan && Array.isArray(curPlan.q_refs) && curPlan.q_refs.length) {
+        const q0 = qByRef[curPlan.q_refs[0]];
+        if (q0 && q0._topic && topicsMap[q0._topic]) primaryTid = q0._topic;
+      }
+      if (!primaryTid && topicsMap.C20) primaryTid = 'C20';
+      if (!primaryTid) primaryTid = Object.keys(topicsMap)[0] || 'C12';
+
+      // 2. Find at most ONE weak prerequisite chapter linked to primaryTid
+      let prereqTarget = null;
+      (CHAPTER_PREREQS[primaryTid] || []).forEach((pt) => {
+        if (prereqTarget || !topicsMap[pt]) return;
+        const tpM = m.byTopic[pt];
+        if (tpM && (tpM.avgRating < 960 || tpM.missedCount > 0)) {
+          prereqTarget = { tid: pt, scode: '', why: 'Nền cho ' + primaryTid };
+        }
+      });
+      // Check skill-level prereqs for active primary skills too
+      Object.values(m.bySkill).forEach((sk) => {
+        if (sk.tid !== primaryTid || sk.band !== 'weak') return;
+        getPrereqsFor(sk.tid, sk.scode).forEach((pr) => {
+          const pSk = pr.scode ? m.bySkill[pr.tid + ':' + pr.scode] : null;
+          if (pSk && (pSk.rating < 960 || pSk.missedRefs.length > 0)) {
+            if (!prereqTarget || pr.tid === prereqTarget.tid) {
+              prereqTarget = { tid: pr.tid, scode: pr.scode, why: 'Nền cho ' + sk.secL };
+            }
+          }
+        });
+      });
+
+      const allowedChaps = new Set([primaryTid]);
+      if (prereqTarget && prereqTarget.tid && prereqTarget.tid !== primaryTid) {
+        allowedChaps.add(prereqTarget.tid);
+      }
+
+      const cleanSolvedSet = new Set();
+      Object.values(m.bySkill).forEach((sk) => sk.cleanRefs.forEach((r) => cleanSolvedSet.add(r)));
+
+      const picked = [];
+      const qReasons = {};
+      const patCount = {};
+      let usedMin = 0;
+      const revBudget = goalMin * 0.15;
+      const fixBudget = goalMin * 0.35;
+
+      const tryAdd = (ref, kind, tag, detail, allowDuplicatePat, budgetCeiling) => {
+        if (!ref || picked.includes(ref)) return false;
+        const q = qByRef[ref];
+        if (!q || !allowedChaps.has(q._topic)) return false;
+        if (kind === 'new' && cleanSolvedSet.has(ref)) return false;
+        const patKey = q._topic + ':' + q.ty + ':' + (q.pt || q.ci || 0);
+        const maxPat = allowDuplicatePat ? 2 : 1;
+        if ((patCount[patKey] || 0) >= maxPat) return false;
+        const qMin = estMinForQ(q, m);
+        if (picked.length >= 1 && (usedMin + qMin) > Math.min(goalMin, budgetCeiling || goalMin)) return false;
+        if (picked.length >= 8) return false;
+        picked.push(ref);
+        patCount[patKey] = (patCount[patKey] || 0) + 1;
+        usedMin += qMin;
+        qReasons[ref] = { kind, tag, detail: detail || tag };
+        return true;
+      };
+
+      // A. Weak Prerequisite Skills FIRST (~20-25% inside fixBudget)
+      if (prereqTarget) {
+        const ptQs = getTopicQList(prereqTarget.tid, topicsMap);
+        const pSk = prereqTarget.scode ? m.bySkill[prereqTarget.tid + ':' + prereqTarget.scode] : null;
+        // Pick missed prereq items first, then Easy->Med unattempted in weak prereq skill
+        if (pSk && pSk.missedRefs.length) {
+          pSk.missedRefs.forEach((r) => {
+            if (usedMin <= fixBudget) tryAdd(r, 'prereq', prereqTarget.why, 'Chữa nền yếu trước khi vào ' + primaryTid, true, fixBudget + 2);
+          });
+        }
+        const candPrereq = sortSkillQs(ptQs.filter((q) => (!prereqTarget.scode || q.ty === prereqTarget.scode)), topicsMap);
+        candPrereq.forEach((q) => {
+          if (usedMin < fixBudget * 0.7 && !cleanSolvedSet.has(q._ref)) {
+            tryAdd(q._ref, 'prereq', prereqTarget.why, 'Củng cố nền cho ' + primaryTid, true, fixBudget + 2);
+          }
+        });
+      }
+
+      // B. Unresolved Misses / Weak Skills in Allowed Chapters (up to 35% budget + carry unused)
+      const fixCeiling = revBudget + fixBudget;
+      if (dr && Array.isArray(dr.homeworks)) {
+        dr.homeworks.forEach((h) => {
+          const items = (h && h.prog && h.prog.items) || [];
+          items.filter((it) => it && it.status === 'red').forEach((it) => {
+            if (usedMin <= fixCeiling) tryAdd(it.ref, 'fix', 'Sai BTVN', 'Chữa lỗi BTVN chưa đạt', true, fixCeiling + 2);
+          });
+        });
+      }
+      Object.values(m.bySkill)
+        .filter((sk) => allowedChaps.has(sk.tid) && sk.missedRefs.length)
+        .sort((a, b) => a.rating - b.rating)
+        .forEach((sk) => {
+          sk.missedRefs.forEach((r) => {
+            const errHint = sk.errorHints[r] ? (' · ' + sk.errorHints[r]) : '';
+            if (usedMin <= fixCeiling) tryAdd(r, 'fix', 'Chữa câu sai' + errHint, 'Làm lại câu sai (' + sk.secL + ')', true, fixCeiling + 2);
+          });
+        });
+
+      // C. Due Spaced-Review items within allowed chapters (~15% budget)
+      if (coach && Array.isArray(coach.dueSkills)) {
+        coach.dueSkills.forEach((d) => {
+          if (!allowedChaps.has(d.tid)) return;
+          const qs = sortSkillQs(getTopicQList(d.tid, topicsMap).filter((q) => q && q.ty === d.scode), topicsMap);
+          const cand = qs.find((q) => q && q._ref && !cleanSolvedSet.has(q._ref) && !picked.includes(q._ref)) || qs[0];
+          if (cand && cand._ref) {
+            tryAdd(cand._ref, 'review', 'Đến hạn ôn ' + d.daysSince + 'n', 'Ôn giãn cách ' + d.stageLbl, false, goalMin);
+          }
+        });
+      }
+
+      // D. New Questions in Primary Chapter (fill remaining budget up to goalMin, max 2/pattern)
+      const prioSkCodes = [];
+      if (dr && dr.prevSession && Array.isArray(dr.prevSession.skillBadges)) {
+        const tdP = topicsMap[primaryTid];
+        if (tdP && tdP.types) {
+          Object.keys(tdP.types).forEach((sc) => {
+            const tag = sectionTagOf(primaryTid, sc, topicsMap);
+            if (dr.prevSession.skillBadges.some((b) => b === tag || b === sc || b === primaryTid)) prioSkCodes.push(sc);
+          });
+        }
+      }
+      const tdPrim = topicsMap[primaryTid];
+      if (tdPrim && tdPrim.types) {
+        Object.keys(tdPrim.types).forEach((sc) => { if (!prioSkCodes.includes(sc)) prioSkCodes.push(sc); });
+      }
+      const priQsAll = getTopicQList(primaryTid, topicsMap);
+      // Pass 1: 1 representative question per micro-pattern in priority skills (Easy->Medium)
+      prioSkCodes.forEach((sc) => {
+        const skM = m.bySkill[primaryTid + ':' + sc];
+        const prefDiff = (skM && skM.rating >= 1060) ? 'Medium' : 'Easy';
+        const qs = sortSkillQs(priQsAll.filter((q) => q && q.ty === sc), topicsMap);
+        const byPat = new Map();
+        qs.forEach((q) => {
+          const pk = q.pt || ('c' + (q.ci || 0));
+          if (!byPat.has(pk)) byPat.set(pk, []);
+          byPat.get(pk).push(q);
+        });
+        byPat.forEach((list) => {
+          const cand = list.find((q) => q._diff === prefDiff && !cleanSolvedSet.has(q._ref) && !picked.includes(q._ref))
+            || list.find((q) => !cleanSolvedSet.has(q._ref) && !picked.includes(q._ref));
+          if (cand && cand._ref) {
+            tryAdd(cand._ref, 'new', 'Mới · ' + (cand._diff || 'Medium'), 'Tiếp nối mạch ' + sectionTagOf(primaryTid, sc, topicsMap), false, goalMin);
+          }
+        });
+      });
+      // Pass 2: if still < 5 Qs and budget allows, allow 2nd representative per pattern
+      if (picked.length < 5 && usedMin + 2 <= goalMin) {
+        prioSkCodes.forEach((sc) => {
+          const qs = sortSkillQs(priQsAll.filter((q) => q && q.ty === sc && !cleanSolvedSet.has(q._ref)), topicsMap);
+          qs.forEach((q) => {
+            if (picked.length < 6 && q._ref) {
+              tryAdd(q._ref, 'new', 'Mới · ' + (q._diff || 'Medium'), 'Củng cố thêm dạng ' + sectionTagOf(primaryTid, sc, topicsMap), true, goalMin);
+            }
+          });
+        });
+      }
+
+      // E. Enforce Prereq-First Textbook Order: weak prerequisite chapter BEFORE primary chapter, then section order
+      const chapRank = (tid) => {
+        if (prereqTarget && tid === prereqTarget.tid && tid !== primaryTid) return 0;
+        if (tid === primaryTid) return 1;
+        return 2 + (+String(tid || '').slice(1) || 99);
+      };
+      const bookRank = window.__MYP5_BOOK_RANK_MAP;
+      picked.sort((a, b) => {
+        const qa = qByRef[a], qb = qByRef[b];
+        const ca = chapRank(qa && qa._topic), cb = chapRank(qb && qb._topic);
+        if (ca !== cb) return ca - cb;
+        if (bookRank && bookRank.has(a) && bookRank.has(b)) return bookRank.get(a) - bookRank.get(b);
+        return String(a).localeCompare(String(b));
+      });
+
+      const q0 = qByRef[picked[0]];
+      const qPrimRef = picked.find((r) => qByRef[r] && qByRef[r]._topic === primaryTid) || picked[0];
+      const qPrim = qByRef[qPrimRef];
+      const tag0 = qPrim ? sectionTagOf(qPrim._topic, qPrim.ty, topicsMap) : primaryTid;
+      const skNm0 = qPrim && topicsMap[qPrim._topic] && topicsMap[qPrim._topic].types && topicsMap[qPrim._topic].types[qPrim.ty] && topicsMap[qPrim._topic].types[qPrim.ty].name;
+      const cleanNm0 = String(skNm0 || '').replace(/\$[^$]*\$/g, '').replace(/&amp;/g, '&').trim();
+      const chapsUsed = [...new Set(picked.map((r) => qByRef[r] && qByRef[r]._topic).filter(Boolean))];
+      const revCnt = picked.filter((r) => qReasons[r] && qReasons[r].kind === 'review').length;
+      const fixCnt = picked.filter((r) => qReasons[r] && (qReasons[r].kind === 'fix' || qReasons[r].kind === 'prereq')).length;
+      const newCnt = Math.max(0, picked.length - revCnt - fixCnt);
+      const note = prereqTarget && chapsUsed.includes(prereqTarget.tid)
+        ? `Chữa nền ${prereqTarget.tid} → Luyện ${primaryTid} (${tag0}) · ${picked.length} câu (~${Math.round(usedMin)}p/${goalMin}p)`
+        : `Luyện tập ${tag0}${cleanNm0 ? ' · ' + cleanNm0 : ''} (${picked.length} câu · ~${Math.round(usedMin)}p/${goalMin}p)`;
+
+      return {
+        q_refs: picked,
+        q_reasons: qReasons,
+        estMin: Math.round(usedMin),
+        goalMin,
+        estMinPerQ: m.estMinPerQ,
+        chapters: chapsUsed,
+        breakdown: { revCnt, fixCnt, newCnt },
+        prereqTarget,
+        note,
+      };
+    }
+
+    /* ---- Adaptive BTVN Sizing + Hint-to-Twin Remedial Builder ---- */
+    function buildSmartHomeworkPlan(stuId, opts) {
+      opts = opts || {};
+      const sid = String(stuId || 'hs-01');
+      const topicsMap = getAllTopicsMap();
+      const qByRef = getQByRef();
+      const m = computeAdaptiveMastery(sid);
+      const coach = typeof window.__MYP5_COACH_STATE === 'function' ? window.__MYP5_COACH_STATE(sid) : null;
+
+      let recommendedCount = 5;
+      let loadNote = 'Chuẩn 5 câu cân đối theo tiến độ lớp.';
+      const pctDone = Math.round((m.hwStats.avgRate != null ? m.hwStats.avgRate : 1) * 100);
+      if (m.hwStats.count >= 2 && m.hwStats.avgRate < 0.65) {
+        recommendedCount = 4;
+        loadNote = `Thu gọn 4 câu vừa sức (BTVN gần đây đạt ${pctDone}%).`;
+      } else if (m.hwStats.count >= 2 && m.hwStats.avgRate >= 0.85) {
+        recommendedCount = 6;
+        loadNote = `Tăng lên 6 câu (BTVN gần đây hoàn thành ${pctDone}%).`;
+      }
+
+      const cap = Math.max(1, Math.min(8, +opts.maxCount || recommendedCount));
+      const picked = [];
+      const qReasons = {};
+
+      // 1. Live Hint/Solution-assisted solves -> pick fresh sibling / twin-capable Q in same micro-pattern
+      Object.values(m.bySkill).forEach((sk) => {
+        if (picked.length >= cap) return;
+        sk.hintAssistedRefs.forEach((hRef) => {
+          if (picked.length >= cap) return;
+          const hq = qByRef[hRef];
+          if (!hq) return;
+          const pool = getTopicQList(hq._topic, topicsMap).filter((q) => q && q.ty === hq.ty && q._ref !== hRef && !m.bySkill[sk.skillId].cleanRefs.includes(q._ref));
+          const sib = pool.find((q) => q.pt && hq.pt && q.pt === hq.pt && !picked.includes(q._ref))
+            || pool.find((q) => !picked.includes(q._ref));
+          const targetRef = (sib && sib._ref) || hRef;
+          if (targetRef && !picked.includes(targetRef)) {
+            picked.push(targetRef);
+            qReasons[targetRef] = {
+              kind: 'hint',
+              tag: 'Đúng nhờ gợi ý · Đổi số',
+              detail: `Kiểm tra lại dạng ${sk.secL} sau khi xem gợi ý/đáp án`,
+            };
+          }
+        });
+      });
+
+      // 2. Unresolved misses sorted by weakest Elo skill
+      Object.values(m.bySkill)
+        .filter((sk) => sk.missedRefs.length > 0)
+        .sort((a, b) => a.rating - b.rating)
+        .forEach((sk) => {
+          sk.missedRefs.forEach((mRef) => {
+            if (picked.length >= cap || picked.includes(mRef)) return;
+            picked.push(mRef);
+            qReasons[mRef] = {
+              kind: 'fix',
+              tag: sk.errorHints[mRef] ? ('Lỗi: ' + sk.errorHints[mRef]) : ('Yếu · Elo ' + sk.rating),
+              detail: `Luyện lại câu sai thuộc ${sk.secL}`,
+            };
+          });
+        });
+
+      // 3. Coach due spaced-review / remedial items
+      if (coach && Array.isArray(coach.remedialItems)) {
+        coach.remedialItems.forEach((it) => {
+          if (picked.length >= cap || !it || !it.ref || picked.includes(it.ref)) return;
+          picked.push(it.ref);
+          qReasons[it.ref] = {
+            kind: 'review',
+            tag: it.reason || 'Đến hạn ôn',
+            detail: it.reason || 'Ôn tập theo lịch giãn cách',
+          };
+        });
+      }
+
+      const d = new Date();
+      const dm = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+      return {
+        q_refs: picked,
+        q_reasons: qReasons,
+        recommendedCount: cap,
+        avgCompletionPct: pctDone,
+        loadNote,
+        title: `BTVN vừa sức (${picked.length} câu · ${dm})`,
+      };
+    }
+
+    /* ---- Mini-Test Quick Recorder (source = 'mini_test', weight = 1.0 in Elo) ---- */
+    function recordMiniTestResult(stuId, entry) {
+      const sid = String(stuId || 'hs-01');
+      entry = entry || {};
+      const qByRef = getQByRef();
+      const topicsMap = getAllTopicsMap();
+      const items = Array.isArray(entry.items) ? entry.items : [];
+      if (!items.length) return null;
+
+      let okCount = 0;
+      const weakSkillMap = {};
+      const wrongRefs = [];
+      const nowIso = new Date().toISOString();
+      const store = loadJson('myp5_hub_store_v1', {}) || {};
+      store.students = (store.students && typeof store.students === 'object') ? store.students : {};
+      store.attempts = Array.isArray(store.attempts) ? store.attempts : [];
+      store.queue = (store.queue && typeof store.queue === 'object') ? store.queue : { students: {}, attempts: [], tests: [], settingsDirty: false };
+      if (!Array.isArray(store.queue.attempts)) store.queue.attempts = [];
+      const stObj = store.students[sid] || { student_id: sid, full_name: sid };
+
+      items.forEach((it, idx) => {
+        if (!it || !it.qRef) return;
+        const q = qByRef[it.qRef] || {};
+        const tid = q._topic || it.tid || 'C20';
+        const scode = q.ty || it.scode || '';
+        const td = topicsMap[tid] || {};
+        const sk = (td.types && td.types[scode]) || {};
+        const isOk = !!it.isOk;
+        if (isOk) okCount++;
+        else {
+          wrongRefs.push({ qRef: it.qRef, errorTag: it.errorTag || '' });
+          const skKey = tid + ':' + scode;
+          if (!weakSkillMap[skKey]) weakSkillMap[skKey] = { tid, scode, secL: sectionTagOf(tid, scode, topicsMap), count: 0, refs: [] };
+          weakSkillMap[skKey].count++;
+          weakSkillMap[skKey].refs.push(it.qRef);
+        }
+        const att = {
+          id: 'mt_' + Date.now().toString(36) + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+          student_id: sid,
+          student_name: stObj.full_name || sid,
+          domain_code: tid.slice(0, 1),
+          topic_id: tid,
+          topic_name: (td.topic && td.topic.name) || tid,
+          skill_id: tid + ':' + scode,
+          skill_code: scode,
+          skill_name: sk.name || scode,
+          question_id: String(q.n != null ? q.n : (it.qRef.split(':')[1] || it.qRef)),
+          question_ref: it.qRef,
+          source: 'mini_test',
+          difficulty: String(q._diff || q.lv || q.tag || 'Medium'),
+          is_correct: isOk,
+          first_try: isOk,
+          attempt_no: 1,
+          duration_sec: +it.sec || 120,
+          used_hint: false,
+          used_answer: false,
+          error_hint: isOk ? '' : String(it.errorTag || ''),
+          error_tag: isOk ? '' : String(it.errorTag || ''),
+          student_answer: isOk ? '✓ Mini-Test' : (it.errorTag || '✕ Mini-Test'),
+          expected_answer: String(q.key != null ? q.key : '').slice(0, 60),
+          created_at: nowIso,
+        };
+        store.attempts.push(att);
+        store.queue.attempts.push(att);
+      });
+      if (store.attempts.length > 5000) store.attempts = store.attempts.slice(-5000);
+      saveJson('myp5_hub_store_v1', store);
+      try { window.dispatchEvent(new StorageEvent('storage', { key: 'myp5_hub_store_v1' })); } catch (_) {}
+
+      const pct = Math.round((okCount * 100) / items.length);
+      const weakSkills = Object.values(weakSkillMap).sort((a, b) => b.count - a.count);
+      const summary = {
+        id: 'mt_' + Date.now().toString(36),
+        stuId: sid,
+        title: String(entry.title || ('Mini-Test ' + (items[0] && (qByRef[items[0].qRef] || {})._topic || ''))).trim(),
+        score: okCount,
+        total: items.length,
+        pct,
+        weakSkills,
+        wrongRefs,
+        createdAt: nowIso,
+      };
+      const allMt = loadJson(MINITEST_KEY, {});
+      if (!Array.isArray(allMt[sid])) allMt[sid] = [];
+      allMt[sid].push(summary);
+      if (allMt[sid].length > 30) allMt[sid] = allMt[sid].slice(-30);
+      saveJson(MINITEST_KEY, allMt);
+
+      return { summary, smartHw: buildSmartHomeworkPlan(sid) };
+    }
+
+    function getRecentMiniTests(stuId, maxDays) {
+      const sid = String(stuId || 'hs-01');
+      const allMt = loadJson(MINITEST_KEY, {});
+      const list = Array.isArray(allMt[sid]) ? allMt[sid] : [];
+      const winMs = (maxDays || 7) * 86400000;
+      const now = Date.now();
+      return list.filter((x) => x && (now - Date.parse(x.createdAt || 0)) <= winMs).slice().reverse();
+    }
+
+    window.MYP5_ADAPTIVE = {
+      CHAPTER_PREREQS,
+      SKILL_PREREQS,
+      getPrereqsFor,
+      computeAdaptiveMastery,
+      estMinForQ,
+      estMinForPlan,
+      buildSmartLessonPlan,
+      buildSmartHomeworkPlan,
+      recordMiniTestResult,
+      getRecentMiniTests,
+      QSTATS_KEY,
+      MINITEST_KEY,
+    };
+  })();
+
+</script>
+<script>
+
+  (function () {
+    'use strict';
 
     const D = window.SAT || {};
     const STORE_KEY = 'myp5_hub_store_v1';
@@ -30201,6 +31121,15 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const modal = document.getElementById('st-coach-modal');
         if (!modal) return;
         const c = computeSmartCoachState(sid);
+        const adp = (window.MYP5_ADAPTIVE && typeof MYP5_ADAPTIVE.computeAdaptiveMastery === 'function')
+          ? MYP5_ADAPTIVE.computeAdaptiveMastery(sid)
+          : null;
+        const smartHw = (window.MYP5_ADAPTIVE && typeof MYP5_ADAPTIVE.buildSmartHomeworkPlan === 'function')
+          ? MYP5_ADAPTIVE.buildSmartHomeworkPlan(sid)
+          : null;
+        const recentTests = (window.MYP5_ADAPTIVE && typeof MYP5_ADAPTIVE.getRecentMiniTests === 'function')
+          ? MYP5_ADAPTIVE.getRecentMiniTests(sid, 14)
+          : [];
         const dmNice = todayISO().split('-').reverse().join('/');
         const alertHtml = (c.daysInactive >= 4 || c.overdueHw.length)
           ? `<div class="st-coach-alert">
@@ -30208,6 +31137,53 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               <span class="st-coach-pill is-warn">Cần nhắc ôn ngay</span>
             </div>`
           : '';
+        const eloBoxHtml = adp ? (() => {
+          const skList = Object.values(adp.bySkill || {}).sort((a, b) => (a.rating || 1000) - (b.rating || 1000));
+          const skPills = skList.slice(0, 6).map((s) => {
+            const band = s.rating < 950 ? 'is-weak' : (s.rating < 1080 ? 'is-mid' : 'is-strong');
+            const mPct = s.masteryPct != null ? s.masteryPct : Math.round(((s.rating - 600) / 850) * 100);
+            return `<span class="st-elo-pill ${band}" title="${escH((s.secL || s.scode) + ' · Hoàn thành ' + mPct + '%')}">${escH(s.secL || s.scode)} · ${Math.round(s.rating)} (${mPct}%)</span>`;
+          }).join('');
+          const preBanner = (adp.weakestPrereqs && adp.weakestPrereqs.length)
+            ? `<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#fff7ed;border:1px solid #fdba74;font-size:11.5px;color:#9a3412">
+                🧱 <b>Lỗ hổng nền tảng:</b> ${adp.weakestPrereqs.slice(0, 2).map((w) => `<b>${escH(w.scode ? sectionTagOf(w.tid, w.scode) : w.tid)}</b> (${escH(w.why)})`).join(' · ')}
+              </div>`
+            : '';
+          const mtBanner = recentTests.length
+            ? `<div style="margin-top:5px;font-size:11.5px;color:#475569">📝 Kiểm tra gần đây: <b>${escH(recentTests[0].title)}</b> · ${recentTests[0].score}/${recentTests[0].total} (${recentTests[0].pct}%)</div>`
+            : '';
+          const hwPct = adp.hwStats ? Math.round((adp.hwStats.avgRate != null ? adp.hwStats.avgRate : 1) * 100) : 100;
+          return `<div class="st-coach-box">
+            <div class="st-coach-box-hd">
+              <span>📈 Thành thạo Elo đa nguồn · <b>${Math.round(adp.overallRating || 1000)} điểm</b> (${adp.overallPct || 50}%)</span>
+              <span style="font-size:11.5px;font-weight:600;color:#475569">⏱ ~${adp.estMinPerQ || 3.5}p/câu · BTVN TB ${hwPct}%</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">${skPills || '<span class="st-coach-empty">Chưa đủ lượt làm để tính Elo từng dạng.</span>'}</div>
+            ${preBanner}${mtBanner}
+          </div>`;
+        })() : '';
+
+        const hwCap = (smartHw && smartHw.recommendedCount) ? smartHw.recommendedCount : 6;
+        const hwItemsMap = new Map();
+        (smartHw && Array.isArray(smartHw.q_refs) ? smartHw.q_refs : []).forEach((ref) => {
+          const qObj = findQByRef(ref, ST.focus.topic);
+          const rsn = (smartHw.q_reasons && smartHw.q_reasons[ref]) || {};
+          hwItemsMap.set(ref, {
+            ref,
+            q: qObj,
+            secL: qObj ? sectionTagOf(qObj._topic, qObj.ty) : '',
+            partLbl: qObj ? (qObj._partLbl || String(qObj.num || qObj.qid || '')) : ref,
+            reason: rsn.label || 'Củng cố',
+            kind: rsn.kind || 'fix',
+          });
+        });
+        c.remedialItems.forEach((it) => {
+          if (hwItemsMap.size >= hwCap || hwItemsMap.has(it.ref)) return;
+          hwItemsMap.set(it.ref, Object.assign({}, it, { kind: 'fix' }));
+        });
+        const hwItems = Array.from(hwItemsMap.values()).slice(0, hwCap);
+        const hwRefs = hwItems.map((x) => x.ref);
+
         const dueHtml = c.dueSkills.length
           ? c.dueSkills.slice(0, 6).map((d) => `
               <div class="st-coach-row is-due">
@@ -30230,23 +31206,25 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 ${r.refs[0] ? `<button type="button" class="st-ad-btn" data-coach-twin-ref="${escH(r.refs[0])}">↻ Luyện câu đổi số</button>` : ''}
               </div>`).join('')
           : '<div class="st-coach-empty">Chưa ghi nhận lỗi lặp lại trong 14 ngày gần đây.</div>';
-        const remChipsHtml = c.remedialItems.length
-          ? c.remedialItems.map((it) => `<span class="st-coach-pill" title="${escH(it.reason)}">${escH(it.secL)} · Câu ${escH(it.partLbl)} <small style="opacity:.75">(${escH(it.reason.split(':')[0])})</small></span>`).join('')
+        const remChipsHtml = hwItems.length
+          ? hwItems.map((it) => `<span class="st-coach-pill" title="${escH(it.reason)}"><span class="st-rsn-tag is-${escH(it.kind || 'fix')}">${escH(String(it.reason || '').split('·')[0].trim())}</span>${escH(it.secL)} · Câu ${escH(it.partLbl)}</span>`).join('')
           : '<div class="st-coach-empty">Chưa có câu đến hạn hoặc câu vừa sai để gom.</div>';
 
         modal.innerHTML = `
           <div class="st-pick-hd">
             <div>
               <b style="font:800 15px/1.2 var(--font,system-ui,sans-serif);color:#0f172a">🧠 Trợ lý Thông minh · ${escH(dispName)}</b>
-              <div style="font:500 12px/1.3 var(--font,system-ui,sans-serif);color:#64748b">Lịch ôn giãn cách 1→3→7→14→30 ngày · Radar lỗi lặp 14 ngày · Tự gom Warm-up &amp; BTVN</div>
+              <div style="font:500 12px/1.3 var(--font,system-ui,sans-serif);color:#64748b">Elo đa nguồn · Nền tảng trước · Lịch ôn 1→3→7→14→30 ngày · Radar lỗi 14 ngày</div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px">
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap">
+              <button type="button" class="st-ad-btn" id="st-coach-minitest" title="Nhập kết quả bài kiểm tra trên lớp để cập nhật Elo và tạo BTVN chữa lỗi">📝 Nhập Test</button>
               <button type="button" class="st-ad-btn${c.simDays ? ' primary' : ''}" id="st-coach-sim7" title="Giả lập thời gian trôi qua +7 ngày để xem kỹ năng nào tự chuyển sang Đến hạn ôn">${c.simDays ? '↺ Quay về Hôm nay' : '🧪 Xem thử +7 ngày'}</button>
               <button type="button" class="st-ad-btn" id="st-coach-close">✕</button>
             </div>
           </div>
           <div class="st-coach-body">
             ${alertHtml}
+            ${eloBoxHtml}
             <div class="st-coach-box">
               <div class="st-coach-box-hd">
                 <span>⏰ Lịch ôn giãn cách (1 → 3 → 7 → 14 → 30 ngày)${c.simDays ? ' <span class="st-coach-pill is-due">Đang xem thử +7 ngày</span>' : ''}</span>
@@ -30260,14 +31238,19 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             </div>
             <div class="st-coach-box">
               <div class="st-coach-box-hd">
-                <span>🏠 Tự gom BTVN từ câu vừa sai &amp; đến hạn (${c.remedialItems.length} câu)</span>
-                ${c.remedialItems.length ? `<button type="button" class="st-ad-btn grn" id="st-coach-hw">⚡ Tự gom &amp; Giao BTVN (${c.remedialItems.length} câu)</button>` : ''}
+                <span>🏠 Tự gom BTVN thông minh (${hwItems.length} câu${smartHw && smartHw.recommendedCount ? ` · khuyến nghị tối đa ${smartHw.recommendedCount}` : ''})</span>
+                ${hwRefs.length ? `<button type="button" class="st-ad-btn grn" id="st-coach-hw">⚡ Tự gom &amp; Giao BTVN (${hwRefs.length} câu)</button>` : ''}
               </div>
+              ${smartHw && smartHw.loadNote ? `<div style="font-size:11.5px;color:#475569;margin-bottom:6px">📊 ${escH(smartHw.loadNote)}</div>` : ''}
               <div style="display:flex;gap:6px;flex-wrap:wrap">${remChipsHtml}</div>
             </div>
           </div>`;
 
         document.getElementById('st-coach-close').onclick = () => bg.remove();
+        document.getElementById('st-coach-minitest').onclick = () => {
+          bg.remove();
+          openMiniTestModal(sid, () => openSmartCoachModal(sid));
+        };
         document.getElementById('st-coach-sim7').onclick = () => {
           ST.coachSimDays = ST.coachSimDays ? 0 : 7;
           renderModal();
@@ -30294,17 +31277,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           };
         }
         const hwBtn = document.getElementById('st-coach-hw');
-        if (hwBtn && c.remedialItems.length) {
+        if (hwBtn && hwRefs.length) {
           hwBtn.onclick = () => {
-            const refs = c.remedialItems.map((x) => x.ref);
-            if (window.hwCartAdd) window.hwCartAdd(refs);
+            if (window.hwCartAdd) window.hwCartAdd(hwRefs);
             bg.remove();
             if (window.SATTEST && SATTEST.nav) SATTEST.nav('book', 'hw');
             setTimeout(() => {
               const ti = document.getElementById('hw-c-title');
-              if (ti && !ti.value) ti.value = 'Ôn lỗi & củng cố · ' + dmNice;
+              if (ti && !ti.value) ti.value = (smartHw && smartHw.title) ? smartHw.title : ('Ôn lỗi & củng cố · ' + dmNice);
+              const ni = document.getElementById('hw-c-note');
+              if (ni && !ni.value && smartHw && smartHw.loadNote) ni.value = smartHw.loadNote;
             }, 80);
-            showToast(`🏠 Đã gom ${refs.length} câu vào BTVN của ${dispName}!`);
+            showToast(`🏠 Đã gom ${hwRefs.length} câu vào BTVN của ${dispName}!`);
           };
         }
         modal.querySelectorAll('[data-coach-go]').forEach((b) => {
@@ -30339,6 +31323,165 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     }
     window.__STUDIO_COMPUTE_COACH = computeSmartCoachState;
     window.__STUDIO_OPEN_COACH = openSmartCoachModal;
+
+    function openMiniTestModal(stuId, onDone) {
+      document.querySelectorAll('.tv-modal-backdrop').forEach((n) => n.remove());
+      const sid = String(stuId || getActiveStuId() || 'hs-01');
+      const stuObj = getStuObj(sid);
+      const dispName = shortStuName(stuObj.full_name, sid);
+      const dmNice = todayISO().split('-').reverse().join('/');
+      const chaps = sortedTopicIds();
+      let curTid = (ST.focus && ST.focus.topic && D.topics && D.topics[ST.focus.topic]) ? ST.focus.topic : (chaps[0] || 'C20');
+      const skillsOf = (tid) => {
+        const td = D.topics && D.topics[tid];
+        if (!td || !td.types) return [];
+        const out = [];
+        const seen = new Set();
+        (td.lessons || []).forEach((ls) => {
+          (ls.types || []).forEach((sc) => {
+            if (td.types[sc] && !seen.has(sc)) { seen.add(sc); out.push({ code: sc, lbl: sectionTagOf(tid, sc) }); }
+          });
+        });
+        Object.keys(td.types).forEach((sc) => {
+          if (!seen.has(sc)) { seen.add(sc); out.push({ code: sc, lbl: sectionTagOf(tid, sc) }); }
+        });
+        return out;
+      };
+      let curScode = (skillsOf(curTid)[0] || {}).code || '';
+      const rowState = {};
+      const bg = document.createElement('div');
+      bg.className = 'tv-modal-backdrop';
+      bg.id = 'st-mt-bg';
+      bg.innerHTML = '<div class="st-mt-dlg" id="st-mt-modal"></div>';
+      document.body.appendChild(bg);
+      bg.onclick = (e) => { if (e.target === bg) bg.remove(); };
+
+      const ERR_OPTS = [
+        ['concept', 'Chưa chắc bước giải / công thức'],
+        ['sign', 'Sai dấu âm/dương (±)'],
+        ['missing_root', 'Tìm thiếu nghiệm phương trình'],
+        ['unit', 'Sai hoặc thiếu đơn vị đo'],
+        ['no_sol_zero', 'Nhầm vô nghiệm thành 0'],
+        ['rounding', 'Sai số làm tròn thập phân'],
+      ];
+
+      const loadQuestionsFor = (tid, scode) => {
+        let qs = allQListFor(tid, scode);
+        if (!qs.length && window.SATTEST && SATTEST.loadTopic) {
+          try { SATTEST.loadTopic(tid); qs = allQListFor(tid, scode); } catch (_) {}
+        }
+        return qs.slice(0, 12);
+      };
+
+      const renderMt = () => {
+        const modal = document.getElementById('st-mt-modal');
+        if (!modal) return;
+        const sks = skillsOf(curTid);
+        if (!sks.some((s) => s.code === curScode)) curScode = (sks[0] || {}).code || '';
+        const qs = loadQuestionsFor(curTid, curScode);
+        qs.forEach((q) => {
+          if (!rowState[q._ref]) rowState[q._ref] = { isOk: true, errorTag: 'concept', sec: sectionTagOf(curTid, q.ty || curScode) };
+        });
+        const chapOpts = chaps.map((t) => {
+          const td = D.topics[t] || {};
+          return `<option value="${escH(t)}"${t === curTid ? ' selected' : ''}>${escH(t + (td.name ? ' · ' + td.name : ''))}</option>`;
+        }).join('');
+        const skOpts = sks.map((s) => `<option value="${escH(s.code)}"${s.code === curScode ? ' selected' : ''}>${escH(s.lbl)}</option>`).join('');
+        const rowsHtml = qs.length
+          ? qs.map((q) => {
+              const st = rowState[q._ref];
+              const pLbl = q._partLbl || String(q.num || q.qid || '');
+              const tMeta = TIER_LBL_MAP[q.tier] || TIER_LBL_MAP.med;
+              const errOpts = ERR_OPTS.map(([val, lbl]) => `<option value="${val}"${st.errorTag === val ? ' selected' : ''}>${escH(lbl)}</option>`).join('');
+              return `<div class="st-mt-row${st.isOk ? '' : ' is-wrong'}" data-mt-ref="${escH(q._ref)}">
+                <div style="min-width:160px">
+                  <b>${escH(st.sec)} · Câu ${escH(pLbl)}</b>
+                  <span style="margin-left:6px;font-size:11px;color:#64748b">${tMeta.icon} ${tMeta.name}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="st-mt-tgl ${st.isOk ? 'is-ok' : 'is-bad'}" data-mt-tgl="${escH(q._ref)}">${st.isOk ? '✓ Đúng' : '✕ Sai'}</button>
+                  <select class="st-mt-err" data-mt-err="${escH(q._ref)}" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:11.5px;${st.isOk ? 'opacity:.45' : ''}"${st.isOk ? ' disabled' : ''}>${errOpts}</select>
+                </div>
+              </div>`;
+            }).join('')
+          : '<div class="st-coach-empty">Không tìm thấy câu hỏi trong dạng này.</div>';
+        const curTitleEl = document.getElementById('st-mt-title');
+        const curTitle = (curTitleEl && curTitleEl.value) ? curTitleEl.value : ('Kiểm tra trên lớp · ' + dmNice);
+
+        modal.innerHTML = `
+          <div class="st-pick-hd">
+            <div>
+              <b style="font:800 15px/1.2 var(--font,system-ui,sans-serif);color:#0f172a">📝 Nhập kết quả Kiểm tra · ${escH(dispName)}</b>
+              <div style="font:500 12px/1.3 var(--font,system-ui,sans-serif);color:#64748b">Trọng số Elo tối đa (1.0) · Tự động tạo BTVN chữa lỗi đổi số &amp; cập nhật Báo cáo Phụ huynh</div>
+            </div>
+            <button type="button" class="st-ad-btn" id="st-mt-close">✕</button>
+          </div>
+          <div class="st-mt-body">
+            <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px">
+              <input id="st-mt-title" type="text" value="${escH(curTitle)}" placeholder="Tên bài kiểm tra..." style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font:600 12.5px/1.2 var(--font,system-ui,sans-serif)">
+              <select id="st-mt-chap" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font:600 12px/1.2 var(--font,system-ui,sans-serif)">${chapOpts}</select>
+              <select id="st-mt-skill" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font:600 12px/1.2 var(--font,system-ui,sans-serif)">${skOpts}</select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">${rowsHtml}</div>
+          </div>
+          <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;flex-wrap:wrap">
+            <button type="button" class="st-ad-btn" id="st-mt-cancel">Hủy</button>
+            <button type="button" class="st-ad-btn primary" id="st-mt-save">💾 Lưu KQ Test</button>
+            <button type="button" class="st-ad-btn grn" id="st-mt-save-hw">⚡ Lưu &amp; Giao BTVN chữa lỗi</button>
+          </div>`;
+
+        document.getElementById('st-mt-close').onclick = () => bg.remove();
+        document.getElementById('st-mt-cancel').onclick = () => bg.remove();
+        document.getElementById('st-mt-chap').onchange = (e) => { curTid = e.target.value; curScode = ''; renderMt(); };
+        document.getElementById('st-mt-skill').onchange = (e) => { curScode = e.target.value; renderMt(); };
+        modal.querySelectorAll('[data-mt-tgl]').forEach((btn) => {
+          btn.onclick = () => {
+            const r = btn.getAttribute('data-mt-tgl');
+            if (rowState[r]) { rowState[r].isOk = !rowState[r].isOk; renderMt(); }
+          };
+        });
+        modal.querySelectorAll('[data-mt-err]').forEach((sel) => {
+          sel.onchange = () => {
+            const r = sel.getAttribute('data-mt-err');
+            if (rowState[r]) rowState[r].errorTag = sel.value;
+          };
+        });
+
+        const commitSave = (openHw) => {
+          const ttl = ((document.getElementById('st-mt-title') || {}).value || '').trim() || ('Kiểm tra trên lớp · ' + dmNice);
+          const items = qs.map((q) => {
+            const st = rowState[q._ref] || { isOk: true, errorTag: 'concept', sec: sectionTagOf(curTid, curScode) };
+            return { qRef: q._ref, isOk: !!st.isOk, errorTag: st.errorTag || 'concept', sec: st.sec };
+          });
+          let res = null;
+          if (window.MYP5_ADAPTIVE && typeof MYP5_ADAPTIVE.recordMiniTestResult === 'function') {
+            res = MYP5_ADAPTIVE.recordMiniTestResult(sid, { title: ttl, items });
+          }
+          bg.remove();
+          const scTxt = (res && res.summary) ? `${res.summary.score}/${res.summary.total} câu (${res.summary.pct}%)` : `${items.length} câu`;
+          if (openHw) {
+            const targetRefs = (res && res.smartHw && Array.isArray(res.smartHw.q_refs) && res.smartHw.q_refs.length)
+              ? res.smartHw.q_refs
+              : items.filter((x) => !x.isOk).map((x) => x.qRef);
+            if (targetRefs.length && window.hwCartAdd) window.hwCartAdd(targetRefs);
+            if (window.SATTEST && SATTEST.nav) SATTEST.nav('book', 'hw');
+            setTimeout(() => {
+              const ti = document.getElementById('hw-c-title');
+              if (ti && !ti.value) ti.value = 'Chữa lỗi: ' + ttl;
+            }, 80);
+            showToast(`⚡ Đã lưu Test (${scTxt}) & gom ${targetRefs.length} câu vào BTVN!`);
+          } else {
+            showToast(`📝 Đã lưu KQ Test (${scTxt}) & cập nhật Elo cho ${dispName}!`);
+            if (typeof onDone === 'function') onDone(res);
+          }
+        };
+
+        document.getElementById('st-mt-save').onclick = () => commitSave(false);
+        document.getElementById('st-mt-save-hw').onclick = () => commitSave(true);
+      };
+      renderMt();
+    }
+    window.__STUDIO_OPEN_MINITEST = openMiniTestModal;
     const PLAN_KEY = 'myp5_adaptive_plan_v1';
     const TIER_LBL_MAP = {
       easy: { icon: '🟢', name: 'Dễ', full: '🟢 Dễ' },
@@ -34224,6 +35367,23 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
       if (weakSkillNames.length) {
         coachNotes.push(`  • Cần củng cố: ${weakSkillNames.slice(0, 2).join(', ')}`);
+      }
+      if (window.MYP5_ADAPTIVE && typeof MYP5_ADAPTIVE.getRecentMiniTests === 'function') {
+        const mts = MYP5_ADAPTIVE.getRecentMiniTests(sId, 7);
+        if (mts.length) {
+          const lt = mts[0];
+          const wkList = (lt.weakSkills || []).slice(0, 2).map((w) => (typeof w === 'string' ? w : ((w && (w.secL || w.scode || w.tid)) || ''))).filter(Boolean);
+          const wkStr = wkList.length ? ` · Cần luyện thêm: ${wkList.join(', ')}` : '';
+          coachNotes.push(`  • Kiểm tra gần đây (${lt.title}): đúng ${lt.score}/${lt.total} câu (${lt.pct}%)${wkStr}`);
+        }
+      }
+      if (window.MYP5_ADAPTIVE && typeof MYP5_ADAPTIVE.computeAdaptiveMastery === 'function') {
+        const adpRep = MYP5_ADAPTIVE.computeAdaptiveMastery(sId);
+        if (adpRep && Array.isArray(adpRep.weakestPrereqs) && adpRep.weakestPrereqs.length) {
+          const w0 = adpRep.weakestPrereqs[0];
+          const pLbl = w0.scode ? sectionTagOf(w0.tid, w0.scode) : w0.tid;
+          coachNotes.push(`  • Gợi ý lộ trình: Nên ôn lại nền tảng ${pLbl} trước khi luyện sâu ${w0.forSec || w0.forTid}`);
+        }
       }
       const sessionLines = dayQ > 0
         ? [
