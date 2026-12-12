@@ -4165,6 +4165,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
 
     /* ---- Teacher Studio Pro Header (visible on Dashboard / Route) ---- */
+    header.app.is-teacher { position: sticky; top: 0; z-index: 120; }
+    header.app.is-teacher.is-scroll-more::after {
+      content: '›';
+      position: absolute; right: 0; top: 0; bottom: 0; width: 28px;
+      display: flex; align-items: center; justify-content: flex-end; padding-right: 6px;
+      background: linear-gradient(90deg, rgba(15,23,42,0) 0%, rgba(15,23,42,0.92) 60%);
+      color: #93c5fd; font: 800 16px/1 system-ui, sans-serif; pointer-events: none;
+    }
     header.app.is-teacher .in {
       flex-wrap: nowrap !important;
       height: 48px !important;
@@ -4172,7 +4180,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       padding: 4px 10px !important;
       gap: 2px !important;
       overflow-x: auto !important;
+      scrollbar-width: none;
     }
+    header.app.is-teacher .in::-webkit-scrollbar { display: none; }
     header.app.is-teacher .brand,
     header.app.is-teacher .logo {
       font-size: 13px !important;
@@ -4407,8 +4417,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     }
     .pt-circle.is-cur {
       font-weight: 800 !important;
-      transform: translateY(-1px) scale(1.08);
-      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #2563eb, 0 3px 8px rgba(37, 99, 235, 0.28) !important;
+      transform: none !important;
+      box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3px #2563eb, 0 2px 6px rgba(37, 99, 235, 0.25) !important;
       z-index: 2;
     }
     .pt-circle.is-todo.is-cur {
@@ -4520,7 +4530,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     }
     .st-exp-btn:hover { background: #dbeafe !important; border-color: #60a5fa !important; }
     .st-exp-btn.on { background: #334155 !important; border-color: #334155 !important; color: #ffffff !important; }
-    .pt-cluster.is-tier-cluster .pt-cl-hd { font-weight: 700; }
+    .pt-cluster.is-tier-cluster { gap: 8px !important; padding: 3px 8px 3px 10px !important; }
+    .pt-cluster.is-tier-cluster .pt-cl-hd { font-weight: 700; white-space: nowrap; flex: none; padding-right: 2px; }
+    .pt-cluster.is-tier-cluster .pt-cl-circles { gap: 6px !important; margin-left: 2px; }
 
     /* ---- Sticky Teacher Mark Scheme & Solutions Card ---- */
     .st-sol-box {
@@ -5546,8 +5558,62 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .st-bank-stem .qbox { display: block; margin: 0; }
     .st-bank-stem .ostm { margin: 0; }
     .st-bank-stem .oeq { margin: 3px 0 0; padding: 3px 8px; border-radius: 7px; font-size: 12px; display: inline-flex; flex-wrap: wrap; gap: 6px; }
-    .st-bank-ans { max-width: 190px; font-weight: 600; color: #0f172a; word-break: break-word; }
-    .st-bank-ans .katex, .st-bank-ans .katex * { margin-right: 0 !important; }
+    .st-bank-ans { max-width: 190px; font-weight: 400 !important; color: #0f172a; word-break: break-word; }
+    .st-bank-ans b, .st-bank-ans strong { font-weight: 400 !important; }
+    .st-bank-ans .katex, .st-bank-ans .katex * { margin-right: 0 !important; font-weight: 400 !important; }
+    .hw-badge.is-late { background: #fef2f2 !important; border-color: #fca5a5 !important; color: #b91c1c !important; font-weight: 700 !important; }
+    .st-plan-undo-btn {
+      border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 999px;
+      padding: 3px 10px; font: 700 11.5px/1.2 var(--font, system-ui, sans-serif); cursor: pointer; margin-left: 8px;
+    }
+    .st-plan-undo-btn:hover { background: #dbeafe; }
+
+    /* ---- Tablet / iPad Portrait (<= 1080px) & Phone (<= 640px) Responsive Live Fixes ---- */
+    @media (max-width: 1080px) {
+      body.st-zen-active #tch-sandbox-bar {
+        height: auto !important; min-height: 40px !important; padding: 5px 10px !important;
+      }
+      body.st-zen-active #tch-sandbox-bar > div {
+        flex-wrap: wrap !important; row-gap: 5px !important; justify-content: flex-start !important; align-items: center !important;
+      }
+      body.st-zen-active .st-zen-l {
+        flex: 1 1 100% !important; flex-wrap: wrap !important; gap: 5px !important;
+      }
+      body.st-zen-active .st-cmd-kbd { display: none !important; }
+      body.st-zen-active #tch-sandbox-bar .tch-mon-lbl { flex: 0 0 auto !important; }
+      body.st-zen-active #tch-live-stu { min-width: 104px !important; max-width: 168px !important; }
+      body.st-zen-active .st-live-ctl { flex-wrap: wrap !important; gap: 5px !important; max-width: 100% !important; }
+      body.st-zen-active #st-plan-rail { top: 0 !important; max-width: 90vw; z-index: 140; }
+    }
+    @media (max-width: 640px) {
+      html, body { max-width: 100vw !important; overflow-x: clip !important; }
+      body.st-zen-active main.page,
+      body.st-zen-active .lesson.single-stage,
+      body.st-zen-active .stage-card,
+      body.st-zen-active .stop-shell,
+      .tv-wrap,
+      .daily-tracker-card {
+        max-width: 100vw !important; width: 100% !important; box-sizing: border-box !important; overflow-x: clip !important;
+      }
+      body.st-zen-active .pr-main { padding: 8px 10px 12px !important; }
+      body.st-zen-active .st-cmd-btn { max-width: 175px !important; }
+      body.st-zen-active .st-pill,
+      body.st-zen-active .st-zen-back,
+      body.st-zen-active .st-zen-plan { padding: 0 7px !important; font-size: 11px !important; height: 26px !important; }
+      body.st-zen-active .st-action-dock,
+      body.st-zen-active .st-dock-grp,
+      body.st-zen-active .sub-stage-bar,
+      body.st-zen-active .pt-smart-bar { flex-wrap: wrap !important; max-width: 100% !important; gap: 5px !important; }
+      body.st-zen-active .qc .qbox { padding: 10px 12px !important; overflow-x: auto !important; max-width: 100% !important; }
+      body.st-split-open main.page { width: 100vw !important; padding: 8px 8px 48vh !important; }
+      body.st-split-open #st-split-pane {
+        top: auto !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
+        width: 100vw !important; max-width: 100vw !important; height: 46vh !important;
+        border-left: 0 !important; border-top: 2px solid #0f766e !important;
+        box-shadow: 0 -8px 24px rgba(15,23,42,.18) !important;
+      }
+      body.st-split-open .st-split-resizer { display: none !important; }
+    }
     .st-bank-td-btn {
       border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 999px;
       padding: 4px 10px; font: 700 11px/1.2 var(--font, system-ui, sans-serif); cursor: pointer; white-space: nowrap;
@@ -6111,10 +6177,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     applyUrlParams();
     if (satData.domains && satData.domains.length > 0) {
       const stChk = loadStore();
+      const hasRealStu = Object.values(stChk.students || {}).some((s) => s && !s.is_demo);
       const hasAnyDemo = Object.values(stChk.students || {}).some((s) => s && s.is_demo);
       const isEmptyTch = (typeof window !== 'undefined' && window.MYP5_APP_ROLE === 'teacher' && Object.keys(stChk.students || {}).length === 0 && (!stChk.attempts || stChk.attempts.length === 0) && !stChk.demo_dismissed);
-      if ((hasAnyDemo && stChk.demo_seed_v !== 4) || isEmptyTch) {
-        seedDemoClass();
+      if (!hasRealStu && ((hasAnyDemo && stChk.demo_seed_v !== 4) || isEmptyTch)) {
+        seedDemoClass(true);
       }
     }
     return catalog;
@@ -7102,7 +7169,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         updated_at: p.updated_at,
       };
     }
-    return Object.values(map).filter((s) => includeDemo !== false || !s.is_demo);
+    const arrAll = Object.values(map);
+    const hasReal = Object.values(st.students || {}).some((s) => s && !s.is_demo);
+    const hideDemoAuto = hasReal && !st.demo_manual_on;
+    return arrAll.filter((s) => (includeDemo !== false && !hideDemoAuto) || !s.is_demo);
   }
 
   /* ---- Visibility Control (Teacher assigns what student sees) ---- */
@@ -7171,7 +7241,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const stuLocked = isStudentLockedMode();
     const todayStr = todayISO();
     return (st.assignments || [])
-      .filter((h) => h && !h.archived && (includeDemo !== false || !h.is_demo))
+      .filter((h) => { const hasRealS = Object.values(st.students || {}).some((s) => s && !s.is_demo); const hideDemoA = hasRealS && !st.demo_manual_on; return h && !h.archived && ((includeDemo !== false && !hideDemoA) || !h.is_demo); })
       .filter((h) => !kindFilter || (kindFilter === 'in_class' ? h.kind === 'in_class' : (h.kind || 'homework') === 'homework'))
       .filter((h) => !stuLocked || h.kind !== 'in_class' || !h.session_date || h.session_date <= todayStr || !!h.released_early)
       .filter((h) => !studentId || studentId === '_all' || h.target_student === '_all' || h.target_student === studentId)
@@ -7295,8 +7365,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
   }
 
   /* ---- Demo Class Generator (explicitly flagged is_demo: true, never uploaded) ---- */
-  function seedDemoClass() {
+  function seedDemoClass(isAutoBoot) {
     const st = loadStore();
+    if (!isAutoBoot) st.demo_manual_on = true;
     const now = Date.now();
     const refParts = (skillId, qIdx) => {
       const sk = catalog.skillById[skillId] || {};
@@ -7617,6 +7688,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     st.testResults = st.testResults.filter((t) => !t.is_demo);
     st.assignments = (st.assignments || []).filter((h) => !h.is_demo);
     st.demo_dismissed = true;
+    st.demo_manual_on = false;
     saveStore(st, 'demo_clear');
   }
 
@@ -7825,6 +7897,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     plan.session_date = dStr;
     plan.due_date = dStr;
     plan.q_refs = nextRefs;
+    if (patch.manual_order !== undefined) plan.manual_order = !!patch.manual_order;
     plan.note = nextNote;
     plan.released_early = nextEarly;
     plan.title = nextTitle;
@@ -8328,6 +8401,20 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     });
     if (data.clearDemo !== false) delete row.is_demo;
     if (st.removedStudents && st.removedStudents[sid]) delete st.removedStudents[sid];
+    const autoClearDemo = !row.is_demo && !st.demo_manual_on && Object.values(st.students || {}).some((s) => s && s.is_demo);
+    if (autoClearDemo) {
+      Object.keys(st.students || {}).forEach((k) => {
+        if (st.students[k] && st.students[k].is_demo) {
+          delete st.students[k];
+          if (st.visibility && st.visibility[k]) delete st.visibility[k];
+        }
+      });
+      st.attempts = (st.attempts || []).filter((a) => !a || !a.is_demo);
+      st.studyLogs = (st.studyLogs || []).filter((x) => !x || !x.is_demo);
+      st.testResults = (st.testResults || []).filter((t) => !t || !t.is_demo);
+      st.assignments = (st.assignments || []).filter((h) => !h || !h.is_demo);
+      st.demo_dismissed = true;
+    }
     st.students[sid] = row;
     st.queue.students[sid] = row;
     saveStore(st, 'student_upsert');
@@ -9302,6 +9389,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         else if (/^months?$/.test(b)) b = 'month';
         else if (/^years?$/.test(b)) b = 'year';
         else if (/^units?$/.test(b)) b = 'unit';
+        else if (/^lit(?:re|er)s?$/.test(b)) b = 'l';
         let e = String(expRaw || '').replace(/[{}]/g, '').replace(/\s+/g, '');
         if (e === '²') e = '^2';
         else if (e === '³') e = '^3';
@@ -9309,7 +9397,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         return b + e;
       };
 
-      const UNIT_CORE_MULTI = 'km\\s*\\/\\s*h|m\\s*\\/\\s*s|cm|mm|km|mg|kg|ml|kl|ha|metres?|meters?|sec(?:ond)?s?|min(?:ute)?s?|hrs?|hours?|days?|weeks?|months?|years?';
+      const UNIT_CORE_MULTI = 'km\\s*\\/\\s*h|m\\s*\\/\\s*s|cm|mm|km|mg|kg|ml|kl|ha|lit(?:re|er)s?|metres?|meters?|sec(?:ond)?s?|min(?:ute)?s?|hrs?|hours?|days?|weeks?|months?|years?';
+      const COUNT_NOUN_WORDS = 'students?|points?|observations?|terms?|times?|athletes?|pets?|tourists?|tows?|years?\\s+old|adult\\s+tickets?|student\\s+tickets?|arrangements?|babies|baby|branches?|cases?|correct\\s+answers?|dots?|families|family|frames?|marks?|match\\s+paths?|matches?|members?|notebooks?|objects?|packs?|regions?|residents?|runners?|seeds?|square\\s+units?|thefts?|trout|visits?|words?|games?|goals?|rows?|seats?|boxes?|bags?|bottles?|cards?|marbles?|balls?|trees?|cars?|houses?|ways?|pieces?|pairs?|sets?|groups?|teams?|sides?|vertices|edges?|faces?|diagonals?|votes?|players?|workers?|customers?|guests?|tiles?|bricks?|bulbs?|cans?|jars?|packets?|beats?|revolutions?|cycles?|calls?|emails?|letters?|pages?|steps?|laps?|runs?|wins?|shirts?|shoes?|pens?|pencils?|apples?|loaves|slices?|eggs?|dogs?|cats?|birds?|cows?|sheep|pigs?|fish|boys?|girls?|men|women|friends?|brothers?|sisters?|parents?|animals?|plants?|roses?|tulips?|cakes|taxis|people|paying|each|items|oranges|books|bicycles|diners|places|hens|goats|adults|children|tickets|coins|stamps|chops|sausages|chocolates|flowers|per\\s+day|profit|loss|dollars?|cents?|units?|°c';
       const UNIT_CORE_ALL = UNIT_CORE_MULTI + '|m|s|g|l';
       const extractPhysUnit = (str, allowBareSingle) => {
         const s = String(str || '').replace(/\\?\$/g, '').trim();
@@ -9332,6 +9421,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (b === 0) return Math.abs(a) <= 1e-9;
         if (a === 0) return false;
         const diff = Math.abs(a - b);
+        if (Number.isInteger(b) && Math.abs(b) >= 10000) return diff <= 1e-6;
         if (Math.abs(b) < 0.01) return diff <= Math.abs(b) * 0.005;
         return same(a, b) && diff <= Math.max(1e-4, Math.abs(b) * 0.005);
       };
@@ -9344,7 +9434,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           .replace(/\\(?:therefore|implies|Rightarrow)\b/gi, ',')
           .replace(/(?<![\d./*^a-zA-Z\\])(\d+)\s*\\(?:d|t)?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '(($1)+($2)/($3))')
           .replace(/(?<![\d./*^a-zA-Z\\])(\d+)\s+(\d+)\s*\/\s*(\d+)(?![\d./*^a-zA-Z])/g, '(($1)+($2)/($3))')
-          .replace(/\\text\s*\{\s*(?:km\s*\/\s*h|m\s*\/\s*s|cm|mm|km|m|s|sec|seconds?|metres?|meters?|hrs?|hours?|minutes?|mins?|days?|weeks?|months?|years?|units?|kg|g|mg|kl|ml|l|ha)(?:\s*\^\s*\{?[23]\}?|[²³])?\s*\}\s*(?:\^\s*\{?[23]\}?|[²³])?/gi, ' ')
+          .replace(/\\text\s*\{\s*(?:km\s*\/\s*h|m\s*\/\s*s|cm|mm|km|m|s|sec|seconds?|metres?|meters?|hrs?|hours?|minutes?|mins?|days?|weeks?|months?|years?|lit(?:re|er)s?|units?|kg|g|mg|kl|ml|l|ha)(?:\s*\^\s*\{?[23]\}?|[²³])?\s*\}\s*(?:\^\s*\{?[23]\}?|[²³])?/gi, ' ')
           .replace(/\\text\s*\{([^{}]*)\}/g, ' $1 ')
           .replace(/\\[,;! ]/g, ' ')
           .replace(/,\s*(?:and|or)\s+/gi, ', ')
@@ -9355,8 +9445,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           .replace(/\b(?:km\s*\/\s*h|m\s*\/\s*s|km\s*h|m\s*s)\s*(?:\^\s*\{?-?1\}?|⁻¹)?/gi, '')
           .replace(/(?<=[\d)\]}]\s+)(?:m|s|g|l)\s*(?:\^\s*\{?[23]\}?|[²³])?(?=\s|$|[,;.)])/gi, '')
           .replace(allowBareSingle ? /(?<=\d)\s*(?:m|s|g|l)(?:\^\s*\{?[23]\}?|[²³])?(?=\s|$|[,;.)])/gi : /(?!x)x/g, '')
-          .replace(new RegExp('(?<=\\d)\\s*(?:' + UNIT_CORE_MULTI + '|cakes|taxis|people|paying|each|items|oranges|students|books|bicycles|diners|places|hens|goats|adults|children|tickets|coins|stamps|chops|sausages|chocolates|flowers|per\\s+day|profit|loss|dollars?|cents?|units?|°c)(?![=<>])\\s*(?:\\^\\s*\\{?[23]\\}?|[²³])?', 'gi'), '')
-          .replace(/\b(?:cm|mm|km|sec|seconds?|metres?|meters?|hrs?|hours?|minutes?|mins?|days?|weeks?|months?|years?|cakes|taxis|people|paying|each|items|oranges|students|books|bicycles|diners|places|hens|goats|adults|children|tickets|coins|stamps|chops|sausages|chocolates|flowers|per\s+day|profit|loss|dollars?|cents?|units?|kg|g|mg|kl|ml|l|ha|°c)\b(?![=<>])\s*(?:\^\s*\{?[23]\}?|[²³])?/gi, '')
+          .replace(new RegExp('(?<=\\d)\\s*(?:' + UNIT_CORE_MULTI + '|' + COUNT_NOUN_WORDS + ')(?![=<>])\\s*(?:\\^\\s*\\{?[23]\\}?|[²³])?', 'gi'), '')
+          .replace(new RegExp('\\b(?:' + COUNT_NOUN_WORDS + '|cm|mm|km|sec|seconds?|metres?|meters?|hrs?|hours?|minutes?|mins?|days?|weeks?|months?|years?|lit(?:re|er)s?|kg|g|mg|kl|ml|l|ha|°c)\\b(?![=<>])\\s*(?:\\^\\s*\\{?[23]\\}?|[²³])?', 'gi'), '')
           .replace(/[€£]/g, '')
           .replace(/\s+/g, ' ')
           .replace(/^[\s,;]+|[\s,;]+$/g, '')
@@ -10370,7 +10460,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
   /* ---------- progress ---------- */
   const qsOf = (c) => Q.filter((q) => q.ty === c);
-  const okOf = (c) => pool(c).filter((q) => S.ok[q.n]).length;
+  const okOf = (c) => pool(c).filter((q) => S.ok[q.n] === 1).length; /* Got it counts first-try, no-hint solves only */
   const need = (c) => Math.min(3, pool(c).length);
   const got = (c) => !!S.turn[c] && okOf(c) >= need(c);
   let codes = D.lessons.flatMap((l) => l.types);
@@ -12025,7 +12115,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
   const dstr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const today = () => dstr(new Date());
   const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
-  const nice = (s) => { const [y, m, d] = s.split('-'); return `${+d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]}`; };
+  const nice = (s) => { if (!s || !String(s).includes('-')) return String(s || ''); const [y, m, d] = String(s).split('-'); const curY = String(new Date().getFullYear()); return y && y !== curY ? `${String(+d).padStart(2, '0')}/${String(+m).padStart(2, '0')}/${y}` : `${String(+d).padStart(2, '0')}/${String(+m).padStart(2, '0')}`; };
   function log(text) { S.log.unshift({ d: today(), t: text }); if (S.log.length > 200) S.log.length = 200; }
   function day() { if (!S.days.includes(today())) S.days.push(today()); }
   function miss(n) { S.rev[n] = { due: addDays(IV[0]), step: 0 }; }
@@ -16380,7 +16470,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           if (!q || q.n == null) return;
           const r = subs && (subs[q._ref] || (q.qid && subs[curTopic + ':' + q.qid]));
           const solved = !!(r && (r.st === 'ok' || r.st === 'grn' || (r.st === 'ylw' && !r.selfCheck)));
-          if (solved && !S.ok[q.n]) { S.ok[q.n] = 1; changed = true; }
+          if (solved && !S.ok[q.n]) { S.ok[q.n] = (r.st === 'ok' || r.st === 'grn') && !r.usedHint && !r.usedAnswer ? 1 : 2; changed = true; }
           else if ((replaceMode || (r && r.st === 'red')) && !solved && S.ok[q.n]) { delete S.ok[q.n]; changed = true; }
         });
         syncStopTabs();
@@ -20902,12 +20992,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const planRefs = (plan && Array.isArray(plan.q_refs) ? plan.q_refs : []).filter((r) => typeof Q_BY_REF !== 'undefined' && Q_BY_REF[r]);
       const planRefSet = new Set(planRefs);
 
-      const topicIdsAll = (D.domains || []).flatMap((d) => (d.topics || []).map((t) => t.id)).filter((id) => D.topics && D.topics[id]);
+      const topicIdsAll = (D.domains || []).flatMap((d) => (d.topics || []).map((t) => t.id)).filter((id) => D.topics && D.topics[id]).sort((a, b) => (+a.slice(1) || 0) - (+b.slice(1) || 0));
       const allPoolRows = [];
       const secChoicesByTopic = {};
       const posByRefMap = new Map();
       const rowKeyByRefMap = new Map();
       const rowTitleByRefMap = new Map();
+      const bookRankMap = new Map();
+      let bookRankCounter = 0;
 
       topicIdsAll.forEach((tid) => {
         const td = D.topics[tid];
@@ -20966,6 +21058,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               posByRefMap.set(qRef, k + 1);
               rowKeyByRefMap.set(qRef, tagUnique);
               rowTitleByRefMap.set(qRef, fullRowTitle);
+              if (typeof bookRankMap !== 'undefined' && !bookRankMap.has(qRef)) bookRankMap.set(qRef, bookRankCounter++);
               if (planRefSet.has(qRef)) inPlanC++;
               const st = stMapPrep.stateOf(q, tid);
               const inf = stMapPrep.attInfoOf ? stMapPrep.attInfoOf(q, tid) : {};
@@ -21036,10 +21129,22 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       };
 
       // Left Column: Drag-Drop Zone for 🏫 Nội dung học hôm nay (compact bead rows grouped by skill)
+      window.__MYP5_BOOK_RANK_MAP = bookRankMap;
+      const orderedPlanRefs = (plan && plan.manual_order)
+        ? planRefs
+        : planRefs.slice().sort((a, b) => {
+            const ra = bookRankMap.get(a), rb = bookRankMap.get(b);
+            if (ra != null && rb != null) return ra - rb;
+            const qa = Q_BY_REF[a], qb = Q_BY_REF[b];
+            const ca = qa && qa._topic ? (+qa._topic.slice(1) || 999) : 999;
+            const cb = qb && qb._topic ? (+qb._topic.slice(1) || 999) : 999;
+            if (ca !== cb) return ca - cb;
+            return String(a).localeCompare(String(b));
+          });
       const cwGroups = [];
       const cwGrpMap = new Map();
       let cwFixCnt = 0;
-      planRefs.forEach((r) => {
+      orderedPlanRefs.forEach((r) => {
         const q = Q_BY_REF[r];
         if (!q) return;
         if (stMapPrep.stateOf(q, q._topic) === 'miss') cwFixCnt++;
@@ -22307,8 +22412,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         (Array.isArray(newRefs) ? newRefs : [newRefs]).forEach((r) => {
           if (r && typeof Q_BY_REF !== 'undefined' && Q_BY_REF[r] && !merged.includes(r)) merged.push(r);
         });
+        const sortedMerged = (curPlan && curPlan.manual_order) ? merged : sortPlanByBook(merged);
         saveScroll();
-        SAT_TRACK.upsertLessonPlan(stuId, curDate, { q_refs: merged });
+        SAT_TRACK.upsertLessonPlan(stuId, curDate, { q_refs: sortedMerged });
         paintSide();
         keepScrollChange(curDate);
       };
@@ -22421,7 +22527,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           const movedSet = new Set(grpArrays.flat());
           const nextRefs = grpArrays.flat().concat(curRefs.filter((r) => !movedSet.has(r)));
           saveScroll();
-          SAT_TRACK.upsertLessonPlan(stuId, curDate, { q_refs: nextRefs });
+          SAT_TRACK.upsertLessonPlan(stuId, curDate, { q_refs: nextRefs, manual_order: true });
           paintSide();
           keepScrollChange(curDate);
         };
@@ -22637,6 +22743,29 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const clrB = $('[data-plan-clear]', rootEl);
       if (clrB) clrB.onclick = () => {
         if (!window.SAT_TRACK || !SAT_TRACK.upsertLessonPlan) return;
+        if (!clrB.dataset.armed) {
+          clrB.dataset.armed = '1';
+          clrB.textContent = 'Xác nhận xóa?';
+          clrB.style.background = '#fef2f2';
+          clrB.style.borderColor = '#fca5a5';
+          clrB.style.color = '#b91c1c';
+          setTimeout(() => {
+            if (clrB && document.body.contains(clrB) && clrB.dataset.armed) {
+              delete clrB.dataset.armed;
+              clrB.textContent = 'Xóa';
+              clrB.style.background = '';
+              clrB.style.borderColor = '';
+              clrB.style.color = '';
+            }
+          }, 4000);
+          return;
+        }
+        const curPlan = SAT_TRACK.getLessonPlan ? SAT_TRACK.getLessonPlan(stuId, curDate) : null;
+        const prevRefs = (curPlan && Array.isArray(curPlan.q_refs)) ? curPlan.q_refs.slice() : [];
+        if (prevRefs.length) {
+          window.__ST_PLAN_UNDO = { stuId, curDate, q_refs: prevRefs, note: (curPlan && curPlan.note) || '', manual_order: !!(curPlan && curPlan.manual_order) };
+        }
+        if (typeof tvState !== 'undefined') tvState.toast = `Đã xóa ${prevRefs.length} câu khỏi Giáo án.`;
         saveScroll();
         SAT_TRACK.upsertLessonPlan(stuId, curDate, { q_refs: [], note: '' });
         paintSide();
@@ -22669,15 +22798,29 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           }
         };
       }
+      const sortPlanByBook = (arr) => {
+        const rMap = window.__MYP5_BOOK_RANK_MAP;
+        return (arr || []).slice().sort((a, b) => {
+          if (rMap && rMap.has(a) && rMap.has(b)) return rMap.get(a) - rMap.get(b);
+          const qa = (typeof Q_BY_REF !== 'undefined' && Q_BY_REF[a]) || null;
+          const qb = (typeof Q_BY_REF !== 'undefined' && Q_BY_REF[b]) || null;
+          const ca = qa && qa._topic ? (+qa._topic.slice(1) || 999) : 999;
+          const cb = qb && qb._topic ? (+qb._topic.slice(1) || 999) : 999;
+          if (ca !== cb) return ca - cb;
+          return String(a).localeCompare(String(b));
+        });
+      };
       rootEl.querySelectorAll('[data-plan-autoprep]').forEach((autoB) => {
         autoB.onclick = () => {
-          const TARGET = 6;
+          const repAuto = (window.SAT_TRACK && SAT_TRACK.getDailyReport) ? SAT_TRACK.getDailyReport(stuId, curDate) : null;
+          const goalMin = (repAuto && repAuto.summary && repAuto.summary.dailyGoalMinutes) || 40;
+          const budgetCap = Math.max(4, Math.floor(goalMin / 4));
+          const TARGET = Math.min(6, budgetCap);
           const curPlan = (window.SAT_TRACK && SAT_TRACK.getLessonPlan) ? SAT_TRACK.getLessonPlan(stuId, curDate) : null;
           const existingRefs = (curPlan && Array.isArray(curPlan.q_refs) ? curPlan.q_refs : []).slice();
-          const existSet = new Set(existingRefs);
           const picked = [];
           const pushRef = (r) => {
-            if (picked.length >= TARGET || !r || existSet.has(r) || picked.includes(r)) return;
+            if (picked.length >= TARGET || !r || picked.includes(r)) return;
             if (typeof Q_BY_REF !== 'undefined' && Q_BY_REF[r]) picked.push(r);
           };
           // 1. Visible subbar & table add buttons
@@ -22688,7 +22831,6 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             try { JSON.parse(b.dataset.planAddrefs || '[]').forEach(pushRef); } catch (_) {}
           });
           // 2. DailyReport unfinished BTVN + prevSession theory badges (e.g., 20A)
-          const repAuto = (window.SAT_TRACK && SAT_TRACK.getDailyReport) ? SAT_TRACK.getDailyReport(stuId, curDate) : null;
           if (picked.length < TARGET && repAuto) {
             (repAuto.homeworks || []).forEach((h) => {
               const items = (h && h.prog && h.prog.items) || [];
@@ -22697,7 +22839,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             });
             const badges = (repAuto.prevSession && Array.isArray(repAuto.prevSession.skillBadges)) ? repAuto.prevSession.skillBadges : [];
             if (picked.length < TARGET && badges.length && D && D.topics) {
-              Object.keys(D.topics).forEach((tid) => {
+              Object.keys(D.topics).sort((a, b) => (+a.slice(1) || 0) - (+b.slice(1) || 0)).forEach((tid) => {
                 const td = D.topics[tid];
                 const tEntryB = (typeof ALL_TOPICS_MAP !== 'undefined' && ALL_TOPICS_MAP[tid]) || null;
                 const allQsB = (tEntryB && tEntryB.allList) || (td && td.qs) || [];
@@ -22750,26 +22892,38 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             }
           }
           if (!picked.length) return;
-          const merged = existingRefs.concat(picked);
+          const sortedPicked = sortPlanByBook(picked);
+          const sameAsCur = sortedPicked.length === existingRefs.length && sortedPicked.every((r, i) => r === existingRefs[i]);
+          if (sameAsCur) {
+            if (typeof tvState !== 'undefined') tvState.toast = `Giáo án đã tối ưu (${sortedPicked.length} câu · ~${sortedPicked.length * 4}p/${goalMin}p).`;
+            keepScrollChange(curDate);
+            return;
+          }
+          if (existingRefs.length) {
+            window.__ST_PLAN_UNDO = { stuId, curDate, q_refs: existingRefs, note: (curPlan && curPlan.note) || '', manual_order: !!(curPlan && curPlan.manual_order) };
+          }
           let nextNote = (curPlan && curPlan.note) ? String(curPlan.note) : '';
           if (!nextNote.trim()) {
-            const q0 = (typeof Q_BY_REF !== 'undefined' && Q_BY_REF[picked[0]]) || null;
+            const q0 = (typeof Q_BY_REF !== 'undefined' && Q_BY_REF[sortedPicked[0]]) || null;
             const tid0 = q0 ? q0._topic : '';
             const sc0 = q0 ? q0.ty : '';
             const tag0 = (tid0 && sc0 && typeof sectionTagOf === 'function') ? sectionTagOf(tid0, sc0) : (sc0 || tid0);
             const nm0 = (tid0 && sc0 && D && D.topics && D.topics[tid0] && D.topics[tid0].types && D.topics[tid0].types[sc0] && D.topics[tid0].types[sc0].name) || '';
             const cleanNm = String(nm0 || '').replace(/&amp;/g, '&').trim();
             nextNote = tag0
-              ? `Luyện tập ${tag0}${cleanNm ? ` · ${cleanNm}` : ''} (${merged.length} câu cơ bản → vận dụng)`
-              : `Luyện tập trọng tâm (${merged.length} câu)`;
+              ? `Luyện tập ${tag0}${cleanNm ? ` · ${cleanNm}` : ''} (${sortedPicked.length} câu cơ bản → vận dụng)`
+              : `Luyện tập trọng tâm (${sortedPicked.length} câu)`;
+          }
+          if (typeof tvState !== 'undefined') {
+            tvState.toast = `✨ Đã gợi ý ${sortedPicked.length} câu (~${sortedPicked.length * 4}p/${goalMin}p).`;
           }
           if (window.SAT_TRACK && SAT_TRACK.upsertLessonPlan) {
             saveScroll();
-            SAT_TRACK.upsertLessonPlan(stuId, curDate, { q_refs: merged, note: nextNote, clearIfEmpty: false });
+            SAT_TRACK.upsertLessonPlan(stuId, curDate, { q_refs: sortedPicked, note: nextNote, manual_order: false, clearIfEmpty: false });
             paintSide();
             keepScrollChange(curDate);
           } else {
-            addPlanRefs(picked);
+            addPlanRefs(sortedPicked);
           }
         };
       });
@@ -24271,11 +24425,37 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           if (a.topic_id === tid && a.is_correct) triedSet.add(String(a.question_id));
         });
       }
+      const missQSet = new Set();
+      const weakSkillScore = {};
+      if (preferStuId && SAT_TRACK.analyzeStudent) {
+        const repW = SAT_TRACK.analyzeStudent(preferStuId);
+        (repW && repW.attempts ? repW.attempts : []).forEach((a) => {
+          if (!a || a.topic_id !== tid) return;
+          if (!a.is_correct) {
+            missQSet.add(String(a.question_id));
+            weakSkillScore[a.skill_code] = (weakSkillScore[a.skill_code] || 0) + 2;
+          }
+        });
+        if (typeof window.__MYP5_COACH_STATE === 'function') {
+          try {
+            const cSt = window.__MYP5_COACH_STATE(preferStuId);
+            (cSt && cSt.dueSkills ? cSt.dueSkills : []).forEach((d) => {
+              if (d && d.tid === tid && d.scode) weakSkillScore[d.scode] = (weakSkillScore[d.scode] || 0) + 5;
+            });
+          } catch (_) {}
+        }
+      }
       const candidates = tEntry.allList.filter((q) => (!scode || q.ty === scode) && (!ptId || q.pt === ptId) && (!diff || (q._diff || 'Medium') === diff));
       candidates.sort((a, b) => {
         const aDone = triedSet.has(String(a.n)) ? 1 : 0;
         const bDone = triedSet.has(String(b.n)) ? 1 : 0;
+        const aMiss = (missQSet.has(String(a.n)) && !aDone) ? 1 : 0;
+        const bMiss = (missQSet.has(String(b.n)) && !bDone) ? 1 : 0;
+        if (aMiss !== bMiss) return bMiss - aMiss;
         if (aDone !== bDone) return aDone - bDone;
+        const aWeak = weakSkillScore[a.ty] || 0;
+        const bWeak = weakSkillScore[b.ty] || 0;
+        if (aWeak !== bWeak) return bWeak - aWeak;
         const aSrc = a._src === 'cb' ? 0 : a._src === 'mb' ? 1 : 2;
         const bSrc = b._src === 'cb' ? 0 : b._src === 'mb' ? 1 : 2;
         return aSrc - bSrc;
@@ -24388,6 +24568,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (lockMode) p.set('mode', 'student');
         const rmCode = (window.__STUDIO_GET_ROOM && window.__STUDIO_GET_ROOM()) || (localStorage.getItem('myp5_pro_room_v1') || '');
         if (rmCode) p.set('room', rmCode);
+        const rmTk = (window.__STUDIO_GET_TK && window.__STUDIO_GET_TK()) || '';
+        if (rmCode && rmTk) p.set('tk', rmTk);
         const stuVisCfg = SAT_TRACK.getVisibilityConfig(sIdClean);
         const effCfg = (sIdClean && stuVisCfg && stuVisCfg.useCustom) ? stuVisCfg : SAT_TRACK.getVisibilityConfig('_all');
         p.set('vis', JSON.stringify({
@@ -24734,6 +24916,40 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const dr = tvState.hwDraft;
         const pickTopicData = ALL_TOPICS_MAP[dr.pickTopic] || ALL_TOPICS_MAP.C12;
         const pickSkills = (D.topics[dr.pickTopic] && D.topics[dr.pickTopic].lessons || []).flatMap((l) => l.types);
+        const activeDashStu = (tvState.dashStu && students.some((s) => s.student_id === tvState.dashStu)) ? tvState.dashStu : '';
+        if (activeDashStu && !dr._userTouchedTarget) {
+          dr.target_student = activeDashStu;
+        }
+        if (activeDashStu && !dr._userTouchedTopic) {
+          let prefCh = '';
+          try {
+            const pToday = SAT_TRACK.getLessonPlan ? SAT_TRACK.getLessonPlan(activeDashStu, today()) : null;
+            if (pToday && Array.isArray(pToday.q_refs) && pToday.q_refs.length) {
+              const q0 = Q_BY_REF[pToday.q_refs[0]];
+              if (q0 && q0._topic && ALL_TOPICS_MAP[q0._topic]) prefCh = q0._topic;
+            }
+            if (!prefCh && SAT_TRACK.analyzeStudent) {
+              const sRep = SAT_TRACK.analyzeStudent(activeDashStu);
+              const atts = (sRep && Array.isArray(sRep.attempts)) ? sRep.attempts : [];
+              for (let i = atts.length - 1; i >= 0; i--) {
+                const tidA = atts[i] && atts[i].topic_id;
+                if (tidA && ALL_TOPICS_MAP[tidA]) { prefCh = tidA; break; }
+              }
+            }
+            if (!prefCh && SAT_TRACK.getDailyReport) {
+              const dRep = SAT_TRACK.getDailyReport(activeDashStu, today());
+              const bdg = dRep && dRep.prevSession && dRep.prevSession.skillBadges && dRep.prevSession.skillBadges[0];
+              if (bdg) {
+                const mC = String(bdg).match(/^(C\d{2})|(\d{1,2})[A-Z]/);
+                const guess = mC ? (mC[1] || ('C' + String(mC[2]).padStart(2, '0'))) : '';
+                if (guess && ALL_TOPICS_MAP[guess]) prefCh = guess;
+              }
+            }
+          } catch (_) {}
+          if (prefCh) { dr.pickTopic = prefCh; dr.pickSkill = ''; dr.pickPt = ''; }
+        }
+        const pickTopicDataFixed = ALL_TOPICS_MAP[dr.pickTopic] || pickTopicData;
+        const pickSkillsFixed = (D.topics[dr.pickTopic] && D.topics[dr.pickTopic].lessons || []).flatMap((l) => l.types);
         const selList = Array.from(tvState.selectedRefs);
         const allHw = SAT_TRACK.listAssignments('_all', true);
         const onlyHw = allHw.filter((h) => h && h.kind !== 'in_class');
@@ -24744,7 +24960,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
         const selChips = selList.map((r) => {
           const q = Q_BY_REF[r];
-          return `<span class="tv-qchip" title="${escH(r)}"><b>${q ? `${q._topic} · #${q.num || q.n}` : r}</b><small>${q ? q.ty : ''}</small><button type="button" data-rm-ref="${escH(r)}" aria-label="Bỏ câu này">×</button></span>`;
+          const secCode = q ? (q._subEx || sectionTagOf(q._topic, q.ty)) : '';
+          const partLbl = q ? ((q._partLbl && q._partLbl.length <= 10) ? q._partLbl : ('#' + (q.num || q.n))) : r;
+          const lblTxt = q ? `${secCode} · ${partLbl}` : r;
+          return `<span class="tv-qchip" title="${escH(r)}"><b>${escH(lblTxt)}</b><button type="button" data-rm-ref="${escH(r)}" aria-label="Bỏ câu này">×</button></span>`;
         }).join('');
 
         const hwCardsHtml = dispHw.map((hw) => {
@@ -24790,7 +25009,15 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                   <span class="hw-badge ${hw.kind === 'in_class' ? 'is-cw' : 'is-hw-k'}">${hw.kind === 'in_class' ? '🏫 Trên lớp' : '🏠 BTVN'}</span>
                   <span class="hw-badge">${escH(targetLabel)}</span>
                   <span class="hw-badge">${hw.q_refs.length} câu</span>
-                  ${hw.due_date ? `<span class="hw-badge">Hạn: ${nice(hw.due_date)}</span>` : ''}
+                  ${(() => {
+                    if (!hw.due_date) return '';
+                    const tdIso = SAT_TRACK.todayISO ? SAT_TRACK.todayISO() : today();
+                    const isLateCard = hw.kind !== 'in_class' && hw.due_date < tdIso && checkStus.some((st) => {
+                      const prL = SAT_TRACK.getHomeworkProgress(hw, st.student_id, null);
+                      return prL.total > 0 && prL.doneCount < prL.total;
+                    });
+                    return `<span class="hw-badge${isLateCard ? ' is-late' : ''}">${isLateCard ? '⚠ Quá hạn' : 'Hạn'}: ${nice(hw.due_date)}</span>`;
+                  })()}
                   ${hw.lock_answer ? '<span class="hw-badge is-lock">🔒 Khóa đáp án</span>' : ''}
                   ${hw.is_demo ? '<span class="hw-badge is-demo">Mẫu</span>' : ''}
                 </div>
@@ -24824,7 +25051,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             <div class="tv-picker-box">
               <div class="tv-picker-row">
                 <select id="hw-p-topic">${topicDisplayOrder.map((id) => `<option value="${escH(id)}"${dr.pickTopic === id ? ' selected' : ''}>${escH(id)} · ${escH(D.topics[id].topic.name)}</option>`).join('')}</select>
-                <select id="hw-p-skill"><option value="">Tất cả kỹ năng (${pickTopicData.allList.length} câu)</option>${pickSkills.map((c) => `<option value="${escH(c)}"${dr.pickSkill === c ? ' selected' : ''}>${escH(c)} · ${escH((D.topics[dr.pickTopic].types[c] || {}).name || c)}</option>`).join('')}</select>${(() => { const _ps = dr.pickSkill && D.topics[dr.pickTopic] && D.topics[dr.pickTopic].types[dr.pickSkill]; const _pts = (_ps && _ps.microPatterns) || []; return _pts.length ? `<select id="hw-p-pt"><option value="">Tất cả dạng bài</option>${_pts.map((p) => `<option value="${escH(p.id)}"${dr.pickPt === p.id ? ' selected' : ''}>${escH(p.code)} · ${escH(p.short)}</option>`).join('')}</select>` : ''; })()}
+                <select id="hw-p-skill"><option value="">Tất cả kỹ năng (${pickTopicDataFixed.allList.length} câu)</option>${pickSkillsFixed.map((c) => `<option value="${escH(c)}"${dr.pickSkill === c ? ' selected' : ''}>${escH(sectionTagOf(dr.pickTopic, c))} · ${escH(String((D.topics[dr.pickTopic].types[c] || {}).name || c).replace(/\$[^$]*\$/g, '').trim())}</option>`).join('')}</select>${(() => { const _ps = dr.pickSkill && D.topics[dr.pickTopic] && D.topics[dr.pickTopic].types[dr.pickSkill]; const _pts = (_ps && _ps.microPatterns) || []; return _pts.length ? `<select id="hw-p-pt"><option value="">Tất cả dạng bài</option>${_pts.map((p) => `<option value="${escH(p.id)}"${dr.pickPt === p.id ? ' selected' : ''}>${escH(p.code)} · ${escH(p.short)}</option>`).join('')}</select>` : ''; })()}
                 <select id="hw-p-diff">${[['', 'Mọi độ khó'], ['Easy', 'Easy'], ['Medium', 'Medium'], ['Hard', 'Hard']].map(([k, l]) => `<option value="${k}"${dr.pickDiff === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
                 <select id="hw-p-cnt">${[3, 5, 8, 10, 15].map((n) => `<option value="${n}"${+dr.pickCount === n ? ' selected' : ''}>${n} câu</option>`).join('')}</select>
                 <button type="button" class="btn pill sm" id="hw-p-add">+ Thêm nhanh</button>
@@ -24966,7 +25193,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             <td class="tv-cb-cell"><input type="checkbox" data-pick-ref="${escH(q._ref)}" ${checked ? 'checked' : ''} aria-label="Chọn BTVN"></td>
             <td><b class="st-bank-code">${escH(secTag)} · ${escH(pLbl)}</b>${q.page ? `<div class="st-bank-pg">tr. ${escH(q.page)}</div>` : ''}</td>
             <td><div class="st-bank-stem">${ostem(q)}</div></td>
-            <td><span class="chip ty">${escH(secTag)}</span>${_pm ? ` <span class="pt-mini-chip" style="--pt:${_pm.color};--pt-bg:${_pm.bg};--pt-bd:${_pm.bd};--pt-ink:${_pm.ink}">${escH(_pm.code)}: ${escH(_pm.short)}</span>` : ''}</td>
+            <td><span class="chip ty">${escH(secTag)}</span>${_pm ? ` <span class="pt-mini-chip" style="--pt:${_pm.color};--pt-bg:${_pm.bg};--pt-bd:${_pm.bd};--pt-ink:${_pm.ink}">${escH(_pm.code)}: ${M(_pm.short)}</span>` : ''}</td>
             <td>${escH(q._diff || 'Medium')}</td>
             <td><div class="st-bank-ans">${M(q.key == null ? '' : q.key)}</div></td>
             <td style="text-align:right"><button type="button" class="st-bank-td-btn${inToday ? ' on' : ''}" data-bank-today="${escH(q._ref)}" title="Thêm / gỡ câu này khỏi Bài học hôm nay">${inToday ? '✓ Hôm nay' : '+ Hôm nay'}</button></td>
@@ -24982,8 +25209,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             <div class="tv-bank-topics" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <label style="display:inline-flex;align-items:center;gap:8px;font:600 13px/1.3 var(--font);color:#0f172a">
                 <span>📚 Chọn Chương:</span>
-                <select id="bank-topic-sel" class="smap-ch-sel" style="max-width:380px;min-width:250px">
-                  ${(D.domains || []).map((dm) => `<optgroup label="Mảng ${escH(dm.code)} · ${escH(dm.name)}">${(dm.topics || []).filter((tp) => ALL_TOPICS_MAP[tp.id]).slice().sort((a, b) => (+a.id.slice(1) || 0) - (+b.id.slice(1) || 0)).map((tp) => `<option value="${escH(tp.id)}"${bTopic === tp.id ? ' selected' : ''}>${escH(tp.id)} · ${escH((D.topics[tp.id] && D.topics[tp.id].topic && D.topics[tp.id].topic.name) || tp.name)} (${ALL_TOPICS_MAP[tp.id].allList.length} câu)</option>`).join('')}</optgroup>`).join('')}
+                <select id="bank-topic-sel" class="smap-ch-sel" style="max-width:420px;min-width:260px">
+                  ${topicDisplayOrder.map((tidOpt) => { const tdOpt = D.topics[tidOpt] || {}; const dmOpt = (D.domains || []).find((d) => (d.topics || []).some((x) => x.id === tidOpt)); const nmOpt = (tdOpt.topic && tdOpt.topic.name) || tdOpt.name || tidOpt; return `<option value="${escH(tidOpt)}"${bTopic === tidOpt ? ' selected' : ''}>${escH(tidOpt)} · ${escH(nmOpt)} (${ALL_TOPICS_MAP[tidOpt].allList.length} câu)${dmOpt ? ' [' + escH(dmOpt.name) + ']' : ''}</option>`; }).join('')}
                 </select>
               </label>
               <span class="note">Tổng kho toàn khóa: <b>${Object.keys(Q_BY_REF).length} câu</b> trên <b>${topicDisplayOrder.length} chương</b></span>
@@ -24998,7 +25225,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               <button type="button" data-bsk="" class="${!tvState.bankSkill ? 'on' : ''}">All (${bEntry.allList.length})</button>
               ${skillCodes.map((c) => `<button type="button" data-bsk="${escH(c)}" class="${tvState.bankSkill === c ? 'on' : ''}">${escH(c)} · ${M((td.types[c] || {}).name || c)} (${bEntry.allList.filter((q) => q.ty === c).length})</button>`).join('')}
             </div>
-            ${bankPats.length ? `<div class="tv-pt-flt">${[`<button type="button" class="pt-pill${!tvState.bankPt ? ' on' : ''}" data-bpt="">Tất cả dạng</button>`].concat(bankPats.map((p) => { const cnt = bEntry.allList.filter((q) => q.ty === tvState.bankSkill && q.pt === p.id).length; return `<button type="button" class="pt-pill is-col${tvState.bankPt === p.id ? ' on' : ''}" data-bpt="${escH(p.id)}" style="--pt:${p.color};--pt-bg:${p.bg};--pt-bd:${p.bd};--pt-ink:${p.ink}"><i></i><b>${escH(p.code)}:</b> ${escH(p.short)} <small>(${cnt})</small></button>`; })).join('')}</div>` : ''}
+            ${bankPats.length ? `<div class="tv-pt-flt">${[`<button type="button" class="pt-pill${!tvState.bankPt ? ' on' : ''}" data-bpt="">Tất cả dạng</button>`].concat(bankPats.map((p) => { const cnt = bEntry.allList.filter((q) => q.ty === tvState.bankSkill && q.pt === p.id).length; return `<button type="button" class="pt-pill is-col${tvState.bankPt === p.id ? ' on' : ''}" data-bpt="${escH(p.id)}" style="--pt:${p.color};--pt-bg:${p.bg};--pt-bd:${p.bd};--pt-ink:${p.ink}"><i></i><b>${escH(p.code)}:</b> ${M(p.short)} <small>(${cnt})</small></button>`; })).join('')}</div>` : ''}
           </div>
 
           <div class="panel" style="padding:0;overflow:hidden">
@@ -25045,7 +25272,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           </div>
         </header>
 
-        ${tvState.toast ? `<div class="tv-toast"><span>${escH(tvState.toast)}</span><button type="button" id="tv-toast-x" aria-label="Đóng">✕</button></div>` : ''}
+        ${tvState.toast ? `<div class="tv-toast"><span>${escH(tvState.toast)}${(window.__ST_PLAN_UNDO && window.__ST_PLAN_UNDO.stuId === tvState.dashStu) ? '<button type="button" class="st-plan-undo-btn" id="st-plan-undo-btn">↩ Hoàn tác</button>' : ''}</span><button type="button" id="tv-toast-x" aria-label="Đóng">✕</button></div>` : ''}
 
         <nav class="tv-tabs" role="tablist" aria-label="Chức năng giáo viên">
           ${tabs.map(([k, lbl]) => `<button type="button" role="tab" aria-selected="${tvState.tab === k}" class="tv-tab${tvState.tab === k ? ' on' : ''}" data-tv-tab="${k}">${lbl}</button>`).join('')}
@@ -25055,7 +25282,17 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       </div>`;
 
       /* --- Bind shared top bar --- */
-      if ($('#tv-toast-x', V)) $('#tv-toast-x', V).onclick = () => { tvState.toast = ''; renderTeacherView(); };
+      if ($('#tv-toast-x', V)) $('#tv-toast-x', V).onclick = () => { tvState.toast = ''; window.__ST_PLAN_UNDO = null; renderTeacherView(); };
+      if ($('#st-plan-undo-btn', V)) $('#st-plan-undo-btn', V).onclick = () => {
+        const u = window.__ST_PLAN_UNDO;
+        window.__ST_PLAN_UNDO = null;
+        if (u && window.SAT_TRACK && SAT_TRACK.upsertLessonPlan) {
+          SAT_TRACK.upsertLessonPlan(u.stuId, u.curDate, { q_refs: u.q_refs || [], note: u.note || '', manual_order: !!u.manual_order, clearIfEmpty: false });
+          tvState.toast = '✓ Đã khôi phục Giáo án trước đó.';
+          paintSide();
+          renderTeacherView();
+        }
+      };
       $('#tv-scope', V).onchange = (e) => {
         tvState.scope = e.target.value;
         if (tvState.scope !== '_all') tvState.dashStu = tvState.scope;
@@ -25161,11 +25398,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           b.onclick = () => { tvState.hwKindFilter = b.dataset.hwKflt || 'homework'; renderTeacherView(); };
         });
         if ($('#hw-c-title', V)) $('#hw-c-title', V).oninput = (e) => { dr.title = e.target.value; };
-        if ($('#hw-c-target', V)) $('#hw-c-target', V).onchange = (e) => { dr.target_student = e.target.value; };
+        if ($('#hw-c-target', V)) $('#hw-c-target', V).onchange = (e) => { dr.target_student = e.target.value; dr._userTouchedTarget = true; };
         if ($('#hw-c-due', V)) $('#hw-c-due', V).onchange = (e) => { dr.due_date = e.target.value; };
         if ($('#hw-c-lock', V)) $('#hw-c-lock', V).onchange = (e) => { dr.lock_answer = e.target.checked; };
         if ($('#hw-c-note', V)) $('#hw-c-note', V).oninput = (e) => { dr.note = e.target.value; };
-        if ($('#hw-p-topic', V)) $('#hw-p-topic', V).onchange = (e) => { dr.pickTopic = e.target.value; dr.pickSkill = ''; dr.pickPt = ''; renderTeacherView(); };
+        if ($('#hw-p-topic', V)) $('#hw-p-topic', V).onchange = (e) => { dr.pickTopic = e.target.value; dr.pickSkill = ''; dr.pickPt = ''; dr._userTouchedTopic = true; renderTeacherView(); };
         if ($('#hw-p-skill', V)) $('#hw-p-skill', V).onchange = (e) => { dr.pickSkill = e.target.value; dr.pickPt = ''; renderTeacherView(); };
         if ($('#hw-p-pt', V)) $('#hw-p-pt', V).onchange = (e) => { dr.pickPt = e.target.value; };
         if ($('#hw-p-diff', V)) $('#hw-p-diff', V).onchange = (e) => { dr.pickDiff = e.target.value; };
@@ -25231,7 +25468,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         });
         if ($('#tv-add-stu-btn', V)) $('#tv-add-stu-btn', V).onclick = () => openStudentModal(null);
         V.querySelectorAll('[data-tv-dstu]').forEach((b) => {
-          b.onclick = () => { tvState.dashStu = b.dataset.tvDstu; tvState.simOverride = null; tvState.toast = ''; renderTeacherView(); };
+          b.onclick = () => {
+            tvState.dashStu = b.dataset.tvDstu;
+            tvState.simOverride = null;
+            tvState.toast = '';
+            window.__ST_PLAN_UNDO = null;
+            if (tvState.hwDraft) { tvState.hwDraft._userTouchedTarget = false; tvState.hwDraft._userTouchedTopic = false; }
+            renderTeacherView();
+          };
         });
         if (tvState.tab === 'dash') bindDailyTracker(V, (nxtDate) => { tvState.dashDate = nxtDate; renderTeacherView(); }, true);
         if (tvState.tab === 'skills') bindPatternMatrixPanel(V, { isTeacherView: true });
@@ -27176,11 +27420,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const PRO_NOTES_KEY = 'myp5_pro_notes_v1';
     const PRO_ROOM_KEY = 'myp5_pro_room_v1';
     const HUB_STORE_KEY = 'myp5_hub_store_v1';
+    const TSIG_KEY = 'myp5_pro_tsig_v2';
+    const TK_MAP_KEY = 'myp5_pro_tk_v2';
     const MQTT_BROKERS = [
       'wss://broker.hivemq.com:8884/mqtt',
       'wss://test.mosquitto.org:8081/mqtt',
       'wss://broker.emqx.io:8084/mqtt',
     ];
+    const SUBTLE = (typeof crypto !== 'undefined' && crypto.subtle) ? crypto.subtle : null;
 
     function loadJson(k, fb) {
       try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v != null ? v : fb; } catch (_) { return fb; }
@@ -27195,19 +27442,26 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const clean = String(s || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
       return (clean.length >= 4 && clean.length <= 24) ? clean : '';
     }
+    function sanitizeTk(s) {
+      const clean = String(s || '').trim().toLowerCase().replace(/[^0-9a-f]/g, '');
+      return (clean.length >= 12 && clean.length <= 32) ? clean : '';
+    }
     function genRoomCode() {
       const alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = 'M5-';
-      try {
-        if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-          const arr = new Uint8Array(6);
-          crypto.getRandomValues(arr);
-          for (let i = 0; i < 6; i++) code += alpha[arr[i] % alpha.length];
-          return code;
-        }
-      } catch (_) {}
-      for (let i = 0; i < 6; i++) code += alpha[Math.floor(Math.random() * alpha.length)];
-      return code;
+      const pick = (n) => {
+        let out = '';
+        try {
+          if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+            const arr = new Uint8Array(n);
+            crypto.getRandomValues(arr);
+            for (let i = 0; i < n; i++) out += alpha[arr[i] % alpha.length];
+            return out;
+          }
+        } catch (_) {}
+        for (let i = 0; i < n; i++) out += alpha[Math.floor(Math.random() * alpha.length)];
+        return out;
+      };
+      return 'M5-' + pick(5) + '-' + pick(5);
     }
     function getUrlParam(name) {
       try { return new URLSearchParams(location.search || '').get(name) || ''; } catch (_) { return ''; }
@@ -27229,7 +27483,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     window.__PRO_SHARED_KEYS = { CH: PRO_CH_NAME, LIVE: PRO_LIVE_KEY, NOTES: PRO_NOTES_KEY, ROOM: PRO_ROOM_KEY };
     window.__PRO_SYNC_ROOM = { sanitize: sanitizeRoom, generate: genRoomCode, KEY: PRO_ROOM_KEY };
 
-    /* ---- Self-contained Pure-JS MQTT 3.1.1 over WSS Codec ---- */
+    /* ---- Self-contained Pure-JS MQTT 3.1.1 over WSS Codec + WebCrypto E2EE & ECDSA ---- */
     const te = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
     const td = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8') : null;
     function utf8Enc(str) {
@@ -27245,6 +27499,31 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
       try { return decodeURIComponent(escape(s)); } catch (_) { return s; }
     }
+    function bytesToB64(u8) {
+      let bin = '';
+      for (let i = 0; i < u8.length; i += 0x4000) {
+        bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x4000));
+      }
+      return btoa(bin);
+    }
+    function b64ToBytes(b64) {
+      const bin = atob(String(b64 || ''));
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    async function sha256Bytes(str) {
+      if (!SUBTLE) throw new Error('WebCrypto unavailable');
+      const buf = await SUBTLE.digest('SHA-256', utf8Enc(str));
+      return new Uint8Array(buf);
+    }
+    async function sha256Hex(str) {
+      const bytes = await sha256Bytes(str);
+      let hex = '';
+      for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, '0');
+      return hex;
+    }
+
     function encodeRemLen(len) {
       const out = [];
       let x = len;
@@ -27280,7 +27559,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     }
     function buildConnect(clientId, keepAliveSec) {
       const proto = encodeStr('MQTT');
-      const flags = new Uint8Array([4, 0x02, (keepAliveSec >> 8) & 0xff, keepAliveSec & 0xff]); // v3.1.1, cleanSession=1
+      const flags = new Uint8Array([4, 0x02, (keepAliveSec >> 8) & 0xff, keepAliveSec & 0xff]);
       const cid = encodeStr(clientId);
       return buildPacket(0x10, [proto, flags, cid]);
     }
@@ -27290,10 +27569,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const qos = new Uint8Array([0x00]);
       return buildPacket(0x82, [hdr, tp, qos]);
     }
-    function buildPublish(topic, payloadStr, retain) {
+    function buildUnsubscribe(pktId, topic) {
+      const hdr = new Uint8Array([(pktId >> 8) & 0xff, pktId & 0xff]);
+      const tp = encodeStr(topic);
+      return buildPacket(0xA2, [hdr, tp]);
+    }
+    function buildPublish(topic, payloadStr) {
+      // Strictly retain=false (0x30) on all public-broker publishes; zero student data persists on broker.
       const tp = encodeStr(topic);
       const pl = utf8Enc(payloadStr);
-      return buildPacket(retain ? 0x31 : 0x30, [tp, pl]);
+      return buildPacket(0x30, [tp, pl]);
     }
     function buildPing() {
       return new Uint8Array([0xC0, 0x00]);
@@ -27304,6 +27589,44 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       res.set(a, 0);
       res.set(b, a.length);
       return res;
+    }
+
+    let teacherSigPromise = null;
+    let cachedTeacherKeyTag = '';
+    async function ensureTeacherSigPair() {
+      if (!SUBTLE) return null;
+      if (!teacherSigPromise) {
+        teacherSigPromise = (async () => {
+          try {
+            const stored = loadJson(TSIG_KEY, null);
+            if (stored && stored.pub && stored.priv && stored.pub.x && stored.pub.y) {
+              const privKey = await SUBTLE.importKey(
+                'jwk',
+                stored.priv,
+                { name: 'ECDSA', namedCurve: 'P-256' },
+                false,
+                ['sign']
+              );
+              const tag = (await sha256Hex(stored.pub.x + '.' + stored.pub.y)).slice(0, 16);
+              cachedTeacherKeyTag = tag;
+              return { pub: stored.pub, privKey, tag };
+            }
+          } catch (_) {}
+          try {
+            const kp = await SUBTLE.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+            const pubJwk = await SUBTLE.exportKey('jwk', kp.publicKey);
+            const privJwk = await SUBTLE.exportKey('jwk', kp.privateKey);
+            const pub = { kty: 'EC', crv: 'P-256', x: pubJwk.x, y: pubJwk.y, ext: true, key_ops: ['verify'] };
+            saveJson(TSIG_KEY, { pub, priv: privJwk });
+            const tag = (await sha256Hex(pub.x + '.' + pub.y)).slice(0, 16);
+            cachedTeacherKeyTag = tag;
+            return { pub, privKey: kp.privateKey, tag };
+          } catch (_) {
+            return null;
+          }
+        })();
+      }
+      return teacherSigPromise;
     }
 
     window.__createProSync = function createProSync(opts) {
@@ -27333,7 +27656,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         return true;
       }
 
-      /* ---- Room Code Init ---- */
+      /* ---- Room Code & Pinned Teacher Signing Key Init ---- */
       let roomCode = '';
       (function initRoomCode() {
         const urlRoom = sanitizeRoom(getUrlParam('room'));
@@ -27354,9 +27677,136 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
       })();
 
+      function pinTeacherTk(rCode, tkHex) {
+        const tk = sanitizeTk(tkHex);
+        if (!rCode || !tk) return '';
+        const map = loadJson(TK_MAP_KEY, {});
+        if (map[rCode] !== tk) {
+          map[rCode] = tk;
+          saveJson(TK_MAP_KEY, map);
+        }
+        return tk;
+      }
+      function getPinnedTeacherTk(rCode) {
+        const urlTk = sanitizeTk(getUrlParam('tk'));
+        if (urlTk && rCode === roomCode) return urlTk;
+        const map = loadJson(TK_MAP_KEY, {});
+        return sanitizeTk(map[rCode] || '');
+      }
+      if (roomCode && role === 'student') {
+        const urlTkInit = sanitizeTk(getUrlParam('tk'));
+        if (urlTkInit) pinTeacherTk(roomCode, urlTkInit);
+      }
+      if (role === 'teacher') {
+        ensureTeacherSigPair().then(() => emitStatus()).catch(() => {});
+      }
+
       const urlBrokerRaw = getUrlParam('b');
       const pinnedBroker = urlBrokerRaw !== '' && !isNaN(parseInt(urlBrokerRaw, 10));
       let brokerIdx = pinnedBroker ? Math.max(0, Math.min(MQTT_BROKERS.length - 1, parseInt(urlBrokerRaw, 10))) : 0;
+
+      /* ---- E2EE Room Key & Hashed Topic Derivation ---- */
+      const roomCryptoCache = new Map();
+      const stuHashCache = new Map();
+      function getRoomCrypto(rCode) {
+        if (!SUBTLE || !rCode) return Promise.resolve(null);
+        if (!roomCryptoCache.has(rCode)) {
+          roomCryptoCache.set(rCode, (async () => {
+            const topicId = (await sha256Hex('myp5_topic_v2:' + rCode)).slice(0, 24);
+            const keyRaw = await sha256Bytes('myp5_enc_v2:' + rCode);
+            const aesKey = await SUBTLE.importKey('raw', keyRaw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+            return { roomCode: rCode, topicId, prefix: 'myp5pro/v2/' + topicId + '/', aesKey };
+          })().catch(() => null));
+        }
+        return roomCryptoCache.get(rCode);
+      }
+      function getStuTopicHash(rCode, stuId) {
+        const sid = sanitizeChan(stuId);
+        const ck = rCode + '|' + sid;
+        if (!stuHashCache.has(ck)) {
+          stuHashCache.set(ck, SUBTLE
+            ? sha256Hex('myp5_stu_v2:' + rCode + ':' + sid).then((h) => h.slice(0, 16))
+            : Promise.resolve(''));
+        }
+        return stuHashCache.get(ck);
+      }
+      async function encryptPayload(topic, obj, ctxOverride) {
+        const ctx = ctxOverride || await getRoomCrypto(roomCode);
+        if (!ctx || !ctx.aesKey) return '';
+        const iv = new Uint8Array(12);
+        crypto.getRandomValues(iv);
+        const pt = utf8Enc(typeof obj === 'string' ? obj : JSON.stringify(obj));
+        const aad = utf8Enc(topic);
+        const ctBuf = await SUBTLE.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, ctx.aesKey, pt);
+        const ct = new Uint8Array(ctBuf);
+        const out = new Uint8Array(12 + ct.length);
+        out.set(iv, 0);
+        out.set(ct, 12);
+        return 'e2:' + bytesToB64(out);
+      }
+      async function decryptPayload(topic, payloadStr, ctxOverride) {
+        if (typeof payloadStr !== 'string' || !payloadStr.startsWith('e2:')) return null;
+        const ctx = ctxOverride || await getRoomCrypto(roomCode);
+        if (!ctx || !ctx.aesKey) return null;
+        try {
+          const raw = b64ToBytes(payloadStr.slice(3));
+          if (raw.length < 28) return null;
+          const iv = raw.subarray(0, 12);
+          const ct = raw.subarray(12);
+          const aad = utf8Enc(topic);
+          const ptBuf = await SUBTLE.decrypt({ name: 'AES-GCM', iv, additionalData: aad }, ctx.aesKey, ct);
+          return JSON.parse(utf8Dec(new Uint8Array(ptBuf)));
+        } catch (_) {
+          return null;
+        }
+      }
+      async function signTeacherPacket(leaf, pkt) {
+        const pair = await ensureTeacherSigPair();
+        if (!pair || !pair.privKey) return null;
+        const cleanPkt = Object.assign({}, pkt, { sender: 'teacher', ts: +pkt.ts || Date.now() });
+        const rawJson = JSON.stringify(cleanPkt);
+        const dHex = await sha256Hex(rawJson);
+        const canonical = JSON.stringify({ v: 2, leaf: String(leaf || ''), d: dHex });
+        const sigBuf = await SUBTLE.sign({ name: 'ECDSA', hash: 'SHA-256' }, pair.privKey, utf8Enc(canonical));
+        return {
+          _v: 2,
+          _pub: { x: pair.pub.x, y: pair.pub.y },
+          _sig: bytesToB64(new Uint8Array(sigBuf)),
+          _j: rawJson,
+        };
+      }
+      async function verifyTeacherEnvelope(leaf, env, expectedRoom) {
+        if (!SUBTLE || !env || typeof env !== 'object' || env._v !== 2) return null;
+        if (!env._pub || !env._pub.x || !env._pub.y || typeof env._sig !== 'string' || typeof env._j !== 'string') return null;
+        try {
+          const pktTag = (await sha256Hex(env._pub.x + '.' + env._pub.y)).slice(0, 16);
+          const rCheck = expectedRoom || roomCode;
+          const pinned = getPinnedTeacherTk(rCheck);
+          if (pinned && pktTag !== pinned) return null;
+          const pubKey = await SUBTLE.importKey(
+            'jwk',
+            { kty: 'EC', crv: 'P-256', x: env._pub.x, y: env._pub.y, ext: true },
+            { name: 'ECDSA', namedCurve: 'P-256' },
+            false,
+            ['verify']
+          );
+          const dHex = await sha256Hex(env._j);
+          const canonical = JSON.stringify({ v: 2, leaf: String(leaf || ''), d: dHex });
+          const ok = await SUBTLE.verify(
+            { name: 'ECDSA', hash: 'SHA-256' },
+            pubKey,
+            b64ToBytes(env._sig),
+            utf8Enc(canonical)
+          );
+          if (!ok) return null;
+          const parsed = JSON.parse(env._j);
+          if (!parsed || parsed.sender !== 'teacher') return null;
+          if (!pinned && rCheck) pinTeacherTk(rCheck, pktTag);
+          return parsed;
+        } catch (_) {
+          return null;
+        }
+      }
 
       /* ---- Layer 2A: Supabase WS State ---- */
       let ws = null;
@@ -27383,6 +27833,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       let mqPktId = 1;
       let mqRxBuf = new Uint8Array(0);
       let mqSubTopic = '';
+      let mqActiveCrypto = null;
+      let mqMyStuHash = '';
       let mqFailedCount = 0;
       let mqLiveDebounce = null;
       const mqNoteDebounces = {};
@@ -27396,10 +27848,30 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       let lastAppliedHubTs = 0;
       let trackHooked = false;
       const seenAttIds = new Set();
+      const seenStuHashes = new Map();
       let lastStrokePtAt = 0;
       const pendingStrokePts = new Map();
       let mqPtFlushTimer = null;
       const mqClientId = 'm5_' + (role[0] || 'u') + '_' + Math.random().toString(36).slice(2, 10);
+
+      async function publishEncrypted(stuId, leaf, obj, requireTeacherSign) {
+        if (skipRoomWs || !roomCode || !mqWs || !mqConnacked || mqWs.readyState !== 1) return false;
+        const ctx = mqActiveCrypto || await getRoomCrypto(roomCode);
+        if (!ctx || !ctx.prefix) return false;
+        const sid = String(stuId || getStuId() || 'hs-01');
+        const sHash = await getStuTopicHash(ctx.roomCode, sid);
+        if (!sHash) return false;
+        const topic = ctx.prefix + 's/' + sHash + '/' + leaf;
+        let payloadObj = obj;
+        if (requireTeacherSign || role === 'teacher') {
+          payloadObj = await signTeacherPacket(leaf, obj);
+          if (!payloadObj) return false;
+        }
+        const wire = await encryptPayload(topic, payloadObj, ctx);
+        if (!wire || wire.length >= 55000) return false;
+        if (!mqWs || !mqConnacked || mqWs.readyState !== 1) return false;
+        return mqSendRaw(buildPublish(topic, wire));
+      }
 
       function flushPendingStrokePts(onlyStrokeId) {
         if (!onlyStrokeId && mqPtFlushTimer) {
@@ -27429,8 +27901,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 _mid: role + '_pts_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
               };
               markSeen(pkt._mid);
-              const payload = JSON.stringify(pkt);
-              if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/msg', payload, false));
+              publishEncrypted(batch.stuId, 'msg', pkt, role === 'teacher').catch(() => {});
             } catch (_) {}
           }
         });
@@ -27467,33 +27938,41 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
       }
 
-      function buildTeacherHubPkt() {
+      function buildTeacherHubPktForStudent(targetStuId) {
         const st = loadHubStore();
-        const studentsLite = {};
-        Object.entries(st.students || {}).forEach(([k, v]) => {
-          if (v && typeof v === 'object') {
-            studentsLite[k] = {
-              student_id: v.student_id || k,
-              full_name: v.full_name || k,
-              target_score: v.target_score || 6,
-              exam_date: v.exam_date || '',
-              daily_minutes: v.daily_minutes || 45,
-              updated_at: v.updated_at || new Date().toISOString(),
-            };
-          }
-        });
-        let assigns = Array.isArray(st.assignments) ? st.assignments.slice() : [];
-        let pkt = {
+        const sid = String(targetStuId || getStuId() || 'hs-01').trim() || 'hs-01';
+        const stuRaw = st.students && st.students[sid];
+        const studentsScoped = {};
+        if (stuRaw && typeof stuRaw === 'object') {
+          studentsScoped[sid] = {
+            student_id: stuRaw.student_id || sid,
+            full_name: stuRaw.full_name || sid,
+            target_score: stuRaw.target_score || 6,
+            exam_date: stuRaw.exam_date || '',
+            daily_minutes: stuRaw.daily_minutes || 45,
+            updated_at: stuRaw.updated_at || new Date().toISOString(),
+          };
+        }
+        const visAll = (st.visibility && st.visibility._all) ? st.visibility._all : {};
+        const visStu = (st.visibility && st.visibility[sid]) ? st.visibility[sid] : null;
+        const visScoped = { _all: visAll };
+        if (visStu && visStu.useCustom) visScoped[sid] = visStu;
+        let assigns = (Array.isArray(st.assignments) ? st.assignments : []).filter(
+          (a) => a && !a.archived && (a.target_student === '_all' || a.target_student === sid)
+        );
+        const pkt = {
           sender: 'teacher',
+          stuId: sid,
+          scoped: true,
           ts: Date.now(),
           settingsUpdatedAt: st.settingsUpdatedAt || new Date().toISOString(),
-          visibility: st.visibility || {},
+          visibility: visScoped,
           assignments: assigns,
-          students: studentsLite,
+          students: studentsScoped,
         };
-        if (JSON.stringify(pkt).length >= 52000) {
+        if (JSON.stringify(pkt).length >= 50000) {
           pkt.assignments = assigns.filter((a) => a && !a.is_demo);
-          while (JSON.stringify(pkt).length >= 52000 && pkt.assignments.length > 1) {
+          while (JSON.stringify(pkt).length >= 50000 && pkt.assignments.length > 1) {
             pkt.assignments.pop();
           }
         }
@@ -27516,25 +27995,35 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const allAtts = (Array.isArray(st.attempts) ? st.attempts : []).filter((a) => a && a.student_id === sid);
         for (const cap of [60, 40, 20, 10]) {
           const pkt = { sender: 'student', stuId: sid, profile, attempts: allAtts.slice(-cap), ts: Date.now() };
-          if (JSON.stringify(pkt).length < 52000) return pkt;
+          if (JSON.stringify(pkt).length < 50000) return pkt;
         }
         return { sender: 'student', stuId: sid, profile, attempts: allAtts.slice(-5), ts: Date.now() };
       }
 
       function applyRemoteTeacherHub(pkt) {
         if (!pkt || role === 'teacher') return;
+        const mySid = String(getStuId() || '').trim();
+        if (pkt.stuId && mySid && pkt.stuId !== mySid) return;
         const pts = +pkt.ts || Date.now();
         if (pts < lastAppliedHubTs) return;
         lastAppliedHubTs = pts;
         try {
           applyingRemoteHub = true;
           const st = loadHubStore();
-          if (pkt.visibility && typeof pkt.visibility === 'object') st.visibility = pkt.visibility;
-          if (Array.isArray(pkt.assignments)) st.assignments = pkt.assignments;
+          if (pkt.visibility && typeof pkt.visibility === 'object') {
+            const nextVis = {};
+            if (pkt.visibility._all) nextVis._all = pkt.visibility._all;
+            if (mySid && pkt.visibility[mySid]) nextVis[mySid] = pkt.visibility[mySid];
+            st.visibility = nextVis;
+          }
+          if (Array.isArray(pkt.assignments)) {
+            st.assignments = pkt.assignments.filter((a) => a && (!mySid || a.target_student === '_all' || a.target_student === mySid));
+          }
           if (pkt.settingsUpdatedAt) st.settingsUpdatedAt = pkt.settingsUpdatedAt;
           if (pkt.students && typeof pkt.students === 'object') {
             Object.entries(pkt.students).forEach(([k, v]) => {
               if (!v || !k) return;
+              if (mySid && k !== mySid) return;
               const loc = st.students[k];
               if (!loc || new Date(v.updated_at || 0).getTime() >= new Date(loc.updated_at || 0).getTime()) {
                 st.students[k] = Object.assign({}, loc || {}, v);
@@ -27552,6 +28041,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (!pkt || role !== 'teacher') return;
         const sid = String(pkt.stuId || (pkt.profile && pkt.profile.student_id) || '').trim();
         if (!sid) return;
+        seenStuHashes.set(sid, true);
         try {
           applyingRemoteHub = true;
           const st = loadHubStore();
@@ -27597,21 +28087,37 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
       }
 
-      function pushHub() {
+      function getTeacherTargetStuIds(onlyStuId) {
+        if (onlyStuId) return [String(onlyStuId)];
+        const st = loadHubStore();
+        const ids = new Set();
+        const cur = String(getStuId() || '').trim();
+        if (cur) ids.add(cur);
+        seenStuHashes.forEach((_, k) => { if (k) ids.add(k); });
+        Object.keys(st.students || {}).forEach((k) => {
+          const s = st.students[k];
+          if (s && !s.is_demo && ids.size < 12) ids.add(k);
+        });
+        return Array.from(ids);
+      }
+
+      function pushHub(onlyStuId) {
         if (role !== 'teacher') return;
-        const pkt = buildTeacherHubPkt();
-        lastRetainedHub = pkt;
+        const primary = String(onlyStuId || getStuId() || 'hs-01');
+        lastRetainedHub = buildTeacherHubPktForStudent(primary);
         if (!roomCode || skipRoomWs) return;
         if (mqHubDebounce) clearTimeout(mqHubDebounce);
         mqHubDebounce = setTimeout(() => {
           mqHubDebounce = null;
           if (mqWs && mqConnacked && mqWs.readyState === 1) {
-            try {
-              const fresh = buildTeacherHubPkt();
-              lastRetainedHub = fresh;
-              const payload = JSON.stringify(fresh);
-              if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/hub', payload, true));
-            } catch (_) {}
+            const targets = getTeacherTargetStuIds(onlyStuId);
+            targets.forEach((sid) => {
+              try {
+                const scoped = buildTeacherHubPktForStudent(sid);
+                if (sid === primary) lastRetainedHub = scoped;
+                publishEncrypted(sid, 'thub', scoped, true).catch(() => {});
+              } catch (_) {}
+            });
           }
         }, 250);
       }
@@ -27628,16 +28134,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             try {
               const fresh = buildStudentHubPkt(overrideStuId);
               lastRetainedStuHub = fresh;
-              const sidSan = sanitizeChan(fresh.stuId);
-              const payload = JSON.stringify(fresh);
-              if (payload.length < 55000) {
-                mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/stu/' + sidSan, payload, true));
-              }
+              publishEncrypted(fresh.stuId, 'shub', fresh, false).catch(() => {});
               const freshAtts = (fresh.attempts || []).filter((a) => a && a.id && !seenAttIds.has(a.id));
               if (freshAtts.length) {
                 freshAtts.forEach((a) => seenAttIds.add(a.id));
-                const attPkt = JSON.stringify({ sender: 'student', stuId: fresh.stuId, profile: fresh.profile, attempts: freshAtts.slice(-20), ts: Date.now() });
-                if (attPkt.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/att', attPkt, false));
+                const attPkt = { sender: 'student', stuId: fresh.stuId, profile: fresh.profile, attempts: freshAtts.slice(-20), ts: Date.now() };
+                publishEncrypted(fresh.stuId, 'att', attPkt, false).catch(() => {});
               }
             } catch (_) {}
           }
@@ -27663,7 +28165,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           if (ws && wsOpen) return 'online_ws';
           return 'online_poll';
         }
-        if (roomCode && !skipRoomWs) {
+        if (SUBTLE && roomCode && !skipRoomWs) {
           if (mqWs && mqConnacked && mqWs.readyState === 1) return 'online_room';
           if (mqConnecting || mqWs || mqReconTimer) return 'connecting_room';
         }
@@ -27684,6 +28186,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       function cleanupMq() {
         mqConnacked = false;
         mqConnecting = false;
+        mqSubTopic = '';
+        mqActiveCrypto = null;
+        mqMyStuHash = '';
         if (mqPingTimer) { clearInterval(mqPingTimer); mqPingTimer = null; }
         if (mqReconTimer) { clearTimeout(mqReconTimer); mqReconTimer = null; }
         if (mqAckTimer) { clearTimeout(mqAckTimer); mqAckTimer = null; }
@@ -27696,54 +28201,145 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
       }
 
-      function handleMqPacket(pt, flags, body) {
+      async function handleMqPublish(topic, payloadStr) {
+        const ctx = mqActiveCrypto;
+        if (!ctx || !ctx.prefix || !topic.startsWith(ctx.prefix)) return;
+        const rest = topic.slice(ctx.prefix.length);
+        // Topic layout: s/<stuHash>/<leaf>
+        const m = rest.match(/^s\/([0-9a-f]{12,24})\/([a-z]+)$/i);
+        if (!m) return;
+        const topicStuHash = m[1];
+        const leaf = m[2];
+        if (role === 'student' && mqMyStuHash && topicStuHash !== mqMyStuHash) return;
+
+        const decrypted = await decryptPayload(topic, payloadStr, ctx);
+        if (!decrypted || typeof decrypted !== 'object') return;
+
+        let pkt = decrypted;
+        if (role === 'student') {
+          if (['thub', 'live', 'msg', 'note'].includes(leaf)) {
+            const verified = await verifyTeacherEnvelope(leaf, decrypted, ctx.roomCode);
+            if (!verified) return;
+            pkt = verified;
+          } else {
+            return;
+          }
+        } else if (role === 'teacher') {
+          if (['thub', 'live'].includes(leaf)) return;
+          if (pkt.sender === 'teacher') return;
+          const pktSid = pkt.stuId || (pkt.profile && pkt.profile.student_id) || '';
+          if (pktSid) {
+            const expectedHash = await getStuTopicHash(ctx.roomCode, pktSid);
+            if (expectedHash && expectedHash !== topicStuHash) return;
+          }
+        }
+
+        if (leaf === 'live') {
+          if (role === 'teacher') return;
+          if (pkt.state) {
+            onMessage({
+              type: 'focus',
+              state: pkt.state,
+              stuId: pkt.stuId,
+              sender: 'teacher',
+              force: false,
+              _mid: 'live_' + (pkt.updatedAt || pkt.ts || Date.now()),
+            }, 'mqtt');
+          }
+        } else if (leaf === 'thub') {
+          applyRemoteTeacherHub(pkt);
+        } else if (leaf === 'att' || leaf === 'shub') {
+          applyRemoteStudentHub(pkt);
+        } else if (leaf === 'note') {
+          if (pkt.sender === role) return;
+          if (pkt.note && pkt.itemKey) {
+            onCloudPull({
+              live: null,
+              note: pkt.note,
+              itemKey: pkt.itemKey,
+              stuId: pkt.stuId,
+              fromRoom: true,
+            });
+          }
+        } else if (leaf === 'msg') {
+          if (pkt.sender === role) return;
+          if (pkt._mid && !markSeen(pkt._mid)) return;
+          if (role === 'teacher' && (pkt.type === 'hello' || pkt.type === 'student_hello')) {
+            const targetSid = pkt.stuId || getStuId();
+            if (targetSid) {
+              seenStuHashes.set(targetSid, true);
+              const hp = buildTeacherHubPktForStudent(targetSid);
+              lastRetainedHub = hp;
+              publishEncrypted(targetSid, 'thub', hp, true).catch(() => {});
+              if (lastRetainedLive && lastRetainedLive.stuId === targetSid) {
+                publishEncrypted(targetSid, 'live', lastRetainedLive, true).catch(() => {});
+              }
+              if (lastRetainedNote && lastRetainedNote.stuId === targetSid) {
+                publishEncrypted(targetSid, 'note', lastRetainedNote, true).catch(() => {});
+              }
+            }
+          } else if (role === 'student' && (pkt.type === 'teacher_hello' || pkt.type === 'hello')) {
+            const sp = buildStudentHubPkt();
+            lastRetainedStuHub = sp;
+            publishEncrypted(sp.stuId, 'shub', sp, false).catch(() => {});
+          }
+          onMessage(pkt, 'mqtt');
+        }
+      }
+
+      function handleMqPacket(pt, flags, body, sockRef) {
+        if (mqWs !== sockRef) return;
         if (pt === 2) { // CONNACK
           const rc = body.length >= 2 ? body[1] : 1;
           if (rc === 0) {
             if (mqAckTimer) { clearTimeout(mqAckTimer); mqAckTimer = null; }
-            mqConnacked = true;
-            mqConnecting = false;
-            mqFailedCount = 0;
-            mqReconDelay = 1800;
-            const subTopic = 'myp5pro/v1/' + roomCode + '/#';
-            mqSubTopic = subTopic;
-            mqSendRaw(buildSubscribe(mqPktId++, subTopic));
-            if (mqPingTimer) clearInterval(mqPingTimer);
-            mqPingTimer = setInterval(() => {
-              if (mqWs && mqWs.readyState === 1 && mqConnacked) mqSendRaw(buildPing());
-            }, 22000);
-            if (role === 'teacher' && lastRetainedLive) {
-              try {
-                mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/live', JSON.stringify(lastRetainedLive), true));
-              } catch (_) {}
-            }
-            if (role === 'teacher') {
-              try {
-                const hubPkt = buildTeacherHubPkt();
-                lastRetainedHub = hubPkt;
-                const hubPl = JSON.stringify(hubPkt);
-                if (hubPl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/hub', hubPl, true));
-              } catch (_) {}
-            } else if (role === 'student') {
-              setTimeout(() => {
-                try {
-                  if (mqWs && mqWs.readyState === 1 && mqConnacked) {
+            (async () => {
+              const ctx = await getRoomCrypto(roomCode);
+              const myHash = role === 'student' ? await getStuTopicHash(roomCode, getStuId()) : '';
+              if (role === 'teacher') await ensureTeacherSigPair();
+              if (!ctx || mqWs !== sockRef || sockRef.readyState !== 1) {
+                if (mqWs === sockRef) { cleanupMq(); emitStatus(); }
+                return;
+              }
+              mqActiveCrypto = ctx;
+              mqMyStuHash = myHash;
+              mqConnacked = true;
+              mqConnecting = false;
+              mqFailedCount = 0;
+              mqReconDelay = 1800;
+              const subTopic = role === 'teacher'
+                ? (ctx.prefix + 's/#')
+                : (ctx.prefix + 's/' + myHash + '/#');
+              mqSubTopic = subTopic;
+              mqSendRaw(buildSubscribe(mqPktId++, subTopic));
+              if (mqPingTimer) clearInterval(mqPingTimer);
+              mqPingTimer = setInterval(() => {
+                if (mqWs && mqWs.readyState === 1 && mqConnacked) mqSendRaw(buildPing());
+              }, 22000);
+              if (role === 'teacher') {
+                const targets = getTeacherTargetStuIds();
+                targets.forEach((sid) => {
+                  const hubPkt = buildTeacherHubPktForStudent(sid);
+                  publishEncrypted(sid, 'thub', hubPkt, true).catch(() => {});
+                });
+                if (lastRetainedLive && lastRetainedLive.stuId) {
+                  publishEncrypted(lastRetainedLive.stuId, 'live', lastRetainedLive, true).catch(() => {});
+                }
+                if (lastRetainedNote && lastRetainedNote.stuId) {
+                  publishEncrypted(lastRetainedNote.stuId, 'note', lastRetainedNote, true).catch(() => {});
+                }
+              } else if (role === 'student') {
+                setTimeout(() => {
+                  if (mqWs === sockRef && sockRef.readyState === 1 && mqConnacked) {
                     const sPkt = buildStudentHubPkt();
                     lastRetainedStuHub = sPkt;
-                    const sPl = JSON.stringify(sPkt);
-                    if (sPl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/stu/' + sanitizeChan(sPkt.stuId), sPl, true));
+                    publishEncrypted(sPkt.stuId, 'shub', sPkt, false).catch(() => {});
                   }
-                } catch (_) {}
-              }, 120);
-            }
-            if (lastRetainedNote) {
-              try {
-                const payload = JSON.stringify(lastRetainedNote);
-                if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/note', payload, true));
-              } catch (_) {}
-            }
-            emitStatus();
-            try { onRoomConnect(roomCode); } catch (_) {}
+                }, 120);
+              }
+              emitStatus();
+              try { onRoomConnect(roomCode); } catch (_) {}
+            })();
           } else {
             cleanupMq();
             emitStatus();
@@ -27761,64 +28357,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           if (off > body.length) return;
           const payloadStr = utf8Dec(body.subarray(off));
           if (!payloadStr) return;
-          let pkt = null;
-          try { pkt = JSON.parse(payloadStr); } catch (_) { return; }
-          if (!pkt) return;
-          const pfx = 'myp5pro/v1/' + roomCode + '/';
-          if (!topic.startsWith(pfx)) return;
-          const leaf = topic.slice(pfx.length);
-          if (leaf === 'live') {
-            if (role === 'teacher') return;
-            if (pkt.state) {
-              onMessage({
-                type: 'focus',
-                state: pkt.state,
-                stuId: pkt.stuId,
-                sender: 'teacher',
-                force: false,
-                _fromRetained: true,
-                _mid: 'ret_live_' + (pkt.updatedAt || Date.now()),
-              }, 'mqtt');
-            }
-          } else if (leaf === 'hub') {
-            applyRemoteTeacherHub(pkt);
-          } else if (leaf === 'att' || leaf.startsWith('stu/')) {
-            applyRemoteStudentHub(pkt);
-          } else if (leaf === 'note') {
-            if (pkt.sender === role) return;
-            if (pkt.note && pkt.itemKey) {
-              onCloudPull({
-                live: null,
-                note: pkt.note,
-                itemKey: pkt.itemKey,
-                stuId: pkt.stuId,
-                fromRoom: true,
-              });
-            }
-          } else if (leaf === 'msg') {
-            if (pkt.sender === role) return;
-            if (pkt._mid && !markSeen(pkt._mid)) return;
-            if (role === 'teacher' && (pkt.type === 'hello' || pkt.type === 'student_hello')) {
-              try {
-                const hp = buildTeacherHubPkt();
-                lastRetainedHub = hp;
-                const hpl = JSON.stringify(hp);
-                if (hpl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/hub', hpl, true));
-              } catch (_) {}
-            } else if (role === 'student' && (pkt.type === 'teacher_hello' || pkt.type === 'hello')) {
-              try {
-                const sp = buildStudentHubPkt();
-                lastRetainedStuHub = sp;
-                const spl = JSON.stringify(sp);
-                if (spl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/stu/' + sanitizeChan(sp.stuId), spl, true));
-              } catch (_) {}
-            }
-            onMessage(pkt, 'mqtt');
-          }
+          handleMqPublish(topic, payloadStr).catch(() => {});
         }
       }
 
-      function feedMqBytes(chunk) {
+      function feedMqBytes(chunk, sockRef) {
         mqRxBuf = appendBytes(mqRxBuf, chunk);
         while (mqRxBuf.length >= 2) {
           const byte0 = mqRxBuf[0];
@@ -27842,18 +28385,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           if (mqRxBuf.length < totalLen) break;
           const body = mqRxBuf.subarray(idx, totalLen);
           mqRxBuf = mqRxBuf.subarray(totalLen);
-          try { handleMqPacket(pt, flags, body); } catch (_) {}
+          try { handleMqPacket(pt, flags, body, sockRef); } catch (_) {}
         }
       }
 
       function connectMq() {
         const cfg = getCloudCfg();
-        if (skipRoomWs || !roomCode || (cfg.url && cfg.anonKey) || typeof WebSocket === 'undefined') {
+        if (!SUBTLE || skipRoomWs || !roomCode || (cfg.url && cfg.anonKey) || typeof WebSocket === 'undefined') {
           cleanupMq();
           emitStatus();
           return;
         }
-        if (mqWs && (mqWs.readyState === 0 || mqWs.readyState === 1) && mqSubTopic === ('myp5pro/v1/' + roomCode + '/#')) {
+        if (mqWs && (mqWs.readyState === 0 || mqWs.readyState === 1) && mqActiveCrypto && mqActiveCrypto.roomCode === roomCode) {
           return;
         }
         cleanupMq();
@@ -27883,10 +28426,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         sock.onmessage = (ev) => {
           if (mqWs !== sock) return;
           if (ev.data instanceof ArrayBuffer) {
-            feedMqBytes(new Uint8Array(ev.data));
+            feedMqBytes(new Uint8Array(ev.data), sock);
           } else if (typeof Blob !== 'undefined' && ev.data instanceof Blob) {
             ev.data.arrayBuffer().then((buf) => {
-              if (mqWs === sock) feedMqBytes(new Uint8Array(buf));
+              if (mqWs === sock) feedMqBytes(new Uint8Array(buf), sock);
             }).catch(() => {});
           }
         };
@@ -27903,7 +28446,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           }
           emitStatus();
           const c = getCloudCfg();
-          if (!skipRoomWs && roomCode && !(c.url && c.anonKey)) {
+          if (SUBTLE && !skipRoomWs && roomCode && !(c.url && c.anonKey)) {
             if (mqReconTimer) clearTimeout(mqReconTimer);
             mqReconTimer = setTimeout(() => { connectMq(); }, mqReconDelay);
             mqReconDelay = Math.min(20000, Math.round(mqReconDelay * 1.6));
@@ -28052,10 +28595,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             } else if (full.type === 'stroke_start' || full.type === 'board_sync') {
               flushPendingStrokePts();
             }
-            try {
-              const payload = JSON.stringify(full);
-              if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/msg', payload, false));
-            } catch (_) {}
+            publishEncrypted(stuId, 'msg', full, role === 'teacher').catch(() => {});
           }
         }
         return full;
@@ -28079,17 +28619,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
       function pushLive(stuId, liveState) {
         if (!stuId || !liveState) return;
-        const pkt = { stuId, state: liveState, updatedAt: liveState.updatedAt || Date.now(), sender: role };
+        const pkt = { stuId, state: liveState, updatedAt: liveState.updatedAt || Date.now(), ts: Date.now(), sender: role };
         lastRetainedLive = pkt;
         if (roomCode && !skipRoomWs && role === 'teacher') {
           if (mqLiveDebounce) clearTimeout(mqLiveDebounce);
           mqLiveDebounce = setTimeout(() => {
             mqLiveDebounce = null;
             if (mqWs && mqConnacked && mqWs.readyState === 1 && lastRetainedLive) {
-              try {
-                const payload = JSON.stringify(lastRetainedLive);
-                if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/live', payload, true));
-              } catch (_) {}
+              publishEncrypted(lastRetainedLive.stuId, 'live', lastRetainedLive, true).catch(() => {});
             }
           }, 150);
         }
@@ -28112,7 +28649,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
       function pushNote(stuId, itemKey, noteObj) {
         if (!stuId || !itemKey || !noteObj) return;
-        const nPkt = { stuId, itemKey, note: noteObj, updatedAt: noteObj.updatedAt || Date.now(), sender: role };
+        const nPkt = { stuId, itemKey, note: noteObj, updatedAt: noteObj.updatedAt || Date.now(), ts: Date.now(), sender: role };
         lastRetainedNote = nPkt;
         const dk = stuId + '|' + itemKey;
         if (roomCode && !skipRoomWs) {
@@ -28120,10 +28657,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           mqNoteDebounces[dk] = setTimeout(() => {
             delete mqNoteDebounces[dk];
             if (mqWs && mqConnacked && mqWs.readyState === 1) {
-              try {
-                const payload = JSON.stringify(nPkt);
-                if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/note', payload, true));
-              } catch (_) {}
+              publishEncrypted(nPkt.stuId, 'note', nPkt, role === 'teacher').catch(() => {});
             }
           }, 400);
         }
@@ -28207,17 +28741,32 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
       function switchStudent(newStuId) {
         const nextSan = sanitizeChan(newStuId);
-        if (nextSan !== curStuId) {
+        const stuChanged = (nextSan !== curStuId);
+        if (stuChanged) {
           curStuId = nextSan;
           cleanupWs();
           connectWs();
         }
+        if (role === 'student' && !skipRoomWs && roomCode && mqWs && mqConnacked && mqWs.readyState === 1 && mqActiveCrypto) {
+          (async () => {
+            const nextHash = await getStuTopicHash(mqActiveCrypto.roomCode, curStuId);
+            if (!nextHash || nextHash === mqMyStuHash || !mqWs || !mqConnacked) return;
+            if (mqSubTopic) mqSendRaw(buildUnsubscribe(mqPktId++, mqSubTopic));
+            mqMyStuHash = nextHash;
+            mqSubTopic = mqActiveCrypto.prefix + 's/' + nextHash + '/#';
+            mqSendRaw(buildSubscribe(mqPktId++, mqSubTopic));
+            const sPkt = buildStudentHubPkt(curStuId);
+            lastRetainedStuHub = sPkt;
+            publishEncrypted(sPkt.stuId, 'shub', sPkt, false).catch(() => {});
+          })().catch(() => {});
+        }
       }
 
-      function setRoom(nextCode) {
+      function setRoom(nextCode, optTk) {
         const clean = sanitizeRoom(nextCode);
         if (!clean) return '';
         roomCode = clean;
+        if (optTk) pinTeacherTk(clean, optTk);
         if (!skipRoomWs) {
           try { localStorage.setItem(PRO_ROOM_KEY, clean); } catch (_) {}
         }
@@ -28251,6 +28800,21 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (bc) { try { bc.close(); } catch (_) {} bc = null; }
       }
 
+      if (typeof window !== 'undefined') {
+        window.__PRO_SYNC_V2_TEST = {
+          getTopicPrefix: () => getRoomCrypto(roomCode).then((c) => (c ? c.prefix : '')),
+          getStuTopic: (sid) => Promise.all([getRoomCrypto(roomCode), getStuTopicHash(roomCode, sid)]).then(([c, h]) => (c && h ? c.prefix + 's/' + h + '/' : '')),
+          encryptPayload: (topic, obj) => encryptPayload(topic, obj),
+          decryptPayload: (topic, wire) => decryptPayload(topic, wire),
+          signTeacherPacket: (leaf, pkt) => signTeacherPacket(leaf, pkt),
+          verifyTeacherEnvelope: (leaf, env, r) => verifyTeacherEnvelope(leaf, env, r || roomCode),
+          buildTeacherHubPktForStudent,
+          getTeacherKeyTag: () => cachedTeacherKeyTag,
+          getPinnedTk: (r) => getPinnedTeacherTk(r || roomCode),
+          pinTeacherTk: (r, tk) => pinTeacherTk(r || roomCode, tk),
+        };
+      }
+
       attachTrackHook();
       connectWs();
 
@@ -28267,6 +28831,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         getTransportMode,
         getCloudCfg,
         getRoom: () => roomCode,
+        getTeacherKeyTag: () => cachedTeacherKeyTag,
         setRoom,
         regenerateRoom,
         getBrokerIdx: () => brokerIdx,
@@ -29426,7 +29991,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (e.qRef && !b.refs.includes(e.qRef)) b.refs.push(e.qRef);
         if (e.skillKey && !b.skillKeys.includes(e.skillKey)) b.skillKeys.push(e.skillKey);
       });
-      return Array.from(map.values()).sort((a, b) => (b.count - a.count) || ((a.tag === 'concept') - (b.tag === 'concept')));
+      return Array.from(map.values()).sort((a, b) => ((a.tag === 'concept') - (b.tag === 'concept')) || (b.count - a.count));
     }
     function computeSmartCoachState(stuId) {
       const sid = String(stuId || getActiveStuId() || 'hs-01');
@@ -29444,6 +30009,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const cleanRefs = new Set();
       const attemptedRefs = new Set();
       const derivedErr = [];
+      const attDayRefs = new Set();
       let maxActivityTs = 0;
       const addEvent = (tid, scode, ciVal, qRef, isOk, isFirstClean, usedSol, tsMs) => {
         if (!tid || !scode) return;
@@ -29482,8 +30048,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const tsMs = a.created_at ? Date.parse(a.created_at) || Date.now() : Date.now();
         const isOk = !!a.is_correct;
         const usedSol = !!a.used_answer;
-        const isFirstClean = isOk && !usedSol && ((a.try_count || a.attempt_no || 1) === 1);
+        const isFirstClean = isOk && !usedSol && !a.used_hint && a.first_try !== false && ((a.try_count || a.attempt_no || 1) === 1);
         addEvent(tid, scode, ci, qRef || (qObj && qObj._ref) || '', isOk, isFirstClean, usedSol, tsMs);
+        if (qRef) attDayRefs.add(qRef + '|' + dayISO(tsMs));
         if ((!isOk || usedSol) && tid && scode && (Date.now() - tsMs) <= 14 * 86400000) {
           const ansTxt = String(a.student_answer || '').trim();
           let hintTxt = String(a.error_hint || '').trim();
@@ -29498,6 +30065,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       Object.keys(subs).forEach((qRef) => {
         const r = subs[qRef];
         if (!r || r.selfCheck) return;
+        // The same live answer is already stored as an attempt row: do not count it twice.
+        if (attDayRefs.has(qRef + '|' + dayISO(r.at || Date.now()))) return;
         const qObj = findQByRef(qRef, ST.focus.topic);
         const tid = (qObj && qObj._topic) || (qRef.includes(':') ? qRef.split(':')[0] : '');
         const scode = (qObj && qObj.ty) || '';
@@ -29988,6 +30557,24 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       window.__STUDIO_SYNC_OK_FOR_STU(subs, !!replaceMode);
     }
 
+    function priorCleanCountFor(stuId, tid, scode, ci, tierId, exceptRef) {
+      try {
+        const rep = (window.SAT_TRACK && SAT_TRACK.analyzeStudent) ? SAT_TRACK.analyzeStudent(stuId) : null;
+        const since = Date.now() - 7 * 86400000;
+        const seen = new Set();
+        ((rep && rep.attempts) || []).forEach((a) => {
+          if (!a || !a.is_correct || a.used_answer || a.used_hint || a.first_try === false || (a.attempt_no || a.try_count || 1) > 1) return;
+          if ((Date.parse(a.created_at || '') || 0) < since) return;
+          if (a.topic_id !== tid || a.skill_code !== scode) return;
+          const ref = a.question_ref || (a.topic_id + ':' + a.question_id);
+          if (!ref || ref === exceptRef) return;
+          const q = findQByRef(ref, tid);
+          if (!q || (q.ci || 0) !== ci || (q._effTier || 'med') !== tierId) return;
+          seen.add(ref);
+        });
+        return seen.size;
+      } catch (_) { return 0; }
+    }
     function computeAdaptivePrompt(stuId, qObj, okMeta) {
       cancelAutoAdvance();
       if (!qObj) return;
@@ -30015,6 +30602,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (!isCorrect) {
         ST.adaptiveStreaks[skKey] = 0;
         ST.adaptivePrompt = null;
+        // A4: two misses in a row inside one Case -> offer to step down a level or reopen the worked example
+        ST.adaptiveWrongs = ST.adaptiveWrongs || {};
+        const wKeyBad = stuId + '|' + caseKey;
+        ST.adaptiveWrongs[wKeyBad] = (ST.adaptiveWrongs[wKeyBad] || 0) + 1;
+        if (ST.wrongRemed && ST.adaptiveWrongs[wKeyBad] >= 2) {
+          const tIdxBad = (ladder.tiers || []).findIndex((t) => t.id === tierId);
+          const lowerT = tIdxBad > 0 ? ladder.tiers[tIdxBad - 1] : null;
+          const lowerQ = (lowerT && lowerT.items && lowerT.items[0]) ? ((lowerT.items[0] && lowerT.items[0].q) || lowerT.items[0]) : null;
+          ST.wrongRemed.streak = ST.adaptiveWrongs[wKeyBad];
+          ST.wrongRemed.downRef = lowerQ ? lowerQ._ref : '';
+          ST.wrongRemed.downLabel = lowerT ? ((TIER_LBL_MAP[lowerT.id] || {}).full || '') : '';
+        }
         return;
       }
       if (usedAns) {
@@ -30033,7 +30632,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         return;
       }
 
-      const firstTryClean = !isRetry;
+      const usedHintNow = !!meta.usedHint;
+      const firstTryClean = !isRetry && !usedHintNow;
+      const wKey = stuId + '|' + caseKey;
+      ST.adaptiveWrongs = ST.adaptiveWrongs || {};
+      if (firstTryClean) ST.adaptiveWrongs[wKey] = 0;
+      // A3: after a reload (or a new session) seed the streak from recent first-try-clean history in this Case + level
+      if (ST.adaptiveStreaks[skKey] == null) {
+        const prior = priorCleanCountFor(stuId, tid, scode, ci, tierId, qObj._ref);
+        ST.adaptiveStreaks[skKey] = Math.min(prior, Math.max(0, (ST.adaptiveThreshold || 2) - 1));
+      }
       const cnt = firstTryClean ? ((ST.adaptiveStreaks[skKey] || 0) + 1) : (ST.adaptiveStreaks[skKey] || 0);
       if (firstTryClean) ST.adaptiveStreaks[skKey] = cnt;
 
@@ -30121,7 +30729,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           if (!iq) return false;
           if (iq._ref === qObj._ref) return firstTryClean;
           const srec = subs[iq._ref];
-          return srec && (srec.st === 'ok' || srec.st === 'grn') && !srec.usedAnswer && !srec.selfCheck;
+          return srec && (srec.st === 'ok' || srec.st === 'grn') && !srec.usedAnswer && !srec.usedHint && !srec.selfCheck;
         }).length;
         const prNextEl = document.getElementById('pr-next');
         const atCaseEnd = !!(prNextEl && prNextEl.disabled);
@@ -30132,7 +30740,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         );
         const tm = TIER_LBL_MAP[tierId] || TIER_LBL_MAP.med;
         const ntm = nextTierObj ? (TIER_LBL_MAP[nextTierObj.id] || TIER_LBL_MAP.hard) : null;
-        const nextTierQ = nextTierObj && nextTierObj.items && nextTierObj.items[0] ? ((nextTierObj.items[0] && nextTierObj.items[0].q) || nextTierObj.items[0]) : null;
+        const nextTierQ = (() => {
+          const its = (nextTierObj && Array.isArray(nextTierObj.items)) ? nextTierObj.items.map((it) => (it && it.q) || it).filter(Boolean) : [];
+          return its.find((iq) => { const sr = subs[iq._ref]; return !(sr && (sr.st === 'ok' || sr.st === 'grn')); }) || its[0] || null;
+        })();
 
         if (tierMastered && nextTierObj && nextTierQ && !atCaseEnd) {
           prompt = {
@@ -30181,6 +30792,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             const qLbl = 'Câu ' + (nextInTier._partLbl || nextInTier.num || '');
             const subNote = isRetry
               ? `Đúng ở lần thử lại (chưa tính chuỗi lần 1 · ${doneCleanInTier}/${tierLen} vững)`
+              : usedHintNow ? `Đúng nhờ Gợi ý (chưa tính chuỗi vững · ${doneCleanInTier}/${tierLen} vững)`
               : (isBinaryKey && cnt < 2 ? `Đúng lần 1/2 câu Yes/No (${doneCleanInTier}/${tierLen} ${tm.full})` : `Đúng (${doneCleanInTier}/${tierLen} câu ${tm.full})`);
             prompt = {
               caseKey,
@@ -31394,6 +32006,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             + (wr.hint ? `<span class="st-ad-peek" style="background:#fff7ed;color:#9a3412;border-color:#fed7aa">${escH(wr.hint)}</span>` : '')
             + `<button type="button" class="st-ad-btn primary" id="st-ad-rem-twin">↻ Sinh câu tương tự đổi số</button>`
             + `<button type="button" class="st-ad-btn" id="st-ad-rem-hint">💡 Đẩy Hint</button>`
+            + ((wr.streak || 0) >= 2 ? (`<span class="st-ad-peek" style="background:#fef2f2;color:#991b1b;border-color:#fecaca">Sai ${wr.streak} lần liên tiếp ở Case này</span>`
+              + (wr.downRef ? `<button type="button" class="st-ad-btn" id="st-ad-rem-down">⬇ Về mức ${escH(wr.downLabel || 'dễ hơn')}</button>` : '')
+              + `<button type="button" class="st-ad-btn" id="st-ad-rem-ex">📝 Xem lại Ví dụ</button>`) : '')
             + `<button type="button" class="st-ad-btn" id="st-ad-dismiss">Đóng</button>`;
         } else if (rp) {
           const stgL = rp.stage === 'learn' ? 'Learn' : (rp.stage === 'example' || rp.stage === 'examples' ? 'Ví dụ' : 'bước trước');
@@ -31428,6 +32043,28 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           ST.showHint = true; ST.wrongRemed = null;
           pushLiveFocus({ force: true }); renderUi();
           showToast(`💡 Đã đẩy Hint sang màn ${dispName}`);
+        };
+        const adRemDown = document.getElementById('st-ad-rem-down');
+        if (adRemDown) adRemDown.onclick = () => {
+          const dref = ST.wrongRemed && ST.wrongRemed.downRef;
+          if (!dref) return;
+          ST.wrongRemed = null; ST.adaptivePrompt = null;
+          openLiveAtQuestion(dref, stuId, { keepAgenda: true });
+          showToast('⬇ Đã lùi về mức dễ hơn để lấy lại nền');
+        };
+        const adRemEx = document.getElementById('st-ad-rem-ex');
+        if (adRemEx) adRemEx.onclick = () => {
+          const scodeEx = ST.focus.skill, ciEx = ST.focus.caseIdx || 0;
+          ST.wrongRemed = null; ST.adaptivePrompt = null;
+          if (window.SATTEST && scodeEx) {
+            try {
+              SATTEST.nav('type', scodeEx, 1);
+              const btnsEx = document.querySelectorAll('#subtopic-bar .ki-case');
+              if (btnsEx[ciEx]) btnsEx[ciEx].click();
+            } catch (_) {}
+          }
+          pushLiveFocus({ force: true }); renderUi();
+          showToast('📝 Đã mở lại Ví dụ mẫu của Case này');
         };
         const adAppStage = document.getElementById('st-ad-approve-stage');
         if (adAppStage) adAppStage.onclick = () => applyAdaptiveAction('next_stage', stuId);
@@ -33117,6 +33754,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (embed) p.set('embed', '1');
       const room = (sync && sync.getRoom) ? sync.getRoom() : '';
       if (room) p.set('room', room);
+      const tk = (sync && sync.getTeacherKeyTag) ? sync.getTeacherKeyTag() : '';
+      if (room && tk) p.set('tk', tk);
       const bIdx = (sync && sync.getBrokerIdx) ? sync.getBrokerIdx() : 0;
       if (bIdx > 0) p.set('b', String(bIdx));
       const cfg = (window.SAT_TRACK && SAT_TRACK.getCloudConfig) ? SAT_TRACK.getCloudConfig() : {};
@@ -33125,6 +33764,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     }
 
     window.__STUDIO_GET_ROOM = () => (sync && sync.getRoom) ? sync.getRoom() : '';
+    window.__STUDIO_GET_TK = () => (sync && sync.getTeacherKeyTag) ? sync.getTeacherKeyTag() : '';
     window.__STUDIO_BUILD_STU_URL = (stuId, embed, includeLive) => buildStudentUrl(stuId || getActiveStuId(), getStuObj(stuId || getActiveStuId()), !!embed, includeLive !== false);
 
     function refreshHdrStuLink(stuId) {
@@ -33407,6 +34047,21 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       } else if (!opts.keepAgenda) {
         ST.agenda = null;
       }
+      if (Array.isArray(opts.agendaRefs) && opts.agendaRefs.length > 1 && qRef === opts.agendaRefs[0] && !opts.noResume) {
+        try {
+          const lvR = getLiveForStu(stuId || getActiveStuId());
+          const subsR = (lvR && (lvR.stuSubmits || lvR.submissions)) || {};
+          const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+          const doneToday = (r) => { const sr = subsR[r]; return !!(sr && (sr.st === 'ok' || sr.st === 'grn' || sr.st === 'ylw') && (sr.at || 0) >= d0.getTime()); };
+          if (doneToday(qRef)) {
+            const nxtR = opts.agendaRefs.find((r) => !doneToday(r));
+            if (nxtR && nxtR !== qRef) {
+              qRef = nxtR;
+              setTimeout(() => showToast('↩ Tiếp tục Giáo án từ câu chưa làm (#' + (opts.agendaRefs.indexOf(nxtR) + 1) + '/' + opts.agendaRefs.length + ')'), 300);
+            }
+          }
+        } catch (_) {}
+      }
       if (stuId) {
         const sel = document.getElementById('tch-live-stu');
         if (sel && Array.from(sel.options).some((o) => o.value === stuId)) {
@@ -33514,7 +34169,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }) : [];
       const hwList = hws.slice(0, 5).map((h) => {
         const pr = SAT_TRACK.getHomeworkProgress ? SAT_TRACK.getHomeworkProgress(h, sId, null) : { doneCount: 0, total: (h.q_refs || []).length, pctDone: 0, status: 'new' };
-        return { t: h.title || 'BTVN', d: pr.doneCount || 0, tot: pr.total || 0, p: pr.pctDone || 0, st: pr.status || 'new', due: h.due_date || '' };
+        const dueStr = h.due_date || '';
+        const late = !!(dueStr && dueStr < dt && (pr.doneCount || 0) < (pr.total || 0));
+        return { t: h.title || 'BTVN', d: pr.doneCount || 0, tot: pr.total || 0, p: pr.pctDone || 0, st: pr.status || 'new', due: dueStr, late };
       });
       const comment = loadParentNote(sId, dt);
       const payload = { v: 1, id: sId, n: stuName, tg, dt, ov: { q: ovQ, acc: ovAcc, min: ovMin, sec: ovSec }, d: { q: dayQ, ok1, mul, wr }, sk: studied, hw: hwList, c: comment };
@@ -33531,26 +34188,59 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const dmNice = dt.split('-').reverse().join('/');
       const skLines = studied.length
         ? studied.map((x) => `  • ${x.l}${x.q ? `: đúng ${x.s}/${x.q} câu` : ' (đã xem lý thuyết)'}`).join('\n')
-        : '  • Ôn tập nội dung nền tảng theo giáo án';
+        : (dayQ > 0 ? '  • Ôn tập nội dung nền tảng theo giáo án' : '');
       const hwLines = hwList.length
-        ? hwList.slice(0, 3).map((h) => `  • ${h.t}: ${h.d}/${h.tot} câu (${h.p}%)${h.due ? ' · Hạn ' + h.due.split('-').reverse().join('/') : ''}`).join('\n')
+        ? hwList.slice(0, 3).map((h) => {
+            const dmDue = h.due ? h.due.split('-').slice(1).reverse().join('/') : '';
+            const statusStr = h.late
+              ? `⚠ QUÁ HẠN (hạn ${dmDue})`
+              : (h.due ? `Hạn ${dmDue}` : '');
+            return `  • ${h.t}: ${h.d}/${h.tot} câu (${h.p}%)${statusStr ? ' · ' + statusStr : ''}`;
+          }).join('\n')
         : '  • Không có bài tồn đọng.';
       const coachRep = computeSmartCoachState(sId);
       const coachNotes = [];
-      if (coachRep.radar.length) {
-        const topErr = coachRep.radar[0];
+      const specificErrs = (coachRep.radar || []).filter((r) => r && r.tag && r.tag !== 'concept');
+      if (specificErrs.length) {
+        const topErr = specificErrs[0];
         coachNotes.push(`  • Lỗi cần lưu ý: ${topErr.label} (${topErr.count} lần gần đây)`);
       }
-      if (coachRep.dueSkills.length) {
-        coachNotes.push(`  • Đến hạn ôn giãn cách: ${coachRep.dueSkills.slice(0, 2).map((d) => d.secL + ' · ' + d.name).join(', ')}`);
+      const weakSkillNames = [];
+      if (coachRep.dueSkills && coachRep.dueSkills.length) {
+        coachRep.dueSkills.slice(0, 3).forEach((d) => {
+          const lbl = (d.secL ? d.secL + ' · ' : '') + d.name;
+          if (lbl && !weakSkillNames.includes(lbl)) weakSkillNames.push(lbl);
+        });
       }
+      if (weakSkillNames.length < 2 && rep && Array.isArray(rep.skills)) {
+        rep.skills
+          .filter((s) => s && s.attempts >= 1 && (s.firstTryAcc == null || s.firstTryAcc < 70))
+          .sort((a, b) => (a.firstTryAcc || 0) - (b.firstTryAcc || 0))
+          .slice(0, 3)
+          .forEach((s) => {
+            const lbl = (s.secCode || s.code || '') + (s.name ? ' · ' + String(s.name).replace(/\$[^$]*\$/g, '').trim() : '');
+            if (lbl && !weakSkillNames.includes(lbl)) weakSkillNames.push(lbl);
+          });
+      }
+      if (weakSkillNames.length) {
+        coachNotes.push(`  • Cần củng cố: ${weakSkillNames.slice(0, 2).join(', ')}`);
+      }
+      const sessionLines = dayQ > 0
+        ? [
+            `  • Hôm nay làm ${dayQ} câu (${ok1} đúng ngay lần 1 · ${mul} làm lại đúng · ${wr} cần ôn thêm)`,
+            skLines,
+          ].filter(Boolean).join('\n')
+        : [
+            `  • Hôm nay chưa có lượt luyện tập mới.`,
+            skLines,
+            ovQ > 0 ? `  • Tích lũy toàn khóa: ${ovQ} câu${ovAcc != null ? ` (${ovAcc}% đúng lần 1)` : ''}` : '',
+          ].filter(Boolean).join('\n');
       const zaloText = [
         `📊 BÁO CÁO HỌC TẬP MYP 5 MATH · ${stuName}`,
         `📅 Ngày ${dmNice} · Mục tiêu: IB Grade ${tg}`,
         ``,
         `1️⃣ Kết quả buổi học:`,
-        dayQ > 0 ? `  • Hoàn thành ${dayQ} câu (${ok1} đúng ngay lần 1 · ${mul} làm lại đúng · ${wr} cần ôn thêm)` : `  • Đã luyện tổng cộng ${ovQ} câu toàn khóa${ovAcc != null ? ` (${ovAcc}% đúng lần 1)` : ''}`,
-        skLines,
+        sessionLines,
         ``,
         `2️⃣ Tình hình BTVN:`,
         hwLines,
@@ -34060,7 +34750,22 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (document.body) obs.observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
         if (viewEl) obs.observe(viewEl, { childList: true });
       }
+      const syncHdrScrollCue = () => {
+        const hdr = document.querySelector('header.app.is-teacher');
+        const inner = hdr && hdr.querySelector('.in');
+        if (!hdr || !inner) return;
+        const hasMore = (inner.scrollWidth - inner.clientWidth - inner.scrollLeft) > 6;
+        hdr.classList.toggle('is-scroll-more', hasMore);
+      };
+      if (typeof window !== 'undefined' && !window.__stHdrScrollBound) {
+        window.__stHdrScrollBound = true;
+        window.addEventListener('resize', () => requestAnimationFrame(syncHdrScrollCue), { passive: true });
+        document.addEventListener('scroll', (e) => {
+          if (e && e.target && e.target.classList && e.target.classList.contains('in')) syncHdrScrollCue();
+        }, true);
+      }
       renderUi();
+      setTimeout(syncHdrScrollCue, 80);
     }
 
     function todayISO() {

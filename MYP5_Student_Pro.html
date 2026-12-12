@@ -8185,6 +8185,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         else if (/^months?$/.test(b)) b = 'month';
         else if (/^years?$/.test(b)) b = 'year';
         else if (/^units?$/.test(b)) b = 'unit';
+        else if (/^lit(?:re|er)s?$/.test(b)) b = 'l';
         let e = String(expRaw || '').replace(/[{}]/g, '').replace(/\s+/g, '');
         if (e === '²') e = '^2';
         else if (e === '³') e = '^3';
@@ -8192,7 +8193,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         return b + e;
       };
 
-      const UNIT_CORE_MULTI = 'km\\s*\\/\\s*h|m\\s*\\/\\s*s|cm|mm|km|mg|kg|ml|kl|ha|metres?|meters?|sec(?:ond)?s?|min(?:ute)?s?|hrs?|hours?|days?|weeks?|months?|years?';
+      const UNIT_CORE_MULTI = 'km\\s*\\/\\s*h|m\\s*\\/\\s*s|cm|mm|km|mg|kg|ml|kl|ha|lit(?:re|er)s?|metres?|meters?|sec(?:ond)?s?|min(?:ute)?s?|hrs?|hours?|days?|weeks?|months?|years?';
+      const COUNT_NOUN_WORDS = 'students?|points?|observations?|terms?|times?|athletes?|pets?|tourists?|tows?|years?\\s+old|adult\\s+tickets?|student\\s+tickets?|arrangements?|babies|baby|branches?|cases?|correct\\s+answers?|dots?|families|family|frames?|marks?|match\\s+paths?|matches?|members?|notebooks?|objects?|packs?|regions?|residents?|runners?|seeds?|square\\s+units?|thefts?|trout|visits?|words?|games?|goals?|rows?|seats?|boxes?|bags?|bottles?|cards?|marbles?|balls?|trees?|cars?|houses?|ways?|pieces?|pairs?|sets?|groups?|teams?|sides?|vertices|edges?|faces?|diagonals?|votes?|players?|workers?|customers?|guests?|tiles?|bricks?|bulbs?|cans?|jars?|packets?|beats?|revolutions?|cycles?|calls?|emails?|letters?|pages?|steps?|laps?|runs?|wins?|shirts?|shoes?|pens?|pencils?|apples?|loaves|slices?|eggs?|dogs?|cats?|birds?|cows?|sheep|pigs?|fish|boys?|girls?|men|women|friends?|brothers?|sisters?|parents?|animals?|plants?|roses?|tulips?|cakes|taxis|people|paying|each|items|oranges|books|bicycles|diners|places|hens|goats|adults|children|tickets|coins|stamps|chops|sausages|chocolates|flowers|per\\s+day|profit|loss|dollars?|cents?|units?|°c';
       const UNIT_CORE_ALL = UNIT_CORE_MULTI + '|m|s|g|l';
       const extractPhysUnit = (str, allowBareSingle) => {
         const s = String(str || '').replace(/\\?\$/g, '').trim();
@@ -8215,6 +8217,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (b === 0) return Math.abs(a) <= 1e-9;
         if (a === 0) return false;
         const diff = Math.abs(a - b);
+        if (Number.isInteger(b) && Math.abs(b) >= 10000) return diff <= 1e-6;
         if (Math.abs(b) < 0.01) return diff <= Math.abs(b) * 0.005;
         return same(a, b) && diff <= Math.max(1e-4, Math.abs(b) * 0.005);
       };
@@ -8227,7 +8230,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           .replace(/\\(?:therefore|implies|Rightarrow)\b/gi, ',')
           .replace(/(?<![\d./*^a-zA-Z\\])(\d+)\s*\\(?:d|t)?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '(($1)+($2)/($3))')
           .replace(/(?<![\d./*^a-zA-Z\\])(\d+)\s+(\d+)\s*\/\s*(\d+)(?![\d./*^a-zA-Z])/g, '(($1)+($2)/($3))')
-          .replace(/\\text\s*\{\s*(?:km\s*\/\s*h|m\s*\/\s*s|cm|mm|km|m|s|sec|seconds?|metres?|meters?|hrs?|hours?|minutes?|mins?|days?|weeks?|months?|years?|units?|kg|g|mg|kl|ml|l|ha)(?:\s*\^\s*\{?[23]\}?|[²³])?\s*\}\s*(?:\^\s*\{?[23]\}?|[²³])?/gi, ' ')
+          .replace(/\\text\s*\{\s*(?:km\s*\/\s*h|m\s*\/\s*s|cm|mm|km|m|s|sec|seconds?|metres?|meters?|hrs?|hours?|minutes?|mins?|days?|weeks?|months?|years?|lit(?:re|er)s?|units?|kg|g|mg|kl|ml|l|ha)(?:\s*\^\s*\{?[23]\}?|[²³])?\s*\}\s*(?:\^\s*\{?[23]\}?|[²³])?/gi, ' ')
           .replace(/\\text\s*\{([^{}]*)\}/g, ' $1 ')
           .replace(/\\[,;! ]/g, ' ')
           .replace(/,\s*(?:and|or)\s+/gi, ', ')
@@ -8238,8 +8241,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           .replace(/\b(?:km\s*\/\s*h|m\s*\/\s*s|km\s*h|m\s*s)\s*(?:\^\s*\{?-?1\}?|⁻¹)?/gi, '')
           .replace(/(?<=[\d)\]}]\s+)(?:m|s|g|l)\s*(?:\^\s*\{?[23]\}?|[²³])?(?=\s|$|[,;.)])/gi, '')
           .replace(allowBareSingle ? /(?<=\d)\s*(?:m|s|g|l)(?:\^\s*\{?[23]\}?|[²³])?(?=\s|$|[,;.)])/gi : /(?!x)x/g, '')
-          .replace(new RegExp('(?<=\\d)\\s*(?:' + UNIT_CORE_MULTI + '|cakes|taxis|people|paying|each|items|oranges|students|books|bicycles|diners|places|hens|goats|adults|children|tickets|coins|stamps|chops|sausages|chocolates|flowers|per\\s+day|profit|loss|dollars?|cents?|units?|°c)(?![=<>])\\s*(?:\\^\\s*\\{?[23]\\}?|[²³])?', 'gi'), '')
-          .replace(/\b(?:cm|mm|km|sec|seconds?|metres?|meters?|hrs?|hours?|minutes?|mins?|days?|weeks?|months?|years?|cakes|taxis|people|paying|each|items|oranges|students|books|bicycles|diners|places|hens|goats|adults|children|tickets|coins|stamps|chops|sausages|chocolates|flowers|per\s+day|profit|loss|dollars?|cents?|units?|kg|g|mg|kl|ml|l|ha|°c)\b(?![=<>])\s*(?:\^\s*\{?[23]\}?|[²³])?/gi, '')
+          .replace(new RegExp('(?<=\\d)\\s*(?:' + UNIT_CORE_MULTI + '|' + COUNT_NOUN_WORDS + ')(?![=<>])\\s*(?:\\^\\s*\\{?[23]\\}?|[²³])?', 'gi'), '')
+          .replace(new RegExp('\\b(?:' + COUNT_NOUN_WORDS + '|cm|mm|km|sec|seconds?|metres?|meters?|hrs?|hours?|minutes?|mins?|days?|weeks?|months?|years?|lit(?:re|er)s?|kg|g|mg|kl|ml|l|ha|°c)\\b(?![=<>])\\s*(?:\\^\\s*\\{?[23]\\}?|[²³])?', 'gi'), '')
           .replace(/[€£]/g, '')
           .replace(/\s+/g, ' ')
           .replace(/^[\s,;]+|[\s,;]+$/g, '')
@@ -9253,7 +9256,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
   /* ---------- progress ---------- */
   const qsOf = (c) => Q.filter((q) => q.ty === c);
-  const okOf = (c) => pool(c).filter((q) => S.ok[q.n]).length;
+  const okOf = (c) => pool(c).filter((q) => S.ok[q.n] === 1).length; /* Got it counts first-try, no-hint solves only */
   const need = (c) => Math.min(3, pool(c).length);
   const got = (c) => !!S.turn[c] && okOf(c) >= need(c);
   let codes = D.lessons.flatMap((l) => l.types);
@@ -24492,11 +24495,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const PRO_NOTES_KEY = 'myp5_pro_notes_v1';
     const PRO_ROOM_KEY = 'myp5_pro_room_v1';
     const HUB_STORE_KEY = 'myp5_hub_store_v1';
+    const TSIG_KEY = 'myp5_pro_tsig_v2';
+    const TK_MAP_KEY = 'myp5_pro_tk_v2';
     const MQTT_BROKERS = [
       'wss://broker.hivemq.com:8884/mqtt',
       'wss://test.mosquitto.org:8081/mqtt',
       'wss://broker.emqx.io:8084/mqtt',
     ];
+    const SUBTLE = (typeof crypto !== 'undefined' && crypto.subtle) ? crypto.subtle : null;
 
     function loadJson(k, fb) {
       try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v != null ? v : fb; } catch (_) { return fb; }
@@ -24511,19 +24517,26 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const clean = String(s || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
       return (clean.length >= 4 && clean.length <= 24) ? clean : '';
     }
+    function sanitizeTk(s) {
+      const clean = String(s || '').trim().toLowerCase().replace(/[^0-9a-f]/g, '');
+      return (clean.length >= 12 && clean.length <= 32) ? clean : '';
+    }
     function genRoomCode() {
       const alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = 'M5-';
-      try {
-        if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-          const arr = new Uint8Array(6);
-          crypto.getRandomValues(arr);
-          for (let i = 0; i < 6; i++) code += alpha[arr[i] % alpha.length];
-          return code;
-        }
-      } catch (_) {}
-      for (let i = 0; i < 6; i++) code += alpha[Math.floor(Math.random() * alpha.length)];
-      return code;
+      const pick = (n) => {
+        let out = '';
+        try {
+          if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+            const arr = new Uint8Array(n);
+            crypto.getRandomValues(arr);
+            for (let i = 0; i < n; i++) out += alpha[arr[i] % alpha.length];
+            return out;
+          }
+        } catch (_) {}
+        for (let i = 0; i < n; i++) out += alpha[Math.floor(Math.random() * alpha.length)];
+        return out;
+      };
+      return 'M5-' + pick(5) + '-' + pick(5);
     }
     function getUrlParam(name) {
       try { return new URLSearchParams(location.search || '').get(name) || ''; } catch (_) { return ''; }
@@ -24545,7 +24558,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     window.__PRO_SHARED_KEYS = { CH: PRO_CH_NAME, LIVE: PRO_LIVE_KEY, NOTES: PRO_NOTES_KEY, ROOM: PRO_ROOM_KEY };
     window.__PRO_SYNC_ROOM = { sanitize: sanitizeRoom, generate: genRoomCode, KEY: PRO_ROOM_KEY };
 
-    /* ---- Self-contained Pure-JS MQTT 3.1.1 over WSS Codec ---- */
+    /* ---- Self-contained Pure-JS MQTT 3.1.1 over WSS Codec + WebCrypto E2EE & ECDSA ---- */
     const te = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
     const td = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8') : null;
     function utf8Enc(str) {
@@ -24561,6 +24574,31 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
       try { return decodeURIComponent(escape(s)); } catch (_) { return s; }
     }
+    function bytesToB64(u8) {
+      let bin = '';
+      for (let i = 0; i < u8.length; i += 0x4000) {
+        bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x4000));
+      }
+      return btoa(bin);
+    }
+    function b64ToBytes(b64) {
+      const bin = atob(String(b64 || ''));
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    async function sha256Bytes(str) {
+      if (!SUBTLE) throw new Error('WebCrypto unavailable');
+      const buf = await SUBTLE.digest('SHA-256', utf8Enc(str));
+      return new Uint8Array(buf);
+    }
+    async function sha256Hex(str) {
+      const bytes = await sha256Bytes(str);
+      let hex = '';
+      for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, '0');
+      return hex;
+    }
+
     function encodeRemLen(len) {
       const out = [];
       let x = len;
@@ -24596,7 +24634,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     }
     function buildConnect(clientId, keepAliveSec) {
       const proto = encodeStr('MQTT');
-      const flags = new Uint8Array([4, 0x02, (keepAliveSec >> 8) & 0xff, keepAliveSec & 0xff]); // v3.1.1, cleanSession=1
+      const flags = new Uint8Array([4, 0x02, (keepAliveSec >> 8) & 0xff, keepAliveSec & 0xff]);
       const cid = encodeStr(clientId);
       return buildPacket(0x10, [proto, flags, cid]);
     }
@@ -24606,10 +24644,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const qos = new Uint8Array([0x00]);
       return buildPacket(0x82, [hdr, tp, qos]);
     }
-    function buildPublish(topic, payloadStr, retain) {
+    function buildUnsubscribe(pktId, topic) {
+      const hdr = new Uint8Array([(pktId >> 8) & 0xff, pktId & 0xff]);
+      const tp = encodeStr(topic);
+      return buildPacket(0xA2, [hdr, tp]);
+    }
+    function buildPublish(topic, payloadStr) {
+      // Strictly retain=false (0x30) on all public-broker publishes; zero student data persists on broker.
       const tp = encodeStr(topic);
       const pl = utf8Enc(payloadStr);
-      return buildPacket(retain ? 0x31 : 0x30, [tp, pl]);
+      return buildPacket(0x30, [tp, pl]);
     }
     function buildPing() {
       return new Uint8Array([0xC0, 0x00]);
@@ -24620,6 +24664,44 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       res.set(a, 0);
       res.set(b, a.length);
       return res;
+    }
+
+    let teacherSigPromise = null;
+    let cachedTeacherKeyTag = '';
+    async function ensureTeacherSigPair() {
+      if (!SUBTLE) return null;
+      if (!teacherSigPromise) {
+        teacherSigPromise = (async () => {
+          try {
+            const stored = loadJson(TSIG_KEY, null);
+            if (stored && stored.pub && stored.priv && stored.pub.x && stored.pub.y) {
+              const privKey = await SUBTLE.importKey(
+                'jwk',
+                stored.priv,
+                { name: 'ECDSA', namedCurve: 'P-256' },
+                false,
+                ['sign']
+              );
+              const tag = (await sha256Hex(stored.pub.x + '.' + stored.pub.y)).slice(0, 16);
+              cachedTeacherKeyTag = tag;
+              return { pub: stored.pub, privKey, tag };
+            }
+          } catch (_) {}
+          try {
+            const kp = await SUBTLE.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+            const pubJwk = await SUBTLE.exportKey('jwk', kp.publicKey);
+            const privJwk = await SUBTLE.exportKey('jwk', kp.privateKey);
+            const pub = { kty: 'EC', crv: 'P-256', x: pubJwk.x, y: pubJwk.y, ext: true, key_ops: ['verify'] };
+            saveJson(TSIG_KEY, { pub, priv: privJwk });
+            const tag = (await sha256Hex(pub.x + '.' + pub.y)).slice(0, 16);
+            cachedTeacherKeyTag = tag;
+            return { pub, privKey: kp.privateKey, tag };
+          } catch (_) {
+            return null;
+          }
+        })();
+      }
+      return teacherSigPromise;
     }
 
     window.__createProSync = function createProSync(opts) {
@@ -24649,7 +24731,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         return true;
       }
 
-      /* ---- Room Code Init ---- */
+      /* ---- Room Code & Pinned Teacher Signing Key Init ---- */
       let roomCode = '';
       (function initRoomCode() {
         const urlRoom = sanitizeRoom(getUrlParam('room'));
@@ -24670,9 +24752,136 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
       })();
 
+      function pinTeacherTk(rCode, tkHex) {
+        const tk = sanitizeTk(tkHex);
+        if (!rCode || !tk) return '';
+        const map = loadJson(TK_MAP_KEY, {});
+        if (map[rCode] !== tk) {
+          map[rCode] = tk;
+          saveJson(TK_MAP_KEY, map);
+        }
+        return tk;
+      }
+      function getPinnedTeacherTk(rCode) {
+        const urlTk = sanitizeTk(getUrlParam('tk'));
+        if (urlTk && rCode === roomCode) return urlTk;
+        const map = loadJson(TK_MAP_KEY, {});
+        return sanitizeTk(map[rCode] || '');
+      }
+      if (roomCode && role === 'student') {
+        const urlTkInit = sanitizeTk(getUrlParam('tk'));
+        if (urlTkInit) pinTeacherTk(roomCode, urlTkInit);
+      }
+      if (role === 'teacher') {
+        ensureTeacherSigPair().then(() => emitStatus()).catch(() => {});
+      }
+
       const urlBrokerRaw = getUrlParam('b');
       const pinnedBroker = urlBrokerRaw !== '' && !isNaN(parseInt(urlBrokerRaw, 10));
       let brokerIdx = pinnedBroker ? Math.max(0, Math.min(MQTT_BROKERS.length - 1, parseInt(urlBrokerRaw, 10))) : 0;
+
+      /* ---- E2EE Room Key & Hashed Topic Derivation ---- */
+      const roomCryptoCache = new Map();
+      const stuHashCache = new Map();
+      function getRoomCrypto(rCode) {
+        if (!SUBTLE || !rCode) return Promise.resolve(null);
+        if (!roomCryptoCache.has(rCode)) {
+          roomCryptoCache.set(rCode, (async () => {
+            const topicId = (await sha256Hex('myp5_topic_v2:' + rCode)).slice(0, 24);
+            const keyRaw = await sha256Bytes('myp5_enc_v2:' + rCode);
+            const aesKey = await SUBTLE.importKey('raw', keyRaw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+            return { roomCode: rCode, topicId, prefix: 'myp5pro/v2/' + topicId + '/', aesKey };
+          })().catch(() => null));
+        }
+        return roomCryptoCache.get(rCode);
+      }
+      function getStuTopicHash(rCode, stuId) {
+        const sid = sanitizeChan(stuId);
+        const ck = rCode + '|' + sid;
+        if (!stuHashCache.has(ck)) {
+          stuHashCache.set(ck, SUBTLE
+            ? sha256Hex('myp5_stu_v2:' + rCode + ':' + sid).then((h) => h.slice(0, 16))
+            : Promise.resolve(''));
+        }
+        return stuHashCache.get(ck);
+      }
+      async function encryptPayload(topic, obj, ctxOverride) {
+        const ctx = ctxOverride || await getRoomCrypto(roomCode);
+        if (!ctx || !ctx.aesKey) return '';
+        const iv = new Uint8Array(12);
+        crypto.getRandomValues(iv);
+        const pt = utf8Enc(typeof obj === 'string' ? obj : JSON.stringify(obj));
+        const aad = utf8Enc(topic);
+        const ctBuf = await SUBTLE.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, ctx.aesKey, pt);
+        const ct = new Uint8Array(ctBuf);
+        const out = new Uint8Array(12 + ct.length);
+        out.set(iv, 0);
+        out.set(ct, 12);
+        return 'e2:' + bytesToB64(out);
+      }
+      async function decryptPayload(topic, payloadStr, ctxOverride) {
+        if (typeof payloadStr !== 'string' || !payloadStr.startsWith('e2:')) return null;
+        const ctx = ctxOverride || await getRoomCrypto(roomCode);
+        if (!ctx || !ctx.aesKey) return null;
+        try {
+          const raw = b64ToBytes(payloadStr.slice(3));
+          if (raw.length < 28) return null;
+          const iv = raw.subarray(0, 12);
+          const ct = raw.subarray(12);
+          const aad = utf8Enc(topic);
+          const ptBuf = await SUBTLE.decrypt({ name: 'AES-GCM', iv, additionalData: aad }, ctx.aesKey, ct);
+          return JSON.parse(utf8Dec(new Uint8Array(ptBuf)));
+        } catch (_) {
+          return null;
+        }
+      }
+      async function signTeacherPacket(leaf, pkt) {
+        const pair = await ensureTeacherSigPair();
+        if (!pair || !pair.privKey) return null;
+        const cleanPkt = Object.assign({}, pkt, { sender: 'teacher', ts: +pkt.ts || Date.now() });
+        const rawJson = JSON.stringify(cleanPkt);
+        const dHex = await sha256Hex(rawJson);
+        const canonical = JSON.stringify({ v: 2, leaf: String(leaf || ''), d: dHex });
+        const sigBuf = await SUBTLE.sign({ name: 'ECDSA', hash: 'SHA-256' }, pair.privKey, utf8Enc(canonical));
+        return {
+          _v: 2,
+          _pub: { x: pair.pub.x, y: pair.pub.y },
+          _sig: bytesToB64(new Uint8Array(sigBuf)),
+          _j: rawJson,
+        };
+      }
+      async function verifyTeacherEnvelope(leaf, env, expectedRoom) {
+        if (!SUBTLE || !env || typeof env !== 'object' || env._v !== 2) return null;
+        if (!env._pub || !env._pub.x || !env._pub.y || typeof env._sig !== 'string' || typeof env._j !== 'string') return null;
+        try {
+          const pktTag = (await sha256Hex(env._pub.x + '.' + env._pub.y)).slice(0, 16);
+          const rCheck = expectedRoom || roomCode;
+          const pinned = getPinnedTeacherTk(rCheck);
+          if (pinned && pktTag !== pinned) return null;
+          const pubKey = await SUBTLE.importKey(
+            'jwk',
+            { kty: 'EC', crv: 'P-256', x: env._pub.x, y: env._pub.y, ext: true },
+            { name: 'ECDSA', namedCurve: 'P-256' },
+            false,
+            ['verify']
+          );
+          const dHex = await sha256Hex(env._j);
+          const canonical = JSON.stringify({ v: 2, leaf: String(leaf || ''), d: dHex });
+          const ok = await SUBTLE.verify(
+            { name: 'ECDSA', hash: 'SHA-256' },
+            pubKey,
+            b64ToBytes(env._sig),
+            utf8Enc(canonical)
+          );
+          if (!ok) return null;
+          const parsed = JSON.parse(env._j);
+          if (!parsed || parsed.sender !== 'teacher') return null;
+          if (!pinned && rCheck) pinTeacherTk(rCheck, pktTag);
+          return parsed;
+        } catch (_) {
+          return null;
+        }
+      }
 
       /* ---- Layer 2A: Supabase WS State ---- */
       let ws = null;
@@ -24699,6 +24908,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       let mqPktId = 1;
       let mqRxBuf = new Uint8Array(0);
       let mqSubTopic = '';
+      let mqActiveCrypto = null;
+      let mqMyStuHash = '';
       let mqFailedCount = 0;
       let mqLiveDebounce = null;
       const mqNoteDebounces = {};
@@ -24712,10 +24923,30 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       let lastAppliedHubTs = 0;
       let trackHooked = false;
       const seenAttIds = new Set();
+      const seenStuHashes = new Map();
       let lastStrokePtAt = 0;
       const pendingStrokePts = new Map();
       let mqPtFlushTimer = null;
       const mqClientId = 'm5_' + (role[0] || 'u') + '_' + Math.random().toString(36).slice(2, 10);
+
+      async function publishEncrypted(stuId, leaf, obj, requireTeacherSign) {
+        if (skipRoomWs || !roomCode || !mqWs || !mqConnacked || mqWs.readyState !== 1) return false;
+        const ctx = mqActiveCrypto || await getRoomCrypto(roomCode);
+        if (!ctx || !ctx.prefix) return false;
+        const sid = String(stuId || getStuId() || 'hs-01');
+        const sHash = await getStuTopicHash(ctx.roomCode, sid);
+        if (!sHash) return false;
+        const topic = ctx.prefix + 's/' + sHash + '/' + leaf;
+        let payloadObj = obj;
+        if (requireTeacherSign || role === 'teacher') {
+          payloadObj = await signTeacherPacket(leaf, obj);
+          if (!payloadObj) return false;
+        }
+        const wire = await encryptPayload(topic, payloadObj, ctx);
+        if (!wire || wire.length >= 55000) return false;
+        if (!mqWs || !mqConnacked || mqWs.readyState !== 1) return false;
+        return mqSendRaw(buildPublish(topic, wire));
+      }
 
       function flushPendingStrokePts(onlyStrokeId) {
         if (!onlyStrokeId && mqPtFlushTimer) {
@@ -24745,8 +24976,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 _mid: role + '_pts_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
               };
               markSeen(pkt._mid);
-              const payload = JSON.stringify(pkt);
-              if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/msg', payload, false));
+              publishEncrypted(batch.stuId, 'msg', pkt, role === 'teacher').catch(() => {});
             } catch (_) {}
           }
         });
@@ -24783,33 +25013,41 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
       }
 
-      function buildTeacherHubPkt() {
+      function buildTeacherHubPktForStudent(targetStuId) {
         const st = loadHubStore();
-        const studentsLite = {};
-        Object.entries(st.students || {}).forEach(([k, v]) => {
-          if (v && typeof v === 'object') {
-            studentsLite[k] = {
-              student_id: v.student_id || k,
-              full_name: v.full_name || k,
-              target_score: v.target_score || 6,
-              exam_date: v.exam_date || '',
-              daily_minutes: v.daily_minutes || 45,
-              updated_at: v.updated_at || new Date().toISOString(),
-            };
-          }
-        });
-        let assigns = Array.isArray(st.assignments) ? st.assignments.slice() : [];
-        let pkt = {
+        const sid = String(targetStuId || getStuId() || 'hs-01').trim() || 'hs-01';
+        const stuRaw = st.students && st.students[sid];
+        const studentsScoped = {};
+        if (stuRaw && typeof stuRaw === 'object') {
+          studentsScoped[sid] = {
+            student_id: stuRaw.student_id || sid,
+            full_name: stuRaw.full_name || sid,
+            target_score: stuRaw.target_score || 6,
+            exam_date: stuRaw.exam_date || '',
+            daily_minutes: stuRaw.daily_minutes || 45,
+            updated_at: stuRaw.updated_at || new Date().toISOString(),
+          };
+        }
+        const visAll = (st.visibility && st.visibility._all) ? st.visibility._all : {};
+        const visStu = (st.visibility && st.visibility[sid]) ? st.visibility[sid] : null;
+        const visScoped = { _all: visAll };
+        if (visStu && visStu.useCustom) visScoped[sid] = visStu;
+        let assigns = (Array.isArray(st.assignments) ? st.assignments : []).filter(
+          (a) => a && !a.archived && (a.target_student === '_all' || a.target_student === sid)
+        );
+        const pkt = {
           sender: 'teacher',
+          stuId: sid,
+          scoped: true,
           ts: Date.now(),
           settingsUpdatedAt: st.settingsUpdatedAt || new Date().toISOString(),
-          visibility: st.visibility || {},
+          visibility: visScoped,
           assignments: assigns,
-          students: studentsLite,
+          students: studentsScoped,
         };
-        if (JSON.stringify(pkt).length >= 52000) {
+        if (JSON.stringify(pkt).length >= 50000) {
           pkt.assignments = assigns.filter((a) => a && !a.is_demo);
-          while (JSON.stringify(pkt).length >= 52000 && pkt.assignments.length > 1) {
+          while (JSON.stringify(pkt).length >= 50000 && pkt.assignments.length > 1) {
             pkt.assignments.pop();
           }
         }
@@ -24832,25 +25070,35 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const allAtts = (Array.isArray(st.attempts) ? st.attempts : []).filter((a) => a && a.student_id === sid);
         for (const cap of [60, 40, 20, 10]) {
           const pkt = { sender: 'student', stuId: sid, profile, attempts: allAtts.slice(-cap), ts: Date.now() };
-          if (JSON.stringify(pkt).length < 52000) return pkt;
+          if (JSON.stringify(pkt).length < 50000) return pkt;
         }
         return { sender: 'student', stuId: sid, profile, attempts: allAtts.slice(-5), ts: Date.now() };
       }
 
       function applyRemoteTeacherHub(pkt) {
         if (!pkt || role === 'teacher') return;
+        const mySid = String(getStuId() || '').trim();
+        if (pkt.stuId && mySid && pkt.stuId !== mySid) return;
         const pts = +pkt.ts || Date.now();
         if (pts < lastAppliedHubTs) return;
         lastAppliedHubTs = pts;
         try {
           applyingRemoteHub = true;
           const st = loadHubStore();
-          if (pkt.visibility && typeof pkt.visibility === 'object') st.visibility = pkt.visibility;
-          if (Array.isArray(pkt.assignments)) st.assignments = pkt.assignments;
+          if (pkt.visibility && typeof pkt.visibility === 'object') {
+            const nextVis = {};
+            if (pkt.visibility._all) nextVis._all = pkt.visibility._all;
+            if (mySid && pkt.visibility[mySid]) nextVis[mySid] = pkt.visibility[mySid];
+            st.visibility = nextVis;
+          }
+          if (Array.isArray(pkt.assignments)) {
+            st.assignments = pkt.assignments.filter((a) => a && (!mySid || a.target_student === '_all' || a.target_student === mySid));
+          }
           if (pkt.settingsUpdatedAt) st.settingsUpdatedAt = pkt.settingsUpdatedAt;
           if (pkt.students && typeof pkt.students === 'object') {
             Object.entries(pkt.students).forEach(([k, v]) => {
               if (!v || !k) return;
+              if (mySid && k !== mySid) return;
               const loc = st.students[k];
               if (!loc || new Date(v.updated_at || 0).getTime() >= new Date(loc.updated_at || 0).getTime()) {
                 st.students[k] = Object.assign({}, loc || {}, v);
@@ -24868,6 +25116,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (!pkt || role !== 'teacher') return;
         const sid = String(pkt.stuId || (pkt.profile && pkt.profile.student_id) || '').trim();
         if (!sid) return;
+        seenStuHashes.set(sid, true);
         try {
           applyingRemoteHub = true;
           const st = loadHubStore();
@@ -24913,21 +25162,37 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
       }
 
-      function pushHub() {
+      function getTeacherTargetStuIds(onlyStuId) {
+        if (onlyStuId) return [String(onlyStuId)];
+        const st = loadHubStore();
+        const ids = new Set();
+        const cur = String(getStuId() || '').trim();
+        if (cur) ids.add(cur);
+        seenStuHashes.forEach((_, k) => { if (k) ids.add(k); });
+        Object.keys(st.students || {}).forEach((k) => {
+          const s = st.students[k];
+          if (s && !s.is_demo && ids.size < 12) ids.add(k);
+        });
+        return Array.from(ids);
+      }
+
+      function pushHub(onlyStuId) {
         if (role !== 'teacher') return;
-        const pkt = buildTeacherHubPkt();
-        lastRetainedHub = pkt;
+        const primary = String(onlyStuId || getStuId() || 'hs-01');
+        lastRetainedHub = buildTeacherHubPktForStudent(primary);
         if (!roomCode || skipRoomWs) return;
         if (mqHubDebounce) clearTimeout(mqHubDebounce);
         mqHubDebounce = setTimeout(() => {
           mqHubDebounce = null;
           if (mqWs && mqConnacked && mqWs.readyState === 1) {
-            try {
-              const fresh = buildTeacherHubPkt();
-              lastRetainedHub = fresh;
-              const payload = JSON.stringify(fresh);
-              if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/hub', payload, true));
-            } catch (_) {}
+            const targets = getTeacherTargetStuIds(onlyStuId);
+            targets.forEach((sid) => {
+              try {
+                const scoped = buildTeacherHubPktForStudent(sid);
+                if (sid === primary) lastRetainedHub = scoped;
+                publishEncrypted(sid, 'thub', scoped, true).catch(() => {});
+              } catch (_) {}
+            });
           }
         }, 250);
       }
@@ -24944,16 +25209,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             try {
               const fresh = buildStudentHubPkt(overrideStuId);
               lastRetainedStuHub = fresh;
-              const sidSan = sanitizeChan(fresh.stuId);
-              const payload = JSON.stringify(fresh);
-              if (payload.length < 55000) {
-                mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/stu/' + sidSan, payload, true));
-              }
+              publishEncrypted(fresh.stuId, 'shub', fresh, false).catch(() => {});
               const freshAtts = (fresh.attempts || []).filter((a) => a && a.id && !seenAttIds.has(a.id));
               if (freshAtts.length) {
                 freshAtts.forEach((a) => seenAttIds.add(a.id));
-                const attPkt = JSON.stringify({ sender: 'student', stuId: fresh.stuId, profile: fresh.profile, attempts: freshAtts.slice(-20), ts: Date.now() });
-                if (attPkt.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/att', attPkt, false));
+                const attPkt = { sender: 'student', stuId: fresh.stuId, profile: fresh.profile, attempts: freshAtts.slice(-20), ts: Date.now() };
+                publishEncrypted(fresh.stuId, 'att', attPkt, false).catch(() => {});
               }
             } catch (_) {}
           }
@@ -24979,7 +25240,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           if (ws && wsOpen) return 'online_ws';
           return 'online_poll';
         }
-        if (roomCode && !skipRoomWs) {
+        if (SUBTLE && roomCode && !skipRoomWs) {
           if (mqWs && mqConnacked && mqWs.readyState === 1) return 'online_room';
           if (mqConnecting || mqWs || mqReconTimer) return 'connecting_room';
         }
@@ -25000,6 +25261,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       function cleanupMq() {
         mqConnacked = false;
         mqConnecting = false;
+        mqSubTopic = '';
+        mqActiveCrypto = null;
+        mqMyStuHash = '';
         if (mqPingTimer) { clearInterval(mqPingTimer); mqPingTimer = null; }
         if (mqReconTimer) { clearTimeout(mqReconTimer); mqReconTimer = null; }
         if (mqAckTimer) { clearTimeout(mqAckTimer); mqAckTimer = null; }
@@ -25012,54 +25276,145 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
       }
 
-      function handleMqPacket(pt, flags, body) {
+      async function handleMqPublish(topic, payloadStr) {
+        const ctx = mqActiveCrypto;
+        if (!ctx || !ctx.prefix || !topic.startsWith(ctx.prefix)) return;
+        const rest = topic.slice(ctx.prefix.length);
+        // Topic layout: s/<stuHash>/<leaf>
+        const m = rest.match(/^s\/([0-9a-f]{12,24})\/([a-z]+)$/i);
+        if (!m) return;
+        const topicStuHash = m[1];
+        const leaf = m[2];
+        if (role === 'student' && mqMyStuHash && topicStuHash !== mqMyStuHash) return;
+
+        const decrypted = await decryptPayload(topic, payloadStr, ctx);
+        if (!decrypted || typeof decrypted !== 'object') return;
+
+        let pkt = decrypted;
+        if (role === 'student') {
+          if (['thub', 'live', 'msg', 'note'].includes(leaf)) {
+            const verified = await verifyTeacherEnvelope(leaf, decrypted, ctx.roomCode);
+            if (!verified) return;
+            pkt = verified;
+          } else {
+            return;
+          }
+        } else if (role === 'teacher') {
+          if (['thub', 'live'].includes(leaf)) return;
+          if (pkt.sender === 'teacher') return;
+          const pktSid = pkt.stuId || (pkt.profile && pkt.profile.student_id) || '';
+          if (pktSid) {
+            const expectedHash = await getStuTopicHash(ctx.roomCode, pktSid);
+            if (expectedHash && expectedHash !== topicStuHash) return;
+          }
+        }
+
+        if (leaf === 'live') {
+          if (role === 'teacher') return;
+          if (pkt.state) {
+            onMessage({
+              type: 'focus',
+              state: pkt.state,
+              stuId: pkt.stuId,
+              sender: 'teacher',
+              force: false,
+              _mid: 'live_' + (pkt.updatedAt || pkt.ts || Date.now()),
+            }, 'mqtt');
+          }
+        } else if (leaf === 'thub') {
+          applyRemoteTeacherHub(pkt);
+        } else if (leaf === 'att' || leaf === 'shub') {
+          applyRemoteStudentHub(pkt);
+        } else if (leaf === 'note') {
+          if (pkt.sender === role) return;
+          if (pkt.note && pkt.itemKey) {
+            onCloudPull({
+              live: null,
+              note: pkt.note,
+              itemKey: pkt.itemKey,
+              stuId: pkt.stuId,
+              fromRoom: true,
+            });
+          }
+        } else if (leaf === 'msg') {
+          if (pkt.sender === role) return;
+          if (pkt._mid && !markSeen(pkt._mid)) return;
+          if (role === 'teacher' && (pkt.type === 'hello' || pkt.type === 'student_hello')) {
+            const targetSid = pkt.stuId || getStuId();
+            if (targetSid) {
+              seenStuHashes.set(targetSid, true);
+              const hp = buildTeacherHubPktForStudent(targetSid);
+              lastRetainedHub = hp;
+              publishEncrypted(targetSid, 'thub', hp, true).catch(() => {});
+              if (lastRetainedLive && lastRetainedLive.stuId === targetSid) {
+                publishEncrypted(targetSid, 'live', lastRetainedLive, true).catch(() => {});
+              }
+              if (lastRetainedNote && lastRetainedNote.stuId === targetSid) {
+                publishEncrypted(targetSid, 'note', lastRetainedNote, true).catch(() => {});
+              }
+            }
+          } else if (role === 'student' && (pkt.type === 'teacher_hello' || pkt.type === 'hello')) {
+            const sp = buildStudentHubPkt();
+            lastRetainedStuHub = sp;
+            publishEncrypted(sp.stuId, 'shub', sp, false).catch(() => {});
+          }
+          onMessage(pkt, 'mqtt');
+        }
+      }
+
+      function handleMqPacket(pt, flags, body, sockRef) {
+        if (mqWs !== sockRef) return;
         if (pt === 2) { // CONNACK
           const rc = body.length >= 2 ? body[1] : 1;
           if (rc === 0) {
             if (mqAckTimer) { clearTimeout(mqAckTimer); mqAckTimer = null; }
-            mqConnacked = true;
-            mqConnecting = false;
-            mqFailedCount = 0;
-            mqReconDelay = 1800;
-            const subTopic = 'myp5pro/v1/' + roomCode + '/#';
-            mqSubTopic = subTopic;
-            mqSendRaw(buildSubscribe(mqPktId++, subTopic));
-            if (mqPingTimer) clearInterval(mqPingTimer);
-            mqPingTimer = setInterval(() => {
-              if (mqWs && mqWs.readyState === 1 && mqConnacked) mqSendRaw(buildPing());
-            }, 22000);
-            if (role === 'teacher' && lastRetainedLive) {
-              try {
-                mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/live', JSON.stringify(lastRetainedLive), true));
-              } catch (_) {}
-            }
-            if (role === 'teacher') {
-              try {
-                const hubPkt = buildTeacherHubPkt();
-                lastRetainedHub = hubPkt;
-                const hubPl = JSON.stringify(hubPkt);
-                if (hubPl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/hub', hubPl, true));
-              } catch (_) {}
-            } else if (role === 'student') {
-              setTimeout(() => {
-                try {
-                  if (mqWs && mqWs.readyState === 1 && mqConnacked) {
+            (async () => {
+              const ctx = await getRoomCrypto(roomCode);
+              const myHash = role === 'student' ? await getStuTopicHash(roomCode, getStuId()) : '';
+              if (role === 'teacher') await ensureTeacherSigPair();
+              if (!ctx || mqWs !== sockRef || sockRef.readyState !== 1) {
+                if (mqWs === sockRef) { cleanupMq(); emitStatus(); }
+                return;
+              }
+              mqActiveCrypto = ctx;
+              mqMyStuHash = myHash;
+              mqConnacked = true;
+              mqConnecting = false;
+              mqFailedCount = 0;
+              mqReconDelay = 1800;
+              const subTopic = role === 'teacher'
+                ? (ctx.prefix + 's/#')
+                : (ctx.prefix + 's/' + myHash + '/#');
+              mqSubTopic = subTopic;
+              mqSendRaw(buildSubscribe(mqPktId++, subTopic));
+              if (mqPingTimer) clearInterval(mqPingTimer);
+              mqPingTimer = setInterval(() => {
+                if (mqWs && mqWs.readyState === 1 && mqConnacked) mqSendRaw(buildPing());
+              }, 22000);
+              if (role === 'teacher') {
+                const targets = getTeacherTargetStuIds();
+                targets.forEach((sid) => {
+                  const hubPkt = buildTeacherHubPktForStudent(sid);
+                  publishEncrypted(sid, 'thub', hubPkt, true).catch(() => {});
+                });
+                if (lastRetainedLive && lastRetainedLive.stuId) {
+                  publishEncrypted(lastRetainedLive.stuId, 'live', lastRetainedLive, true).catch(() => {});
+                }
+                if (lastRetainedNote && lastRetainedNote.stuId) {
+                  publishEncrypted(lastRetainedNote.stuId, 'note', lastRetainedNote, true).catch(() => {});
+                }
+              } else if (role === 'student') {
+                setTimeout(() => {
+                  if (mqWs === sockRef && sockRef.readyState === 1 && mqConnacked) {
                     const sPkt = buildStudentHubPkt();
                     lastRetainedStuHub = sPkt;
-                    const sPl = JSON.stringify(sPkt);
-                    if (sPl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/stu/' + sanitizeChan(sPkt.stuId), sPl, true));
+                    publishEncrypted(sPkt.stuId, 'shub', sPkt, false).catch(() => {});
                   }
-                } catch (_) {}
-              }, 120);
-            }
-            if (lastRetainedNote) {
-              try {
-                const payload = JSON.stringify(lastRetainedNote);
-                if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/note', payload, true));
-              } catch (_) {}
-            }
-            emitStatus();
-            try { onRoomConnect(roomCode); } catch (_) {}
+                }, 120);
+              }
+              emitStatus();
+              try { onRoomConnect(roomCode); } catch (_) {}
+            })();
           } else {
             cleanupMq();
             emitStatus();
@@ -25077,64 +25432,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           if (off > body.length) return;
           const payloadStr = utf8Dec(body.subarray(off));
           if (!payloadStr) return;
-          let pkt = null;
-          try { pkt = JSON.parse(payloadStr); } catch (_) { return; }
-          if (!pkt) return;
-          const pfx = 'myp5pro/v1/' + roomCode + '/';
-          if (!topic.startsWith(pfx)) return;
-          const leaf = topic.slice(pfx.length);
-          if (leaf === 'live') {
-            if (role === 'teacher') return;
-            if (pkt.state) {
-              onMessage({
-                type: 'focus',
-                state: pkt.state,
-                stuId: pkt.stuId,
-                sender: 'teacher',
-                force: false,
-                _fromRetained: true,
-                _mid: 'ret_live_' + (pkt.updatedAt || Date.now()),
-              }, 'mqtt');
-            }
-          } else if (leaf === 'hub') {
-            applyRemoteTeacherHub(pkt);
-          } else if (leaf === 'att' || leaf.startsWith('stu/')) {
-            applyRemoteStudentHub(pkt);
-          } else if (leaf === 'note') {
-            if (pkt.sender === role) return;
-            if (pkt.note && pkt.itemKey) {
-              onCloudPull({
-                live: null,
-                note: pkt.note,
-                itemKey: pkt.itemKey,
-                stuId: pkt.stuId,
-                fromRoom: true,
-              });
-            }
-          } else if (leaf === 'msg') {
-            if (pkt.sender === role) return;
-            if (pkt._mid && !markSeen(pkt._mid)) return;
-            if (role === 'teacher' && (pkt.type === 'hello' || pkt.type === 'student_hello')) {
-              try {
-                const hp = buildTeacherHubPkt();
-                lastRetainedHub = hp;
-                const hpl = JSON.stringify(hp);
-                if (hpl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/hub', hpl, true));
-              } catch (_) {}
-            } else if (role === 'student' && (pkt.type === 'teacher_hello' || pkt.type === 'hello')) {
-              try {
-                const sp = buildStudentHubPkt();
-                lastRetainedStuHub = sp;
-                const spl = JSON.stringify(sp);
-                if (spl.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/stu/' + sanitizeChan(sp.stuId), spl, true));
-              } catch (_) {}
-            }
-            onMessage(pkt, 'mqtt');
-          }
+          handleMqPublish(topic, payloadStr).catch(() => {});
         }
       }
 
-      function feedMqBytes(chunk) {
+      function feedMqBytes(chunk, sockRef) {
         mqRxBuf = appendBytes(mqRxBuf, chunk);
         while (mqRxBuf.length >= 2) {
           const byte0 = mqRxBuf[0];
@@ -25158,18 +25460,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           if (mqRxBuf.length < totalLen) break;
           const body = mqRxBuf.subarray(idx, totalLen);
           mqRxBuf = mqRxBuf.subarray(totalLen);
-          try { handleMqPacket(pt, flags, body); } catch (_) {}
+          try { handleMqPacket(pt, flags, body, sockRef); } catch (_) {}
         }
       }
 
       function connectMq() {
         const cfg = getCloudCfg();
-        if (skipRoomWs || !roomCode || (cfg.url && cfg.anonKey) || typeof WebSocket === 'undefined') {
+        if (!SUBTLE || skipRoomWs || !roomCode || (cfg.url && cfg.anonKey) || typeof WebSocket === 'undefined') {
           cleanupMq();
           emitStatus();
           return;
         }
-        if (mqWs && (mqWs.readyState === 0 || mqWs.readyState === 1) && mqSubTopic === ('myp5pro/v1/' + roomCode + '/#')) {
+        if (mqWs && (mqWs.readyState === 0 || mqWs.readyState === 1) && mqActiveCrypto && mqActiveCrypto.roomCode === roomCode) {
           return;
         }
         cleanupMq();
@@ -25199,10 +25501,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         sock.onmessage = (ev) => {
           if (mqWs !== sock) return;
           if (ev.data instanceof ArrayBuffer) {
-            feedMqBytes(new Uint8Array(ev.data));
+            feedMqBytes(new Uint8Array(ev.data), sock);
           } else if (typeof Blob !== 'undefined' && ev.data instanceof Blob) {
             ev.data.arrayBuffer().then((buf) => {
-              if (mqWs === sock) feedMqBytes(new Uint8Array(buf));
+              if (mqWs === sock) feedMqBytes(new Uint8Array(buf), sock);
             }).catch(() => {});
           }
         };
@@ -25219,7 +25521,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           }
           emitStatus();
           const c = getCloudCfg();
-          if (!skipRoomWs && roomCode && !(c.url && c.anonKey)) {
+          if (SUBTLE && !skipRoomWs && roomCode && !(c.url && c.anonKey)) {
             if (mqReconTimer) clearTimeout(mqReconTimer);
             mqReconTimer = setTimeout(() => { connectMq(); }, mqReconDelay);
             mqReconDelay = Math.min(20000, Math.round(mqReconDelay * 1.6));
@@ -25368,10 +25670,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             } else if (full.type === 'stroke_start' || full.type === 'board_sync') {
               flushPendingStrokePts();
             }
-            try {
-              const payload = JSON.stringify(full);
-              if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/msg', payload, false));
-            } catch (_) {}
+            publishEncrypted(stuId, 'msg', full, role === 'teacher').catch(() => {});
           }
         }
         return full;
@@ -25395,17 +25694,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
       function pushLive(stuId, liveState) {
         if (!stuId || !liveState) return;
-        const pkt = { stuId, state: liveState, updatedAt: liveState.updatedAt || Date.now(), sender: role };
+        const pkt = { stuId, state: liveState, updatedAt: liveState.updatedAt || Date.now(), ts: Date.now(), sender: role };
         lastRetainedLive = pkt;
         if (roomCode && !skipRoomWs && role === 'teacher') {
           if (mqLiveDebounce) clearTimeout(mqLiveDebounce);
           mqLiveDebounce = setTimeout(() => {
             mqLiveDebounce = null;
             if (mqWs && mqConnacked && mqWs.readyState === 1 && lastRetainedLive) {
-              try {
-                const payload = JSON.stringify(lastRetainedLive);
-                if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/live', payload, true));
-              } catch (_) {}
+              publishEncrypted(lastRetainedLive.stuId, 'live', lastRetainedLive, true).catch(() => {});
             }
           }, 150);
         }
@@ -25428,7 +25724,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
       function pushNote(stuId, itemKey, noteObj) {
         if (!stuId || !itemKey || !noteObj) return;
-        const nPkt = { stuId, itemKey, note: noteObj, updatedAt: noteObj.updatedAt || Date.now(), sender: role };
+        const nPkt = { stuId, itemKey, note: noteObj, updatedAt: noteObj.updatedAt || Date.now(), ts: Date.now(), sender: role };
         lastRetainedNote = nPkt;
         const dk = stuId + '|' + itemKey;
         if (roomCode && !skipRoomWs) {
@@ -25436,10 +25732,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           mqNoteDebounces[dk] = setTimeout(() => {
             delete mqNoteDebounces[dk];
             if (mqWs && mqConnacked && mqWs.readyState === 1) {
-              try {
-                const payload = JSON.stringify(nPkt);
-                if (payload.length < 55000) mqSendRaw(buildPublish('myp5pro/v1/' + roomCode + '/note', payload, true));
-              } catch (_) {}
+              publishEncrypted(nPkt.stuId, 'note', nPkt, role === 'teacher').catch(() => {});
             }
           }, 400);
         }
@@ -25523,17 +25816,32 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
       function switchStudent(newStuId) {
         const nextSan = sanitizeChan(newStuId);
-        if (nextSan !== curStuId) {
+        const stuChanged = (nextSan !== curStuId);
+        if (stuChanged) {
           curStuId = nextSan;
           cleanupWs();
           connectWs();
         }
+        if (role === 'student' && !skipRoomWs && roomCode && mqWs && mqConnacked && mqWs.readyState === 1 && mqActiveCrypto) {
+          (async () => {
+            const nextHash = await getStuTopicHash(mqActiveCrypto.roomCode, curStuId);
+            if (!nextHash || nextHash === mqMyStuHash || !mqWs || !mqConnacked) return;
+            if (mqSubTopic) mqSendRaw(buildUnsubscribe(mqPktId++, mqSubTopic));
+            mqMyStuHash = nextHash;
+            mqSubTopic = mqActiveCrypto.prefix + 's/' + nextHash + '/#';
+            mqSendRaw(buildSubscribe(mqPktId++, mqSubTopic));
+            const sPkt = buildStudentHubPkt(curStuId);
+            lastRetainedStuHub = sPkt;
+            publishEncrypted(sPkt.stuId, 'shub', sPkt, false).catch(() => {});
+          })().catch(() => {});
+        }
       }
 
-      function setRoom(nextCode) {
+      function setRoom(nextCode, optTk) {
         const clean = sanitizeRoom(nextCode);
         if (!clean) return '';
         roomCode = clean;
+        if (optTk) pinTeacherTk(clean, optTk);
         if (!skipRoomWs) {
           try { localStorage.setItem(PRO_ROOM_KEY, clean); } catch (_) {}
         }
@@ -25567,6 +25875,21 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (bc) { try { bc.close(); } catch (_) {} bc = null; }
       }
 
+      if (typeof window !== 'undefined') {
+        window.__PRO_SYNC_V2_TEST = {
+          getTopicPrefix: () => getRoomCrypto(roomCode).then((c) => (c ? c.prefix : '')),
+          getStuTopic: (sid) => Promise.all([getRoomCrypto(roomCode), getStuTopicHash(roomCode, sid)]).then(([c, h]) => (c && h ? c.prefix + 's/' + h + '/' : '')),
+          encryptPayload: (topic, obj) => encryptPayload(topic, obj),
+          decryptPayload: (topic, wire) => decryptPayload(topic, wire),
+          signTeacherPacket: (leaf, pkt) => signTeacherPacket(leaf, pkt),
+          verifyTeacherEnvelope: (leaf, env, r) => verifyTeacherEnvelope(leaf, env, r || roomCode),
+          buildTeacherHubPktForStudent,
+          getTeacherKeyTag: () => cachedTeacherKeyTag,
+          getPinnedTk: (r) => getPinnedTeacherTk(r || roomCode),
+          pinTeacherTk: (r, tk) => pinTeacherTk(r || roomCode, tk),
+        };
+      }
+
       attachTrackHook();
       connectWs();
 
@@ -25583,6 +25906,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         getTransportMode,
         getCloudCfg,
         getRoom: () => roomCode,
+        getTeacherKeyTag: () => cachedTeacherKeyTag,
         setRoom,
         regenerateRoom,
         getBrokerIdx: () => brokerIdx,
@@ -26087,8 +26411,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       modal.innerHTML = `
         <div class="spro-rm-card">
           <h3>🔗 Vào phòng Live của Thầy</h3>
-          <p>Nhập mã phòng hiển thị trên góc trên màn hình Giáo viên (ví dụ: <b>M5-AB12CD</b>).</p>
-          <input type="text" class="spro-rm-inp" id="spro-rm-inp" value="${escH(curRoom)}" placeholder="M5-XXXXXX" maxlength="24" autocomplete="off">
+          <p>Nhập mã phòng hiển thị trên góc trên màn hình Giáo viên (ví dụ: <b>M5-XXXXX-XXXXX</b>).</p>
+          <input type="text" class="spro-rm-inp" id="spro-rm-inp" value="${escH(curRoom)}" placeholder="M5-XXXXX-XXXXX" maxlength="24" autocomplete="off">
           <div id="spro-rm-err" style="font-size:12px;color:#dc2626;min-height:16px;margin:-6px 0 8px"></div>
           <div class="spro-rm-acts">
             <button type="button" class="spro-pill" id="spro-rm-cancel">Đóng</button>
