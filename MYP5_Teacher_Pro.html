@@ -5577,6 +5577,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .st-rsn-tag.is-review { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
     .st-rsn-tag.is-hint { background: #fefce8; border-color: #fde047; color: #854d0e; }
     .st-rsn-tag.is-new { background: #f0fdf4; border-color: #86efac; color: #15803d; }
+    .st-rsn-tag.is-cont { background: #eef2ff; border-color: #a5b4fc; color: #3730a3; }
     .st-elo-pill {
       display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 8px;
       font: 700 11px/1.2 var(--font, system-ui, sans-serif); border: 1px solid #e2e8f0; background: #f8fafc; color: #334155;
@@ -21294,6 +21295,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const noteTxt = (plan && plan.note) || '';
       const adpMod = window.MYP5_ADAPTIVE || null;
       const gMap = (adpMod && adpMod.SESSION_GOALS) || {
+        continue_prev: { id: 'continue_prev', icon: '➡️', label: 'Tiếp buổi trước', hint: 'Chốt câu còn dở buổi trước rồi nối đúng mạch' },
         balanced: { id: 'balanced', icon: '⚖️', label: 'Cân bằng', hint: '15% ôn · 35% chữa/nền · 50% mới' },
         remedial: { id: 'remedial', icon: '🧱', label: 'Chữa hổng nền', hint: '75% chữa nền yếu & lỗi sai' },
         new_topic: { id: 'new_topic', icon: '🚀', label: 'Học bài mới', hint: '75% tiến độ bài mới' },
@@ -30232,6 +30234,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             secs: [],
             missedRefs: [],
             hintAssistedRefs: [],
+            retryOkRefs: [],
             cleanRefs: [],
             errorHints: {},
           };
@@ -30246,18 +30249,22 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const actual = (ev.ok && !ev.usedAnswer) ? 1 : 0;
         const cleanSolve = ev.ok && ev.firstTry && !ev.usedHint && !ev.usedAnswer;
 
-        if (cleanSolve) {
-          sk.cleanCnt++;
-          sk.streak++;
-          if (ev.ref && !sk.cleanRefs.includes(ev.ref)) sk.cleanRefs.push(ev.ref);
+        if (ev.ok && !ev.usedAnswer) {
           sk.missedRefs = sk.missedRefs.filter((r) => r !== ev.ref);
-        } else {
-          if (!ev.ok || ev.usedAnswer) {
-            sk.streak = 0;
-            if (ev.ref && !sk.missedRefs.includes(ev.ref)) sk.missedRefs.push(ev.ref);
-            if (ev.errorTag && ev.ref) sk.errorHints[ev.ref] = String(ev.errorTag).slice(0, 60);
+          if (cleanSolve) {
+            sk.cleanCnt++;
+            sk.streak++;
+            if (ev.ref && !sk.cleanRefs.includes(ev.ref)) sk.cleanRefs.push(ev.ref);
+            sk.retryOkRefs = sk.retryOkRefs.filter((r) => r !== ev.ref);
+          } else {
+            if (ev.ref && !sk.retryOkRefs.includes(ev.ref)) sk.retryOkRefs.push(ev.ref);
+            if (ev.usedHint && ev.ref && !sk.hintAssistedRefs.includes(ev.ref)) sk.hintAssistedRefs.push(ev.ref);
           }
-          if ((ev.usedHint || ev.usedAnswer) && ev.ref && !sk.hintAssistedRefs.includes(ev.ref)) {
+        } else {
+          sk.streak = 0;
+          if (ev.ref && !sk.missedRefs.includes(ev.ref)) sk.missedRefs.push(ev.ref);
+          if (ev.errorTag && ev.ref) sk.errorHints[ev.ref] = String(ev.errorTag).slice(0, 60);
+          if (ev.usedAnswer && ev.ref && !sk.hintAssistedRefs.includes(ev.ref)) {
             sk.hintAssistedRefs.push(ev.ref);
           }
         }
@@ -30370,10 +30377,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     }
 
     const SESSION_GOALS = {
-      balanced:  { id: 'balanced',  icon: '⚖️', label: 'Cân bằng',      revPct: 0.15, fixPct: 0.35, newPct: 0.50, hint: '15% ôn đến hạn · 35% chữa nền/sai · 50% bài mới' },
-      remedial:  { id: 'remedial',  icon: '🧱', label: 'Chữa hổng nền', revPct: 0.15, fixPct: 0.75, newPct: 0.10, hint: 'Ưu tiên 75% chữa nền yếu & lỗi BTVN trước khi đi tiếp' },
-      new_topic: { id: 'new_topic', icon: '🚀', label: 'Học bài mới',   revPct: 0.10, fixPct: 0.15, newPct: 0.75, hint: 'Ưu tiên 75% tiến độ bài mới, mỗi dạng 1–2 câu đại diện' },
-      exam_prep: { id: 'exam_prep', icon: '🎯', label: 'Ôn kiểm tra',   revPct: 0.35, fixPct: 0.30, newPct: 0.35, hint: 'Tổng hợp dạng đến hạn + lỗi hay sai + tăng câu Vừa/Khó' },
+      continue_prev: { id: 'continue_prev', icon: '➡️', label: 'Tiếp buổi trước', revPct: 0.0,  fixPct: 0.35, newPct: 0.65, hint: 'Chốt câu còn dở buổi trước rồi nối đúng mạch dạng kế tiếp (không nhảy chương)' },
+      balanced:      { id: 'balanced',      icon: '⚖️', label: 'Cân bằng',        revPct: 0.15, fixPct: 0.35, newPct: 0.50, hint: '15% ôn đến hạn · 35% chữa nền/sai · 50% bài mới' },
+      remedial:      { id: 'remedial',      icon: '🧱', label: 'Chữa hổng nền',   revPct: 0.15, fixPct: 0.75, newPct: 0.10, hint: 'Ưu tiên 75% chữa nền yếu & lỗi BTVN trước khi đi tiếp' },
+      new_topic:     { id: 'new_topic',     icon: '🚀', label: 'Học bài mới',     revPct: 0.10, fixPct: 0.15, newPct: 0.75, hint: 'Ưu tiên 75% tiến độ bài mới, mỗi dạng 1–2 câu đại diện' },
+      exam_prep:     { id: 'exam_prep',     icon: '🎯', label: 'Ôn kiểm tra',     revPct: 0.35, fixPct: 0.30, newPct: 0.35, hint: 'Tổng hợp dạng đến hạn + lỗi hay sai + tăng câu Vừa/Khó' },
     };
     const GRADE_PROFILES = {
       5: { grade: 5, label: 'Grade 5 · Vững nền',  diffOrder: ['Easy', 'Medium', 'Hard'],   targetMix: { Easy: 0.55, Medium: 0.35, Hard: 0.10 }, hint: 'Ưu tiên chắc nền (55% Dễ · 35% Vừa · 10% Khó)' },
@@ -30459,20 +30467,29 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         Hard: Math.max(0.05, Math.min(0.65, gp.targetMix.Hard + (goalMode === 'exam_prep' ? 0.15 : (goalMode === 'remedial' ? -0.08 : 0)))),
       };
 
-      // 1. Determine Primary Active Chapter (most recent attempt vs prevSession -> existing plan -> active UI -> C20)
+      // 1. Determine Primary Active Chapter
+      const pvObj = (dr && dr.prevSession) ? dr.prevSession : null;
+      const pvQRefsRaw = (pvObj && Array.isArray(pvObj.questions))
+        ? pvObj.questions.map((x) => (x && x.qRef) || '').filter(Boolean)
+        : [];
       let primaryTid = (opts.primaryTid && topicsMap[opts.primaryTid]) ? opts.primaryTid : '';
+      if (!primaryTid && goalMode === 'continue_prev' && pvQRefsRaw.length) {
+        const lastPvQ = qByRef[pvQRefsRaw[pvQRefsRaw.length - 1]];
+        if (lastPvQ && lastPvQ._topic && topicsMap[lastPvQ._topic]) primaryTid = lastPvQ._topic;
+      }
       const sortedTp = Object.values(m.byTopic).sort((a, b) => (b.lastTs || 0) - (a.lastTs || 0));
       let prevTid = '';
       let prevTs = 0;
-      if (dr && dr.prevSession && Array.isArray(dr.prevSession.skillBadges) && dr.prevSession.skillBadges.length) {
-        const b = String(dr.prevSession.skillBadges[0] || '');
+      if (pvObj && Array.isArray(pvObj.skillBadges) && pvObj.skillBadges.length) {
+        const b = String(pvObj.skillBadges[0] || '');
         const match = b.match(/^(C\d{2})|(\d{1,2})[A-Z]/);
         const guess = match ? (match[1] || ('C' + String(match[2]).padStart(2, '0'))) : '';
         if (guess && topicsMap[guess]) {
           prevTid = guess;
-          prevTs = dr.prevSession.date ? (Date.parse(dr.prevSession.date + 'T23:59:59Z') || 0) : 0;
+          prevTs = pvObj.date ? (Date.parse(pvObj.date + 'T23:59:59Z') || 0) : 0;
         }
       }
+      if (!primaryTid && goalMode === 'continue_prev' && prevTid) primaryTid = prevTid;
       if (!primaryTid && sortedTp[0] && topicsMap[sortedTp[0].tid]) {
         primaryTid = (prevTid && prevTs > (sortedTp[0].lastTs || 0)) ? prevTid : sortedTp[0].tid;
       }
@@ -30484,34 +30501,34 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (!primaryTid && topicsMap.C20) primaryTid = 'C20';
       if (!primaryTid) primaryTid = Object.keys(topicsMap)[0] || 'C12';
 
-      // 2. Find weak prerequisite chapter linked to primaryTid
+      // 2. Find weak prerequisite chapter linked to primaryTid (disabled in continue_prev to stay in chapter)
       let prereqTarget = null;
       const prereqThresh = goalMode === 'remedial' ? 1000 : 960;
-      (CHAPTER_PREREQS[primaryTid] || []).forEach((pt) => {
-        if (prereqTarget || !topicsMap[pt]) return;
-        const tpM = m.byTopic[pt];
-        if (tpM && (tpM.avgRating < prereqThresh || tpM.missedCount > 0)) {
-          prereqTarget = { tid: pt, scode: '', why: 'Nền cho ' + primaryTid };
-        }
-      });
-      // Check skill-level prereqs for active primary skills too
-      Object.values(m.bySkill).forEach((sk) => {
-        if (sk.tid !== primaryTid || (sk.band !== 'weak' && !(goalMode === 'remedial' && sk.rating < 990))) return;
-        getPrereqsFor(sk.tid, sk.scode).forEach((pr) => {
-          const pSk = pr.scode ? m.bySkill[pr.tid + ':' + pr.scode] : null;
-          if (pSk && (pSk.rating < prereqThresh || pSk.missedRefs.length > 0)) {
-            if (!prereqTarget || pr.tid === prereqTarget.tid) {
-              prereqTarget = { tid: pr.tid, scode: pr.scode, why: 'Nền cho ' + sk.secL };
-            }
+      if (goalMode !== 'continue_prev') {
+        (CHAPTER_PREREQS[primaryTid] || []).forEach((pt) => {
+          if (prereqTarget || !topicsMap[pt]) return;
+          const tpM = m.byTopic[pt];
+          if (tpM && (tpM.avgRating < prereqThresh || tpM.missedCount > 0)) {
+            prereqTarget = { tid: pt, scode: '', why: 'Nền cho ' + primaryTid };
           }
         });
-      });
-      // In remedial mode, if primary chapter has misses and a curriculum prereq wasn't flagged yet, seed top prereq chapter
-      if (!prereqTarget && goalMode === 'remedial' && (CHAPTER_PREREQS[primaryTid] || []).length) {
-        const tpPrim = m.byTopic[primaryTid];
-        if (!tpPrim || tpPrim.avgRating < 1020 || tpPrim.missedCount > 0) {
-          const pt0 = (CHAPTER_PREREQS[primaryTid] || []).find((pt) => topicsMap[pt]);
-          if (pt0) prereqTarget = { tid: pt0, scode: '', why: 'Nền cho ' + primaryTid };
+        Object.values(m.bySkill).forEach((sk) => {
+          if (sk.tid !== primaryTid || (sk.band !== 'weak' && !(goalMode === 'remedial' && sk.rating < 990))) return;
+          getPrereqsFor(sk.tid, sk.scode).forEach((pr) => {
+            const pSk = pr.scode ? m.bySkill[pr.tid + ':' + pr.scode] : null;
+            if (pSk && (pSk.rating < prereqThresh || pSk.missedRefs.length > 0)) {
+              if (!prereqTarget || pr.tid === prereqTarget.tid) {
+                prereqTarget = { tid: pr.tid, scode: pr.scode, why: 'Nền cho ' + sk.secL };
+              }
+            }
+          });
+        });
+        if (!prereqTarget && goalMode === 'remedial' && (CHAPTER_PREREQS[primaryTid] || []).length) {
+          const tpPrim = m.byTopic[primaryTid];
+          if (!tpPrim || tpPrim.avgRating < 1020 || tpPrim.missedCount > 0) {
+            const pt0 = (CHAPTER_PREREQS[primaryTid] || []).find((pt) => topicsMap[pt]);
+            if (pt0) prereqTarget = { tid: pt0, scode: '', why: 'Nền cho ' + primaryTid };
+          }
         }
       }
 
@@ -30555,8 +30572,101 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         return true;
       };
 
+      // Special Mode: ➡️ Tiếp buổi trước (strictly continue worked syllabus inside primaryTid)
+      const bookRankMapEarly = window.__MYP5_BOOK_RANK_MAP;
+      if (goalMode === 'continue_prev') {
+        const primQsRaw = getTopicQList(primaryTid, topicsMap).filter((q) => q && q._ref);
+        const tdPrimC = topicsMap[primaryTid] || {};
+        const skOrderMap = {};
+        let skSeq = 0;
+        (tdPrimC.lessons || []).forEach((ls) => {
+          (ls.types || []).forEach((sc) => { if (skOrderMap[sc] == null) skOrderMap[sc] = skSeq++; });
+        });
+        Object.keys(tdPrimC.types || {}).forEach((sc) => { if (skOrderMap[sc] == null) skOrderMap[sc] = skSeq++; });
+
+        const orderedQs = primQsRaw.slice().sort((a, b) => {
+          if (bookRankMapEarly && bookRankMapEarly.has(a._ref) && bookRankMapEarly.has(b._ref)) {
+            return bookRankMapEarly.get(a._ref) - bookRankMapEarly.get(b._ref);
+          }
+          const sa = skOrderMap[a.ty] ?? 999;
+          const sb = skOrderMap[b.ty] ?? 999;
+          if (sa !== sb) return sa - sb;
+          if ((a.ci || 0) !== (b.ci || 0)) return (a.ci || 0) - (b.ci || 0);
+          return String(a._partLbl || a.qid || '').localeCompare(String(b._partLbl || b.qid || ''), undefined, { numeric: true });
+        });
+
+        const patterns = [];
+        const patMap = new Map();
+        orderedQs.forEach((q) => {
+          const pk = q.ty + '::' + (q.pt || ('c' + (q.ci || 0)));
+          if (!patMap.has(pk)) {
+            const entry = { patKey: pk, ty: q.ty, secL: sectionTagOf(primaryTid, q.ty, topicsMap), qs: [] };
+            patMap.set(pk, entry);
+            patterns.push(entry);
+          }
+          patMap.get(pk).qs.push(q);
+        });
+
+        const pvSet = new Set(pvQRefsRaw);
+        const retrySet = new Set();
+        const redMissSet = new Set();
+        Object.values(m.bySkill).forEach((sk) => {
+          if (sk.tid !== primaryTid) return;
+          (sk.retryOkRefs || []).forEach((r) => retrySet.add(r));
+          (sk.missedRefs || []).forEach((r) => { if (!retrySet.has(r) && !cleanSolvedSet.has(r)) redMissSet.add(r); });
+        });
+        if (dr && Array.isArray(dr.homeworks)) {
+          dr.homeworks.forEach((h) => {
+            ((h && h.prog && h.prog.items) || []).forEach((it) => {
+              if (it && it.status === 'red' && it.ref && !retrySet.has(it.ref) && !cleanSolvedSet.has(it.ref)) {
+                redMissSet.add(it.ref);
+              }
+            });
+          });
+        }
+
+        const workedPatIdxs = [];
+        patterns.forEach((pat, idx) => {
+          const hasPv = pat.qs.some((q) => pvSet.has(q._ref) || pvSet.has(primaryTid + ':' + q.n) || pvSet.has(primaryTid + ':' + q.qid));
+          if (hasPv) workedPatIdxs.push(idx);
+        });
+        const lastWorkedIdx = workedPatIdxs.length ? Math.max(...workedPatIdxs) : -1;
+
+        workedPatIdxs.forEach((idx) => {
+          patterns[idx].qs.forEach((q) => {
+            if (redMissSet.has(q._ref) && usedMin <= fixBudget && fixItemsAdded < 3) {
+              tryAdd(q._ref, 'fix', 'Chữa dở buổi trước', 'Chữa lỗi chưa đạt từ buổi trước (' + patterns[idx].secL + ')', true, fixBudget + 2);
+            }
+          });
+        });
+        if (lastWorkedIdx >= 0 && fixItemsAdded < 2) {
+          const lastPat = patterns[lastWorkedIdx];
+          const todoInLast = pickByGradeMix(lastPat.qs, targetMix, diffCounts, 'continue_prev', m.bySkill[primaryTid + ':' + lastPat.ty], gradeKey, cleanSolvedSet, picked);
+          if (todoInLast && todoInLast._ref && !redMissSet.has(todoInLast._ref)) {
+            tryAdd(todoInLast._ref, 'cont', 'Nốt dạng buổi trước', 'Làm tiếp câu còn dở ở ' + lastPat.secL, false, fixBudget + 2);
+          }
+        }
+
+        const nextPats = lastWorkedIdx >= 0 ? patterns.slice(lastWorkedIdx + 1) : patterns.slice();
+        nextPats.forEach((pat) => {
+          const cand = pickByGradeMix(pat.qs, targetMix, diffCounts, 'balanced', m.bySkill[primaryTid + ':' + pat.ty], gradeKey, cleanSolvedSet, picked);
+          if (cand && cand._ref) {
+            tryAdd(cand._ref, 'cont', 'Tiếp buổi trước', 'Nối tiếp ngay sau buổi trước (' + pat.secL + ')', false, goalMin);
+          }
+        });
+        if (picked.length < 6 && usedMin + 2 <= goalMin) {
+          nextPats.slice(0, 3).forEach((pat) => {
+            if (picked.length >= 6) return;
+            const cand = pickByGradeMix(pat.qs, targetMix, diffCounts, 'balanced', m.bySkill[primaryTid + ':' + pat.ty], gradeKey, cleanSolvedSet, picked);
+            if (cand && cand._ref) {
+              tryAdd(cand._ref, 'cont', 'Tiếp buổi trước', 'Củng cố thêm mạch kế tiếp (' + pat.secL + ')', true, goalMin);
+            }
+          });
+        }
+      }
+
       // A. Weak Prerequisite Skills FIRST (inside fixBudget)
-      if (prereqTarget && goalMode !== 'new_topic') {
+      if (goalMode !== 'continue_prev' && prereqTarget && goalMode !== 'new_topic') {
         const ptQs = getTopicQList(prereqTarget.tid, topicsMap);
         const pSk = prereqTarget.scode ? m.bySkill[prereqTarget.tid + ':' + prereqTarget.scode] : null;
         if (pSk && pSk.missedRefs.length) {
@@ -30574,6 +30684,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
 
       // B. Unresolved Misses / Weak Skills in Allowed Chapters (up to revBudget + fixBudget)
+      if (goalMode !== 'continue_prev') {
       const fixCeiling = goalMode === 'new_topic' ? Math.max(6, fixBudget) : (revBudget + fixBudget);
       if (dr && Array.isArray(dr.homeworks)) {
         dr.homeworks.forEach((h) => {
@@ -30680,6 +30791,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           }
         });
       }
+      } // end if (goalMode !== 'continue_prev')
 
       // E. Enforce Prereq-First Textbook Order: weak prerequisite chapter BEFORE primary chapter, then section order
       const chapRank = (tid) => {
@@ -30706,12 +30818,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const revCnt = picked.filter((r) => qReasons[r] && qReasons[r].kind === 'review').length;
       const fixCnt = picked.filter((r) => qReasons[r] && (qReasons[r].kind === 'fix' || qReasons[r].kind === 'prereq')).length;
       const newCnt = Math.max(0, picked.length - revCnt - fixCnt);
-      const baseNote = prereqTarget && chapsUsed.includes(prereqTarget.tid)
-        ? `Chữa nền ${prereqTarget.tid} → Luyện ${primaryTid} (${tag0}) · ${picked.length} câu (~${Math.round(usedMin)}p/${goalMin}p)`
-        : `Luyện tập ${tag0}${cleanNm0 ? ' · ' + cleanNm0 : ''} (${picked.length} câu · ~${Math.round(usedMin)}p/${goalMin}p)`;
-      const note = goalMode !== 'balanced'
-        ? `${goalCfg.icon} ${goalCfg.label} (Grade ${targetGrade}) · ${baseNote}`
-        : baseNote;
+      let pvDmNice = '';
+      if (pvObj && pvObj.date && String(pvObj.date).includes('-')) {
+        const dp = String(pvObj.date).split('-');
+        if (dp.length === 3) pvDmNice = dp[2] + '/' + dp[1];
+      }
+      const note = (goalMode === 'continue_prev')
+        ? `Tiếp mạch ${pvDmNice ? 'buổi ' + pvDmNice + ' · ' : ''}${tag0}${cleanNm0 ? ' · ' + cleanNm0 : ''} (${picked.length} câu · ~${Math.round(usedMin)}p/${goalMin}p)`
+        : ((prereqTarget && chapsUsed.includes(prereqTarget.tid))
+            ? `Chữa nền ${prereqTarget.tid} → Luyện ${primaryTid} (${tag0}) · ${picked.length} câu (~${Math.round(usedMin)}p/${goalMin}p)`
+            : `Luyện tập ${tag0}${cleanNm0 ? ' · ' + cleanNm0 : ''} (${picked.length} câu · ~${Math.round(usedMin)}p/${goalMin}p)`);
 
       return {
         q_refs: picked,
