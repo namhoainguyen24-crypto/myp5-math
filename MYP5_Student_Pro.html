@@ -7406,6 +7406,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       .replace(/\s+/g, '')
       .toLowerCase();
     s = addImplicitSqrtMul(s);
+    s = s.replace(/(?<!\.)\.$/, '');
     return s;
   }
 
@@ -8208,7 +8209,20 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         return '';
       };
 
-      const smartSame = (a, b, tol) => {
+      const isPlainDecimalStr = (str) => {
+        const t = String(str || '').trim().replace(/^[a-z](?:_[a-z0-9]+)?\s*=\s*/i, '').trim();
+        return /^[+-]?(?:\d+\.\d+|\.\d+)$/.test(t);
+      };
+      const isSymbolicExactKey = (str) => /[\/]|\\(?:d|t)?frac|\\sqrt|√|\\pi|\bpi\b|\^/i.test(String(str || ''));
+      const sigFigsOfDecimal = (str) => {
+        const t = String(str || '').trim().replace(/^[a-z](?:_[a-z0-9]+)?\s*=\s*/i, '').replace(/^[+-]/, '').trim();
+        const m = t.match(/^(?:0+\.?0*([1-9]\d*)|([1-9][\d.]*\d))$/);
+        if (!m) return 0;
+        const body = m[1] || m[2].replace(/\./g, '');
+        return body.length;
+      };
+
+      const smartSame = (a, b, tol, uRaw, kRaw) => {
         if (isNaN(a) || isNaN(b)) return false;
         if (tol != null) {
           const effTol = b === 0 ? Math.min(tol, 1e-4) : (Math.abs(b) < 0.05 ? Math.min(tol, Math.abs(b) * 0.025) : tol);
@@ -8218,8 +8232,28 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (a === 0) return false;
         const diff = Math.abs(a - b);
         if (Number.isInteger(b) && Math.abs(b) >= 10000) return diff <= 1e-6;
-        if (Math.abs(b) < 0.01) return diff <= Math.abs(b) * 0.005;
-        return same(a, b) && diff <= Math.max(1e-4, Math.abs(b) * 0.005);
+        if (Math.abs(b) < 0.01) {
+          if (diff <= Math.abs(b) * 0.005) return true;
+        } else if (same(a, b) && diff <= Math.max(1e-4, Math.abs(b) * 0.005)) {
+          return true;
+        }
+        const eps = 1e-12 * Math.max(1, Math.abs(b));
+        // Accept standard IB 3–6 significant-figure rounded decimals when the key is an exact fraction/radical/pi expression
+        if (!Number.isInteger(b) && Math.sign(a) === Math.sign(b) && isPlainDecimalStr(uRaw) && isSymbolicExactKey(kRaw)) {
+          if (Math.abs(b - Number(b.toPrecision(3))) > eps) {
+            for (const p of [3, 4, 5, 6]) {
+              if (Math.abs(a - Number(b.toPrecision(p))) <= eps) return true;
+            }
+          }
+        }
+        // Symmetric: accept exact symbolic/fraction answer when key is a 3–6 s.f. rounded decimal (e.g. 172/417 for 0.412)
+        if (!Number.isInteger(a) && Math.sign(a) === Math.sign(b) && isSymbolicExactKey(uRaw) && isPlainDecimalStr(kRaw)) {
+          const p = sigFigsOfDecimal(kRaw);
+          if (p >= 3 && p <= 6 && Math.abs(Number(a.toPrecision(p)) - b) <= eps) {
+            return true;
+          }
+        }
+        return false;
       };
 
       const cleanExpr = (s, allowBareSingle) => {
@@ -8246,6 +8280,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           .replace(/[€£]/g, '')
           .replace(/\s+/g, ' ')
           .replace(/^[\s,;]+|[\s,;]+$/g, '')
+          .replace(/(?<!\.)\.\s*$/, '')
           .trim();
         if (!hasMultiVarAssignments(out) && (out.match(/=/g) || []).length >= 2 && !/[,;]|\s+(?:or|and)\s+/i.test(out)) {
           out = out.split('=').pop().trim();
@@ -8385,8 +8420,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           if (uNums.every((v) => !isNaN(v)) && kNums.every((v) => !isNaN(v))) {
             const left = kNums.slice();
             let allMatch = true;
-            for (const uv of uNums) {
-              const idx = left.findIndex((kv) => kv != null && smartSame(uv, kv, tol));
+            for (let ui = 0; ui < uNums.length; ui++) {
+              const uv = uNums[ui];
+              const idx = left.findIndex((kv, ki) => kv != null && smartSame(uv, kv, tol, uParts[ui], kParts[ki]));
               if (idx >= 0) left[idx] = null;
               else { allMatch = false; break; }
             }
@@ -8395,7 +8431,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
 
         const vSingle = num(uClean), kSingle = num(kClean);
-        if (!isNaN(vSingle) && !isNaN(kSingle) && smartSame(vSingle, kSingle, tol)) {
+        if (!isNaN(vSingle) && !isNaN(kSingle) && smartSame(vSingle, kSingle, tol, uClean, kClean)) {
           return true;
         }
         if (normFallbackStr(uClean) === normFallbackStr(kClean)) return true;
@@ -8417,7 +8453,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       };
 
       const checkAgainstTarget = (uStr, targetRaw, tol) => {
-        const tStr = String(targetRaw || '').trim();
+        const tStr = String(targetRaw || '').trim().replace(/(?<!\.)\.(\s*\$?\s*)$/, '$1').trim();
         if (!tStr) return false;
         const targetUnit = extractPhysUnit(tStr, false) || globalKUnit;
         const spans = [...tStr.matchAll(/(?<!\\)\$\$?([^$]+?)(?<!\\)\$\$?/g)].map((m) => m[1].trim());
