@@ -4464,6 +4464,24 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .pro-th-traps { background: #fffbeb; border: 1px solid #fde68a; border-radius: 11px; padding: 11px 14px; color: #78350f; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.5; }
     .pro-we-step { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; background: #fcfdff; display: flex; flex-direction: column; gap: 5px; }
     .pro-we-step mark { background: #fef08a; color: #0f172a; padding: 0 4px; border-radius: 4px; }
+    .pro-ctx-box {
+      background: #f8fafc; border: 1px solid #dbe3f0; border-left: 3.5px solid #0284c7;
+      border-radius: 10px; padding: 9px 12px; margin-bottom: 10px; font-size: 13.5px; line-height: 1.5; color: #1e293b;
+    }
+    .pro-ctx-hd { font: 700 11px/1.2 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif); color: #0369a1; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 4px; }
+    .pro-inline-tbl {
+      width: auto; max-width: 100%; border-collapse: collapse; margin: 10px 0 4px; font: 500 13px/1.35 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden;
+    }
+    .pro-inline-tbl th, .pro-inline-tbl td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: center; }
+    .pro-inline-tbl th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
+    .pro-inline-tbl tbody th { text-align: left; background: #f8fafc; }
+    .spro-scan-fold {
+      margin-top: 10px; border: 1px solid #dbe3f0; border-radius: 10px; background: #f8fafc; padding: 6px 10px;
+    }
+    .spro-scan-fold summary {
+      cursor: pointer; font: 700 12px/1.3 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif); color: #0369a1; user-select: none; margin-bottom: 6px;
+    }
     .spro-th-fold { border: 1px solid #dbe3f0; border-radius: 10px; background: #f8fafc; overflow: hidden; }
     .spro-th-sum {
       list-style: none; padding: 8px 12px; cursor: pointer;
@@ -8195,7 +8213,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       };
 
       const UNIT_CORE_MULTI = 'km\\s*\\/\\s*h|m\\s*\\/\\s*s|cm|mm|km|mg|kg|ml|kl|ha|lit(?:re|er)s?|metres?|meters?|sec(?:ond)?s?|min(?:ute)?s?|hrs?|hours?|days?|weeks?|months?|years?';
-      const COUNT_NOUN_WORDS = 'students?|points?|observations?|terms?|times?|athletes?|pets?|tourists?|tows?|years?\\s+old|adult\\s+tickets?|student\\s+tickets?|arrangements?|babies|baby|branches?|cases?|correct\\s+answers?|dots?|families|family|frames?|marks?|match\\s+paths?|matches?|members?|notebooks?|objects?|packs?|regions?|residents?|runners?|seeds?|square\\s+units?|thefts?|trout|visits?|words?|games?|goals?|rows?|seats?|boxes?|bags?|bottles?|cards?|marbles?|balls?|trees?|cars?|houses?|ways?|pieces?|pairs?|sets?|groups?|teams?|sides?|vertices|edges?|faces?|diagonals?|votes?|players?|workers?|customers?|guests?|tiles?|bricks?|bulbs?|cans?|jars?|packets?|beats?|revolutions?|cycles?|calls?|emails?|letters?|pages?|steps?|laps?|runs?|wins?|shirts?|shoes?|pens?|pencils?|apples?|loaves|slices?|eggs?|dogs?|cats?|birds?|cows?|sheep|pigs?|fish|boys?|girls?|men|women|friends?|brothers?|sisters?|parents?|animals?|plants?|roses?|tulips?|cakes|taxis|people|paying|each|items|oranges|books|bicycles|diners|places|hens|goats|adults|children|tickets|coins|stamps|chops|sausages|chocolates|flowers|per\\s+day|profit|loss|dollars?|cents?|units?|°c';
+      const COUNT_NOUN_WORDS = 'ice\\s+creams?|breeding\\s+females?|hardcover\\s+reference|consecutive\\s+matches|significant\\s+figures?|sig\\.?\\s*figs?\\.?|thousand\\s+dollars?|students?|points?|observations?|terms?|times?|athletes?|pets?|tourists?|tows?|years?\\s+old|adult\\s+tickets?|student\\s+tickets?|arrangements?|babies|baby|bacteria|branches?|cases?|chairs?|clients?|competitors?(?:\\s+took\\s+part)?|correct\\s+answers?|councillors?|counters?|donations?|dots?|drops?|ducklings?|echidnas?|elements?|employees?|euro|families|family|flavou?rs?|frames?|giraffes?|grams?|heads?|hotels?|households?|inmates?|joules?|marks?|match\\s+paths?|matches?|members?|mongooses?|nights?|notebooks?|objects?|ohms?|ostriches?|packs?|passengers?|patients?|possums?|ppm|prisoners?|regions?|residents?|rolls?|runners?|seals?|sedans?|seedlings?|seeds?|serves?|softcover|spheres?|spins?|square\\s+units?|stools?|tails?|thefts?|throws?|trials?|trout|vehicles?|visits?|voters?|words?|games?|goals?|rows?|seats?|boxes?|bags?|bottles?|cards?|marbles?|balls?|trees?|cars?|houses?|ways?|pieces?|pairs?|sets?|groups?|teams?|sides?|vertices|edges?|faces?|diagonals?|votes?|players?|workers?|customers?|guests?|tiles?|bricks?|bulbs?|cans?|jars?|packets?|beats?|revolutions?|cycles?|calls?|emails?|letters?|pages?|steps?|laps?|runs?|wins?|shirts?|shoes?|pens?|pencils?|apples?|loaves|slices?|eggs?|dogs?|cats?|birds?|cows?|sheep|pigs?|fish|boys?|girls?|men|women|friends?|brothers?|sisters?|parents?|animals?|plants?|roses?|tulips?|cakes|taxis|people|paying|each|items|oranges|books|bicycles|diners|places|hens|goats|adults|children|tickets|coins|stamps|chops|sausages|chocolates|flowers|amperes?|per\\s+day|profit|loss|dollars?|cents?|units?|°c';
       const UNIT_CORE_ALL = UNIT_CORE_MULTI + '|m|s|g|l';
       const extractPhysUnit = (str, allowBareSingle) => {
         const s = String(str || '').replace(/\\?\$/g, '').trim();
@@ -8256,6 +8274,23 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         return false;
       };
 
+      const stripDescriptiveLabel = (s) => {
+        const txt = String(s || '').trim();
+        if (!txt || hasMultiVarAssignments(txt) || /[,;]|\s+(?:or|and)\s+/i.test(txt)) return txt;
+        if (/^=\s*[+-]?(?:\d|\.|\\(?:d|t)?frac|\\sqrt|\(|√)/.test(txt)) return txt.replace(/^=\s*/, '').trim();
+        const m = txt.match(/^\s*([a-zA-Z][a-zA-Z0-9\s'’_().-]{0,42}?)\s*=\s*(.+)$/);
+        if (!m) return txt;
+        const lhs = m[1].replace(/\s+/g, ' ').trim();
+        const rhs = m[2].trim();
+        if (!rhs || !/^[+-]?(?:\d|\.|\\(?:d|t)?frac|\\sqrt|\(|√)/.test(rhs)) return txt;
+        if (/^(?:when|for|if|let|since|as|given|where)\b/i.test(lhs)) return txt;
+        if (/[+\-*/^]/.test(lhs.replace(/^(?:overall|true|total|data|outside|overlap)\s+/i, '')) && !/^[a-zA-Z][a-zA-Z0-9\s'’_]*$/.test(lhs)) return txt;
+        const isProbLhs = /^(?:pr?|probability)\s*\([^()]{1,42}\)$/i.test(lhs) || /\bcombined\s+p\b/i.test(lhs);
+        const isKnownNoun = /^(?:overall\s+total|data\s+set\s+\w+\s+sum|total(?:\s+(?:surface\s+)?(?:area|height|volume|perimeter|cost|price|score|surveyed|surface))?|sum|mean|median|modes?|range|iqr|bearing|true\s+bearing|capacity|hcf|lcm|maximum|minimum|outside\s+region|overlap\s+region|union|area|perimeter(?:\s+[a-z])?|volume(?:\s+[a-z])?|surface\s+area(?:\s+[a-z])?|circumference|gradient|slope|[a-z][a-z'’]+(?:\s+[a-z0-9'’]+){0,3}'s\s+\w+)$/i.test(lhs);
+        if (isProbLhs || isKnownNoun) return rhs;
+        return txt;
+      };
+
       const cleanExpr = (s, allowBareSingle) => {
         let out = String(s || '')
           .replace(/<br\s*\/?>/gi, ' ')
@@ -8284,6 +8319,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           .trim();
         if (!hasMultiVarAssignments(out) && (out.match(/=/g) || []).length >= 2 && !/[,;]|\s+(?:or|and)\s+/i.test(out)) {
           out = out.split('=').pop().trim();
+        }
+        out = stripDescriptiveLabel(out);
+        if (!hasMultiVarAssignments(out) && (out.match(/=/g) || []).length === 1 && !/[,;]/.test(out)) {
+          const [lSide, rSide] = out.split('=').map((p) => p.trim());
+          if (lSide && rSide && !isNaN(num(lSide)) && !isNaN(num(rSide))) out = rSide;
         }
         return out;
       };
@@ -8556,6 +8596,189 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     };
   }
 
+  function escTblHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function stripQTag(stem) {
+    return String(stem || '')
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/^\s*(?:<b>)?\[(?=[^\]]*\d)[^\]]+\](?:<\/b>)?\s*/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function parseInlineTable(rawText) {
+    const clean = stripQTag(rawText).replace(/\\text\s*\{([^{}]*)\}/g, '$1').replace(/\\?\$/g, '').trim();
+    if (!clean) return { html: '', searchTxt: '' };
+
+    const parseColPairs = (rhs) => {
+      const segs = String(rhs || '').split(',').map((x) => x.trim()).filter(Boolean);
+      if (segs.length < 2) return null;
+      const pairs = [];
+      for (const seg of segs) {
+        const m = seg.match(/^([A-Za-z][A-Za-z0-9\s'’\/\-]{0,24}?)\s+(-?\d+(?:\.\d+)?%?|\?)$/);
+        if (!m) return null;
+        pairs.push([m[1].trim(), m[2].trim()]);
+      }
+      return pairs;
+    };
+
+    // Variant 1A: "Row1: Col1 87, Col2 38; Row2: Col1 129, Col2 56"
+    if (clean.includes(';') && clean.includes(':')) {
+      const afterIntro = clean.replace(/^.*?[.?']\s+(?=[A-Z0-9][^;]*:\s*[A-Za-z][^;]*\d)/, '').trim();
+      const parts = afterIntro.split(';').map((x) => x.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        const rows = [];
+        for (const p of parts) {
+          const mp = p.replace(/[.]+$/, '').match(/^([A-Za-z0-9][A-Za-z0-9\s'’\/\-]{0,28}?)\s*:\s*(.+)$/);
+          if (!mp) { rows.length = 0; break; }
+          const pairs = parseColPairs(mp[2]);
+          if (!pairs) { rows.length = 0; break; }
+          rows.push({ label: mp[1].trim(), pairs });
+        }
+        if (rows.length >= 2) {
+          const cols = rows[0].pairs.map((p) => p[0]);
+          const sameCols = rows.every((r) => r.pairs.length === cols.length && r.pairs.every((p, i) => p[0].toLowerCase() === cols[i].toLowerCase()));
+          if (sameCols) {
+            const hdr = `<tr><th></th>${cols.map((c) => `<th>${escTblHtml(c)}</th>`).join('')}</tr>`;
+            const body = rows.map((r) => `<tr><th>${escTblHtml(r.label)}</th>${r.pairs.map((p) => `<td>${escTblHtml(p[1])}</td>`).join('')}</tr>`).join('');
+            return { html: `<table class="pro-inline-tbl"><thead>${hdr}</thead><tbody>${body}</tbody></table>`, searchTxt: clean.toLowerCase() };
+          }
+        }
+      }
+    }
+
+    // Variant 1B: "Male (Glasses 15, Contacts 6, Neither 26); Female (Glasses 14, Contacts 8, Neither 31)"
+    const parenRows = [];
+    const rx1b = /(?:^|[:.;,\n]|\bacross|\bfor)\s*(?:and\s+)?([A-Za-z0-9][A-Za-z0-9\s'’\/\-]{0,26}?)\s*\(([^()]+)\)/gi;
+    for (const m of clean.matchAll(rx1b)) {
+      let rLbl = m[1].trim().replace(/^(?:of|whether|the|in)\s+/i, '').trim();
+      const pairs = parseColPairs(m[2]);
+      if (rLbl && pairs) parenRows.push({ label: rLbl, pairs });
+    }
+    if (parenRows.length >= 2) {
+      const cols = parenRows[0].pairs.map((p) => p[0]);
+      const sameCols = parenRows.every((r) => r.pairs.length === cols.length && r.pairs.every((p, i) => p[0].toLowerCase() === cols[i].toLowerCase()));
+      if (sameCols) {
+        const hdr = `<tr><th></th>${cols.map((c) => `<th>${escTblHtml(c)}</th>`).join('')}</tr>`;
+        const body = parenRows.map((r) => `<tr><th>${escTblHtml(r.label)}</th>${r.pairs.map((p) => `<td>${escTblHtml(p[1])}</td>`).join('')}</tr>`).join('');
+        return { html: `<table class="pro-inline-tbl"><thead>${hdr}</thead><tbody>${body}</tbody></table>`, searchTxt: clean.toLowerCase() };
+      }
+    }
+
+    // Variant 2: Single-row list "Chocolate (21), Strawberry (17), Lemon (4), Vanilla (15)"
+    const singleItems = [];
+    const rx2 = /(?:^|[:,]\s*)([A-Za-z][A-Za-z0-9\s'’.\-]{1,30}?)\s*\((\s*(?:\?|\d+(?:\.\d+)?%?)\s*)\)/g;
+    let lastEnd = 0;
+    for (const m of clean.matchAll(rx2)) {
+      const lbl = m[1].trim().replace(/^(?:shown|are|were|they\s+use|whether)\s*:\s*/i, '').trim();
+      if (!lbl || /^(?:page|p\.|fig|table)/i.test(lbl)) continue;
+      singleItems.push([lbl, m[2].trim()]);
+      lastEnd = m.index + m[0].length;
+    }
+    if (singleItems.length >= 3) {
+      const afterLast = clean.slice(lastEnd).match(/^\s*,\s*(?:and\s+)?([A-Z][A-Za-z0-9\s'’.]{1,26}?)(?=\s*[.;]|$)/);
+      if (afterLast && !/\b(?:how|what|find|estimate|calculate|it is known)\b/i.test(afterLast[1])) {
+        singleItems.push([afterLast[1].trim(), '?']);
+      }
+      const hdr = `<tr>${singleItems.map((it) => `<th>${escTblHtml(it[0])}</th>`).join('')}</tr>`;
+      const body = `<tr>${singleItems.map((it) => `<td>${escTblHtml(it[1])}</td>`).join('')}</tr>`;
+      return { html: `<table class="pro-inline-tbl"><thead>${hdr}</thead><tbody>${body}</tbody></table>`, searchTxt: clean.toLowerCase() };
+    }
+
+    return { html: '', searchTxt: '' };
+  }
+
+  function exPartRank(q) {
+    const raw = String((q && (q._partLbl || q.qid || q.num)) || '');
+    const m = raw.match(/(?:^|_)(?:0*(\d+))?([a-z]+)?(?:_([ivx]+|\d+))?$/i) || raw.match(/(\d*)([a-z]*)([ivx]*)/i);
+    if (!m) return 'zzzz';
+    const numPart = String(parseInt(m[1] || '0', 10) || 0).padStart(4, '0');
+    const letPart = (m[2] || '').toLowerCase().padStart(2, '_');
+    const subMap = { i: '01', ii: '02', iii: '03', iv: '04', v: '05', vi: '06' };
+    const subPart = subMap[(m[3] || '').toLowerCase()] || (m[3] || '').toLowerCase().padStart(2, '0');
+    return `${numPart}:${letPart}:${subPart}`;
+  }
+
+  function exGroupKeyOf(q) {
+    if (!q) return '';
+    if (q._exGroupKey) return String(q._exGroupKey);
+    const tid = q._topic || '';
+    const ty = q.ty || '';
+    const qid = String(q.qid || '');
+    const m = qid.match(/^[^_]+_([^_]+)_(?:[A-Z]+_)?(\d+)/i);
+    if (m) return `${tid}:${ty}:${m[1]}|${parseInt(m[2], 10)}`;
+    const st = String(q.stem || '');
+    const mb = st.match(/\[([^·\]]+?)[_\s]+0*(\d+)/i);
+    if (mb) return `${tid}:${ty}:${mb[1].trim()}|${parseInt(mb[2], 10)}`;
+    return '';
+  }
+
+  function extractSetupOnly(leadStem) {
+    const st = stripQTag(leadStem);
+    if (!st) return '';
+    const sents = st.split(/(?<=[.?!])\s+(?=[A-Z0-9])/);
+    if (sents.length <= 1) return st;
+    const cmdRe = /^(?:how\s+(?:many|much|long|far|often|old)|find\b|calculate\b|estimate\b|determine\b|copy\s+and\s+complete\b|complete\b|what\b|which\b|who\b|show\s+that\b|explain\b|state\b|write\b|draw\b|sketch\b|use\b|hence\b|construct\b|list\b|do\s+you\s+agree\b|why\b|evaluate\b|solve\b|simplify\b|factori[sz]e\b|expand\b|express\b)/i;
+    const keep = [];
+    for (let i = 0; i < sents.length; i++) {
+      const s = sents[i].trim();
+      if (i > 0 && i === sents.length - 1 && (cmdRe.test(s) || /\?\s*$/.test(s))) break;
+      if (i > 0 && cmdRe.test(s) && sents.slice(i).every((x) => cmdRe.test(x.trim()) || /\?\s*$/.test(x.trim()))) break;
+      keep.push(s);
+    }
+    return (keep.length ? keep.join(' ') : sents[0]).trim();
+  }
+
+  function buildParentContext(q, poolOrMap) {
+    if (!q) return { leadLabel: '', ctxText: '', inlineTableHtml: '', needsScan: false, sibs: [] };
+    const gk = exGroupKeyOf(q);
+    let sibs = [];
+    if (gk && poolOrMap) {
+      const arr = Array.isArray(poolOrMap) ? poolOrMap : Object.values(poolOrMap);
+      sibs = arr.filter((x) => x && exGroupKeyOf(x) === gk);
+      sibs.sort((a, b) => exPartRank(a).localeCompare(exPartRank(b)));
+    }
+    const leadQ = sibs.length > 1 ? sibs[0] : null;
+    const qClean = stripQTag(q.stem);
+    let ctxText = '';
+    let leadLabel = '';
+    if (leadQ && leadQ._ref !== q._ref) {
+      const candSetup = extractSetupOnly(leadQ.stem);
+      const sig = candSetup.slice(0, 26).toLowerCase();
+      if (candSetup && (!sig || !qClean.toLowerCase().includes(sig))) {
+        ctxText = candSetup;
+        leadLabel = String(leadQ._partLbl || leadQ.num || leadQ.qid || '').replace(/^.*_0*/, '');
+      }
+    }
+    // Note: if context itself came from a sub-part lacking setup because sibling b was in another case, combine any non-command sentence from sib[0]
+    const combinedSrc = ctxText ? (ctxText + ' ' + qClean) : qClean;
+    const tblRes = parseInlineTable(ctxText || qClean);
+    const tblFromQ = (!tblRes.html && ctxText) ? parseInlineTable(qClean) : { html: '', searchTxt: '' };
+    const inlineTableHtml = tblRes.html || tblFromQ.html || '';
+    const tblSearchTxt = tblRes.searchTxt || tblFromQ.searchTxt || '';
+    const mentionsVisual = /\b(?:table|alongside|diagram|grid|matrix|from this electorate|copy and complete|graph shown|spinner shown|chart|histogram|scatterplot|venn|tree diagram)\b/i.test(combinedSrc);
+    // If stem has a visual ref and EITHER no inline HTML table was parsed OR sub-part references categories/ranges missing from parsed summary table (e.g. "17 to 19" missing in "Female 216, Male 4822")
+    let tableCoversPrompt = !!inlineTableHtml;
+    if (tableCoversPrompt) {
+      const ageM = qClean.match(/\b(\d+\s+to\s+\d+|\d+\s+or\s+(?:under|over|more)|under\s+\d+)\b/i);
+      if (ageM && !tblSearchTxt.includes(ageM[1].toLowerCase())) tableCoversPrompt = false;
+      if (/\b(?:gold stars?|green stars?|4x4 matrix)\b/i.test(combinedSrc)) tableCoversPrompt = false;
+    }
+    const needsScan = !!(q.page && !q.fig && !q._isTwin && mentionsVisual && !tableCoversPrompt);
+    return { leadLabel, ctxText, inlineTableHtml, needsScan, sibs };
+  }
+
+  if (typeof root === 'object') {
+    root.__proParseInlineTable = parseInlineTable;
+    root.__proBuildParentContext = buildParentContext;
+  }
+
   return {
     MYP5Answers,
     upgradeNum,
@@ -8567,6 +8790,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     hasMultiVarAssignments,
     isCoordPairLike,
     applyPlainDenomGrouping,
+    parseInlineTable,
+    buildParentContext,
   };
 });
 
@@ -28217,6 +28442,15 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const tabsHtml = cases.length > 1
         ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px">${cases.map((cm, idx) => `<button type="button" class="spro-pill${idx === ci ? ' on' : ''}" data-stu-case="${idx}">${escH(String((cm && cm.tab) || ('Ví dụ ' + (idx + 1))).replace(/^Case\s*\d+\s*·\s*/i, ''))}</button>`).join('')}</div>`
         : '';
+      const exText = cur.ex || ki.ex || '';
+      const steps = curStepsList;
+      const stepsHtml = steps.length
+        ? steps.map((s, idx) => `<div class="pro-we-step"><div style="font-size:13.5px;color:#0f172a"><b>Step ${idx + 1}:</b> ${M(s.t || '')}</div>${s.d ? `<div style="font-size:13px;line-height:1.5;color:#475569">${M(s.d)}</div>` : ''}${s.n ? `<div style="font-size:12px;font-weight:700;color:#0f766e">${M(s.n)}</div>` : ''}${stepLines(s)}</div>`).join('')
+        : '<span style="color:#64748b">Đang cập nhật các bước giải chi tiết...</span>';
+      const weSvg = safeRenderSvg(mergeStepGraph(baseG, steps)) || boardHtmlStr;
+      const weGraphHtml = weSvg ? `<div class="pro-th-graph">${weSvg}${cur.thGraphNote ? `<div class="pro-th-gnote">${M(cur.thGraphNote)}</div>` : ''}</div>` : '';
+      const leftSteps = `<div style="display:flex;flex-direction:column;gap:8px">${exText ? `<div style="font-size:15.5px;line-height:1.5"><b>🌟 WORKED EXAMPLE:</b> ${M(exText)}</div>` : ''}${stepsHtml}</div>`;
+      const workedBlockHtml = `<div class="pro-th-grid${weSvg ? '' : ' is-one'}">${leftSteps}${weGraphHtml}</div>`;
       if (mode === 'learn') {
         const leadTxt = ki.lead || thObj.summary || sk.how || '';
         const spotTxt = sk.spot || '';
@@ -28248,18 +28482,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const trapsHtml = traps.length
           ? `<div class="pro-th-traps"><b>⚠️ Common Pitfalls</b>${traps.map((t) => `<div style="padding-left:2px">• ${M(t)}</div>`).join('')}</div>`
           : '';
-        const isOpenFold = SUI.localPeek !== 'learn';
-        return `<div class="pro-th-stack">${tabsHtml}${notationBarHtml}<details class="spro-th-fold"${isOpenFold ? ' open' : ''}><summary class="spro-th-sum">📘 Key Theory &amp; Formulas</summary><div class="spro-th-fold-body">${leadHtml}<div class="pro-th-grid${svgStr ? '' : ' is-one'}">${caseBoxHtml}${graphBoxHtml}</div>${formulasHtml}${trapsHtml}</div></details></div>`;
+        const isOpenFold = SUI.localPeek !== 'learn' || !exText;
+        return `<div class="pro-th-stack">${tabsHtml}${notationBarHtml}<details class="spro-th-fold"${isOpenFold ? ' open' : ''}><summary class="spro-th-sum">📘 Key Theory &amp; Formulas</summary><div class="spro-th-fold-body">${leadHtml}<div class="pro-th-grid${svgStr ? '' : ' is-one'}">${caseBoxHtml}${graphBoxHtml}</div>${formulasHtml}${trapsHtml}</div></details>${(exText || steps.length) ? `<div style="margin-top:4px">${workedBlockHtml}</div>` : ''}</div>`;
       }
-      const exText = cur.ex || ki.ex || '';
-      const steps = curStepsList;
-      const stepsHtml = steps.length
-        ? steps.map((s, idx) => `<div class="pro-we-step"><div style="font-size:13.5px;color:#0f172a"><b>Step ${idx + 1}:</b> ${M(s.t || '')}</div>${s.d ? `<div style="font-size:13px;line-height:1.5;color:#475569">${M(s.d)}</div>` : ''}${s.n ? `<div style="font-size:12px;font-weight:700;color:#0f766e">${M(s.n)}</div>` : ''}${stepLines(s)}</div>`).join('')
-        : '<span style="color:#64748b">Waiting for worked example...</span>';
-      const weSvg = safeRenderSvg(mergeStepGraph(baseG, steps)) || boardHtmlStr;
-      const weGraphHtml = weSvg ? `<div class="pro-th-graph">${weSvg}${cur.thGraphNote ? `<div class="pro-th-gnote">${M(cur.thGraphNote)}</div>` : ''}</div>` : '';
-      const leftSteps = `<div style="display:flex;flex-direction:column;gap:8px">${exText ? `<div style="font-size:15.5px;line-height:1.5"><b>🌟 WORKED EXAMPLE:</b> ${M(exText)}</div>` : ''}${stepsHtml}</div>`;
-      return `<div class="pro-th-stack">${tabsHtml}${notationBarHtml}<div class="pro-th-grid${weSvg ? '' : ' is-one'}">${leftSteps}${weGraphHtml}</div></div>`;
+      return `<div class="pro-th-stack">${tabsHtml}${notationBarHtml}${workedBlockHtml}</div>`;
     }
 
     function renderLive() {
@@ -28298,7 +28524,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       let bodyHtml = '';
       if (SUI.tab === 'live') {
         const lv = SUI.live;
-        const isWaiting = (!SUI.connected && !lv.qRef) || lv.mode === 'waiting';
+        const isWaiting = (!SUI.connected && !lv.qRef && !lv.secKey) || lv.mode === 'waiting';
         if (isWaiting) {
           bodyHtml = `<div class="spro-wait-card">
             <div style="font-size:28px">⏳</div>
@@ -28336,10 +28562,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             </div>`
           : '';
 
-        const renderQBody = (qItem) => {
+        const qCtx = (!isLearn && q && typeof window.__proBuildParentContext === 'function')
+          ? window.__proBuildParentContext(q, Q_BY_REF)
+          : { leadLabel: '', ctxText: '', inlineTableHtml: '', needsScan: false };
+        const renderQBody = (qItem, skipCtx) => {
           const stTxt = cleanStem(qItem);
           const vecHtml = qItem.fig ? `<div style="margin-top:8px">${figHtmlOf(qItem.fig)}</div>` : '';
-          return `<div>${M(stTxt)}</div>${(qItem.eqs || []).map((e) => `<div style="margin-top:6px">${M(e)}</div>`).join('')}${vecHtml}`;
+          const c = (!skipCtx && typeof window.__proBuildParentContext === 'function') ? window.__proBuildParentContext(qItem, Q_BY_REF) : null;
+          const ctxHtml = (c && c.ctxText)
+            ? `<div class="pro-ctx-box"><div class="pro-ctx-hd">📌 Đề chung (từ câu ${escH(c.leadLabel || 'a')})</div><div>${M(c.ctxText)}</div></div>`
+            : '';
+          const tblHtml = (c && c.inlineTableHtml) ? `<div style="overflow-x:auto">${c.inlineTableHtml}</div>` : '';
+          return `${ctxHtml}<div>${M(stTxt)}</div>${(qItem.eqs || []).map((e) => `<div style="margin-top:6px">${M(e)}</div>`).join('')}${tblHtml}${vecHtml}`;
         };
 
         const groupSibs = (!isLearn && q && lv.groupEx && Array.isArray(lv.groupRefs) && lv.groupRefs.length > 1)
@@ -28456,20 +28690,24 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               </div>
               <div class="spro-paper-wrap${allowDraw && isOv && lv.boardOpen ? ' ov-active' : ''}">
                 <div class="spro-paper">
+                  ${groupSibs.length > 1
+                    ? (() => {
+                        const sp = window.__proSplitSharedStem ? window.__proSplitSharedStem(groupSibs, cleanStem) : { lead: '', parts: null, isCompact: false };
+                        const compactCls = (sp.isCompact && groupSibs.every((sg) => !sg.fig)) ? ' is-compact' : '';
+                        const grpTbl = (!qCtx.inlineTableHtml && typeof window.__proParseInlineTable === 'function' && sp.lead) ? window.__proParseInlineTable(sp.lead).html : qCtx.inlineTableHtml;
+                        return `<div class="spro-stem">${sp.lead ? `<div>${M(sp.lead)}</div>` : ''}${grpTbl ? `<div style="overflow-x:auto">${grpTbl}</div>` : ''}<div class="spro-grp-list${compactCls}">${groupSibs.map((sg, idx) => {
+                          const tag = codeOfQ(sg).split(/[_\s]+/).pop().replace(/^0+(?=\d)/, '');
+                          const txtHtml = (sg.eqs && sg.eqs.length) ? sg.eqs.map((e) => M(e)).join('<br>') : M(sp.parts ? sp.parts[idx] : cleanStem(sg));
+                          const figPart = sg.fig ? `<div style="margin-top:6px">${figHtmlOf(sg.fig)}</div>` : '';
+                          return `<div class="spro-grp-item${sg._ref === q._ref ? ' on' : ''}"><span class="spro-grp-tag">${escH(tag)}</span><div style="flex:1;min-width:0">${txtHtml}${figPart}</div></div>`;
+                        }).join('')}</div></div>`;
+                      })()
+                    : `<div class="spro-stem">${renderQBody(q)}</div>`}
                   ${(lv.showScan && q.page)
-                    ? `<img class="spro-scan-img" src="pg/${escH(q.page)}.webp" alt="Trang SGK ${escH(q.page)}">`
-                    : (groupSibs.length > 1
-                        ? (() => {
-                            const sp = window.__proSplitSharedStem ? window.__proSplitSharedStem(groupSibs, cleanStem) : { lead: '', parts: null, isCompact: false };
-                            const compactCls = (sp.isCompact && groupSibs.every((sg) => !sg.fig)) ? ' is-compact' : '';
-                            return `<div class="spro-stem">${sp.lead ? `<div>${M(sp.lead)}</div>` : ''}<div class="spro-grp-list${compactCls}">${groupSibs.map((sg, idx) => {
-                              const tag = codeOfQ(sg).split(/[_\s]+/).pop().replace(/^0+(?=\d)/, '');
-                              const txtHtml = (sg.eqs && sg.eqs.length) ? sg.eqs.map((e) => M(e)).join('<br>') : M(sp.parts ? sp.parts[idx] : cleanStem(sg));
-                              const figPart = sg.fig ? `<div style="margin-top:6px">${figHtmlOf(sg.fig)}</div>` : '';
-                              return `<div class="spro-grp-item${sg._ref === q._ref ? ' on' : ''}"><span class="spro-grp-tag">${escH(tag)}</span><div style="flex:1;min-width:0">${txtHtml}${figPart}</div></div>`;
-                            }).join('')}</div></div>`;
-                          })()
-                        : `<div class="spro-stem">${renderQBody(q)}</div>`)}
+                    ? `<div style="margin-top:10px"><img class="spro-scan-img" src="pg/${escH(q.page)}.webp" alt="Trang SGK ${escH(q.page)}"></div>`
+                    : (qCtx.needsScan && q.page
+                      ? `<details class="spro-scan-fold" open><summary>📖 Bảng / Hình SGK (tr.${escH(q.page)})</summary><img class="spro-scan-img" src="pg/${escH(q.page)}.webp" alt="Trang SGK ${escH(q.page)}"></details>`
+                      : '')}
                 </div>
                 <canvas class="spro-ov-cv${allowDraw && isOv && lv.boardOpen ? ' can-draw' : ''}" id="spro-ov-cv"></canvas>
               </div>
@@ -28491,17 +28729,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (showBoard) {
           if (!isLearn && q) {
             let qStripBody = '';
-            if (lv.showScan && q.page) {
-              qStripBody = `<img class="spro-scan-img" src="pg/${escH(q.page)}.webp" alt="Trang SGK ${escH(q.page)}">`;
-            } else if (groupSibs.length > 1) {
+            if (groupSibs.length > 1) {
               const sp = window.__proSplitSharedStem ? window.__proSplitSharedStem(groupSibs, cleanStem) : { lead: '', parts: null };
               const actIdx = Math.max(0, groupSibs.findIndex((sg) => sg._ref === q._ref));
               const partTxt = (q.eqs && q.eqs.length) ? q.eqs.map((e) => M(e)).join(' ') : M(sp.parts ? sp.parts[actIdx] : cleanStem(q));
               const figPart = q.fig ? `<div>${figHtmlOf(q.fig)}</div>` : '';
-              qStripBody = `${sp.lead ? `<div>${M(sp.lead)}</div>` : ''}<div>${partTxt}</div>${figPart}`;
+              qStripBody = `${sp.lead ? `<div>${M(sp.lead)}</div>` : ''}${qCtx.inlineTableHtml ? `<div style="overflow-x:auto">${qCtx.inlineTableHtml}</div>` : ''}<div>${partTxt}</div>${figPart}`;
             } else {
               const figPart = q.fig ? `<div>${figHtmlOf(q.fig)}</div>` : '';
-              qStripBody = `<div>${M(cleanStem(q))}</div>${(q.eqs || []).map((e) => `<div>${M(e)}</div>`).join('')}${figPart}`;
+              qStripBody = `${qCtx.ctxText ? `<div style="font-size:12.5px;color:#334155;margin-bottom:4px"><b>Đề chung:</b> ${M(qCtx.ctxText)}</div>` : ''}<div>${M(cleanStem(q))}</div>${(q.eqs || []).map((e) => `<div>${M(e)}</div>`).join('')}${qCtx.inlineTableHtml ? `<div style="overflow-x:auto">${qCtx.inlineTableHtml}</div>` : ''}${figPart}`;
+            }
+            if ((lv.showScan || qCtx.needsScan) && q.page) {
+              qStripBody += `<div style="margin-top:6px"><img class="spro-scan-img" src="pg/${escH(q.page)}.webp" alt="Trang SGK ${escH(q.page)}"></div>`;
             }
             fsQRefHtml = `<div class="spro-fs-qref-row"><span class="spro-fs-qbadge">${escH(prettyCodeOfQ(q, secL))}${q._isTwin ? ' · #' + (q._twinSeq || 1) : ''}</span><div class="spro-fs-qbody">${qStripBody}</div></div>`;
           } else {
@@ -28938,7 +29177,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           SUI.connected = true;
           SUI.lastTeacherSeenAt = Math.max(SUI.lastTeacherSeenAt || 0, isActivePeer ? nowMs : (+incoming.updatedAt || nowMs));
         }
-        if ((msg._fromRetained || via === 'cloud') && !isFresh && (!SUI.live.qRef || SUI.live.mode === 'waiting')) {
+        if ((msg._fromRetained || via === 'cloud') && !isFresh && ((!SUI.live.qRef && !SUI.live.secKey) || SUI.live.mode === 'waiting')) {
           if (SUI.isOpen) renderLive(); else updateOuterHeaderTrigger();
           return;
         }
@@ -28948,17 +29187,21 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
         const curTwinRef = (SUI.live.twinQ && SUI.live.twinQ._ref) || '';
         const incTwinRef = (incoming.twinQ && incoming.twinQ._ref) || '';
-        const isDiffItem = (incoming.mode !== SUI.live.mode) || ((incoming.mode === 'learn' || incoming.mode === 'example') ? incoming.secKey !== SUI.live.secKey : (incoming.qRef !== SUI.live.qRef || incTwinRef !== curTwinRef));
+        const isTeachingStage = (incoming.mode === 'learn' || incoming.mode === 'example');
+        const isDiffItem = (incoming.mode !== SUI.live.mode) || (isTeachingStage ? (incoming.secKey !== SUI.live.secKey || (incoming.caseIdx || 0) !== (SUI.live.caseIdx || 0)) : (incoming.qRef !== SUI.live.qRef || incTwinRef !== curTwinRef));
         const hasUnsavedTyped = !!(SUI.isOpen && SUI.tab === 'live' && SUI.live.mode === 'question' && SUI.draftAns && SUI.draftAns.trim() && !(SUI.live.stuSubmits && SUI.live.stuSubmits[SUI.live.qRef] && SUI.live.stuSubmits[SUI.live.qRef].answer === SUI.draftAns.trim()));
-        if (isDiffItem && hasUnsavedTyped && !msg.force) {
+        if (isDiffItem && hasUnsavedTyped && !msg.force && !isTeachingStage) {
           const [t, s] = String(incoming.secKey || '').split(':');
-          const lbl = (incoming.mode === 'learn' || incoming.mode === 'example') ? ((t && s) ? ('Learn ' + sectionTagOf(t, s)) : 'Learn') : (Q_BY_REF[incoming.qRef] ? codeOfQ(Q_BY_REF[incoming.qRef]) : 'Bài mới');
+          const lbl = isTeachingStage ? ((t && s) ? ('Learn ' + sectionTagOf(t, s)) : 'Learn') : (Q_BY_REF[incoming.qRef] ? codeOfQ(Q_BY_REF[incoming.qRef]) : 'Bài mới');
           SUI.pendingSwitch = { state: incoming, label: lbl };
           renderLive();
           return;
         }
         const incBoardPages = incoming.boardPages != null ? Math.max(1, Math.min(MAX_PAGES, +incoming.boardPages || 1)) : null;
         SUI.live = Object.assign({}, SUI.live, incoming);
+        if (isDiffItem || isTeachingStage) {
+          SUI.localPeek = null; SUI.pendingSwitch = null;
+        }
         if (isDiffItem) {
           SUI.draftAns = ''; SUI.localFeedback = null; SUI.pendingSwitch = null; SUI.localPeek = null; SUI.qStartAt = Date.now();
           SUI.activePreviewStroke = null; SUI.remoteStrokes.clear();

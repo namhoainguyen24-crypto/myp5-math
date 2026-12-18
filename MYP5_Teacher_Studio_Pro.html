@@ -4573,6 +4573,25 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       color: #0f172a; font: 700 11px/20px var(--font, system-ui, sans-serif); text-align: center; flex: none;
     }
     .st-sib-item.on .st-sib-tag { background: #2563eb; color: #ffffff; }
+    .pro-ctx-box {
+      background: #f8fafc; border: 1px solid #dbe3f0; border-left: 3.5px solid #0284c7;
+      border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; font-size: 13.5px; line-height: 1.5; color: #1e293b;
+    }
+    .pro-ctx-hd { font: 700 11px/1.2 var(--font, system-ui, sans-serif); color: #0369a1; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 4px; }
+    .pro-inline-tbl {
+      width: auto; max-width: 100%; border-collapse: collapse; margin: 8px 0 2px; font: 500 13px/1.35 var(--font, system-ui, sans-serif);
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden;
+    }
+    .pro-inline-tbl th, .pro-inline-tbl td { border: 1px solid #cbd5e1; padding: 5px 10px; text-align: center; }
+    .pro-inline-tbl th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
+    .pro-inline-tbl tbody th { text-align: left; background: #f8fafc; }
+    .st-auto-scan-fold {
+      margin-top: 8px; border: 1px solid #dbe3f0; border-radius: 10px; background: #f8fafc; padding: 6px 10px;
+    }
+    .st-auto-scan-fold summary {
+      cursor: pointer; font: 700 11.5px/1.3 var(--font, system-ui, sans-serif); color: #0369a1; user-select: none; margin-bottom: 6px;
+    }
+    .st-auto-scan-img { max-width: 100%; max-height: 360px; height: auto; border-radius: 8px; display: block; margin: 0 auto; border: 1px solid #e2e8f0; }
 
     /* ---- 1-Click Chapter Switcher inside Optional Left Rail ---- */
     .rail-top { padding: 8px 10px !important; }
@@ -9461,7 +9480,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       };
 
       const UNIT_CORE_MULTI = 'km\\s*\\/\\s*h|m\\s*\\/\\s*s|cm|mm|km|mg|kg|ml|kl|ha|lit(?:re|er)s?|metres?|meters?|sec(?:ond)?s?|min(?:ute)?s?|hrs?|hours?|days?|weeks?|months?|years?';
-      const COUNT_NOUN_WORDS = 'students?|points?|observations?|terms?|times?|athletes?|pets?|tourists?|tows?|years?\\s+old|adult\\s+tickets?|student\\s+tickets?|arrangements?|babies|baby|branches?|cases?|correct\\s+answers?|dots?|families|family|frames?|marks?|match\\s+paths?|matches?|members?|notebooks?|objects?|packs?|regions?|residents?|runners?|seeds?|square\\s+units?|thefts?|trout|visits?|words?|games?|goals?|rows?|seats?|boxes?|bags?|bottles?|cards?|marbles?|balls?|trees?|cars?|houses?|ways?|pieces?|pairs?|sets?|groups?|teams?|sides?|vertices|edges?|faces?|diagonals?|votes?|players?|workers?|customers?|guests?|tiles?|bricks?|bulbs?|cans?|jars?|packets?|beats?|revolutions?|cycles?|calls?|emails?|letters?|pages?|steps?|laps?|runs?|wins?|shirts?|shoes?|pens?|pencils?|apples?|loaves|slices?|eggs?|dogs?|cats?|birds?|cows?|sheep|pigs?|fish|boys?|girls?|men|women|friends?|brothers?|sisters?|parents?|animals?|plants?|roses?|tulips?|cakes|taxis|people|paying|each|items|oranges|books|bicycles|diners|places|hens|goats|adults|children|tickets|coins|stamps|chops|sausages|chocolates|flowers|per\\s+day|profit|loss|dollars?|cents?|units?|°c';
+      const COUNT_NOUN_WORDS = 'ice\\s+creams?|breeding\\s+females?|hardcover\\s+reference|consecutive\\s+matches|significant\\s+figures?|sig\\.?\\s*figs?\\.?|thousand\\s+dollars?|students?|points?|observations?|terms?|times?|athletes?|pets?|tourists?|tows?|years?\\s+old|adult\\s+tickets?|student\\s+tickets?|arrangements?|babies|baby|bacteria|branches?|cases?|chairs?|clients?|competitors?(?:\\s+took\\s+part)?|correct\\s+answers?|councillors?|counters?|donations?|dots?|drops?|ducklings?|echidnas?|elements?|employees?|euro|families|family|flavou?rs?|frames?|giraffes?|grams?|heads?|hotels?|households?|inmates?|joules?|marks?|match\\s+paths?|matches?|members?|mongooses?|nights?|notebooks?|objects?|ohms?|ostriches?|packs?|passengers?|patients?|possums?|ppm|prisoners?|regions?|residents?|rolls?|runners?|seals?|sedans?|seedlings?|seeds?|serves?|softcover|spheres?|spins?|square\\s+units?|stools?|tails?|thefts?|throws?|trials?|trout|vehicles?|visits?|voters?|words?|games?|goals?|rows?|seats?|boxes?|bags?|bottles?|cards?|marbles?|balls?|trees?|cars?|houses?|ways?|pieces?|pairs?|sets?|groups?|teams?|sides?|vertices|edges?|faces?|diagonals?|votes?|players?|workers?|customers?|guests?|tiles?|bricks?|bulbs?|cans?|jars?|packets?|beats?|revolutions?|cycles?|calls?|emails?|letters?|pages?|steps?|laps?|runs?|wins?|shirts?|shoes?|pens?|pencils?|apples?|loaves|slices?|eggs?|dogs?|cats?|birds?|cows?|sheep|pigs?|fish|boys?|girls?|men|women|friends?|brothers?|sisters?|parents?|animals?|plants?|roses?|tulips?|cakes|taxis|people|paying|each|items|oranges|books|bicycles|diners|places|hens|goats|adults|children|tickets|coins|stamps|chops|sausages|chocolates|flowers|amperes?|per\\s+day|profit|loss|dollars?|cents?|units?|°c';
       const UNIT_CORE_ALL = UNIT_CORE_MULTI + '|m|s|g|l';
       const extractPhysUnit = (str, allowBareSingle) => {
         const s = String(str || '').replace(/\\?\$/g, '').trim();
@@ -9522,6 +9541,23 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         return false;
       };
 
+      const stripDescriptiveLabel = (s) => {
+        const txt = String(s || '').trim();
+        if (!txt || hasMultiVarAssignments(txt) || /[,;]|\s+(?:or|and)\s+/i.test(txt)) return txt;
+        if (/^=\s*[+-]?(?:\d|\.|\\(?:d|t)?frac|\\sqrt|\(|√)/.test(txt)) return txt.replace(/^=\s*/, '').trim();
+        const m = txt.match(/^\s*([a-zA-Z][a-zA-Z0-9\s'’_().-]{0,42}?)\s*=\s*(.+)$/);
+        if (!m) return txt;
+        const lhs = m[1].replace(/\s+/g, ' ').trim();
+        const rhs = m[2].trim();
+        if (!rhs || !/^[+-]?(?:\d|\.|\\(?:d|t)?frac|\\sqrt|\(|√)/.test(rhs)) return txt;
+        if (/^(?:when|for|if|let|since|as|given|where)\b/i.test(lhs)) return txt;
+        if (/[+\-*/^]/.test(lhs.replace(/^(?:overall|true|total|data|outside|overlap)\s+/i, '')) && !/^[a-zA-Z][a-zA-Z0-9\s'’_]*$/.test(lhs)) return txt;
+        const isProbLhs = /^(?:pr?|probability)\s*\([^()]{1,42}\)$/i.test(lhs) || /\bcombined\s+p\b/i.test(lhs);
+        const isKnownNoun = /^(?:overall\s+total|data\s+set\s+\w+\s+sum|total(?:\s+(?:surface\s+)?(?:area|height|volume|perimeter|cost|price|score|surveyed|surface))?|sum|mean|median|modes?|range|iqr|bearing|true\s+bearing|capacity|hcf|lcm|maximum|minimum|outside\s+region|overlap\s+region|union|area|perimeter(?:\s+[a-z])?|volume(?:\s+[a-z])?|surface\s+area(?:\s+[a-z])?|circumference|gradient|slope|[a-z][a-z'’]+(?:\s+[a-z0-9'’]+){0,3}'s\s+\w+)$/i.test(lhs);
+        if (isProbLhs || isKnownNoun) return rhs;
+        return txt;
+      };
+
       const cleanExpr = (s, allowBareSingle) => {
         let out = String(s || '')
           .replace(/<br\s*\/?>/gi, ' ')
@@ -9550,6 +9586,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           .trim();
         if (!hasMultiVarAssignments(out) && (out.match(/=/g) || []).length >= 2 && !/[,;]|\s+(?:or|and)\s+/i.test(out)) {
           out = out.split('=').pop().trim();
+        }
+        out = stripDescriptiveLabel(out);
+        if (!hasMultiVarAssignments(out) && (out.match(/=/g) || []).length === 1 && !/[,;]/.test(out)) {
+          const [lSide, rSide] = out.split('=').map((p) => p.trim());
+          if (lSide && rSide && !isNaN(num(lSide)) && !isNaN(num(rSide))) out = rSide;
         }
         return out;
       };
@@ -9822,6 +9863,189 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     };
   }
 
+  function escTblHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function stripQTag(stem) {
+    return String(stem || '')
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/^\s*(?:<b>)?\[(?=[^\]]*\d)[^\]]+\](?:<\/b>)?\s*/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function parseInlineTable(rawText) {
+    const clean = stripQTag(rawText).replace(/\\text\s*\{([^{}]*)\}/g, '$1').replace(/\\?\$/g, '').trim();
+    if (!clean) return { html: '', searchTxt: '' };
+
+    const parseColPairs = (rhs) => {
+      const segs = String(rhs || '').split(',').map((x) => x.trim()).filter(Boolean);
+      if (segs.length < 2) return null;
+      const pairs = [];
+      for (const seg of segs) {
+        const m = seg.match(/^([A-Za-z][A-Za-z0-9\s'’\/\-]{0,24}?)\s+(-?\d+(?:\.\d+)?%?|\?)$/);
+        if (!m) return null;
+        pairs.push([m[1].trim(), m[2].trim()]);
+      }
+      return pairs;
+    };
+
+    // Variant 1A: "Row1: Col1 87, Col2 38; Row2: Col1 129, Col2 56"
+    if (clean.includes(';') && clean.includes(':')) {
+      const afterIntro = clean.replace(/^.*?[.?']\s+(?=[A-Z0-9][^;]*:\s*[A-Za-z][^;]*\d)/, '').trim();
+      const parts = afterIntro.split(';').map((x) => x.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        const rows = [];
+        for (const p of parts) {
+          const mp = p.replace(/[.]+$/, '').match(/^([A-Za-z0-9][A-Za-z0-9\s'’\/\-]{0,28}?)\s*:\s*(.+)$/);
+          if (!mp) { rows.length = 0; break; }
+          const pairs = parseColPairs(mp[2]);
+          if (!pairs) { rows.length = 0; break; }
+          rows.push({ label: mp[1].trim(), pairs });
+        }
+        if (rows.length >= 2) {
+          const cols = rows[0].pairs.map((p) => p[0]);
+          const sameCols = rows.every((r) => r.pairs.length === cols.length && r.pairs.every((p, i) => p[0].toLowerCase() === cols[i].toLowerCase()));
+          if (sameCols) {
+            const hdr = `<tr><th></th>${cols.map((c) => `<th>${escTblHtml(c)}</th>`).join('')}</tr>`;
+            const body = rows.map((r) => `<tr><th>${escTblHtml(r.label)}</th>${r.pairs.map((p) => `<td>${escTblHtml(p[1])}</td>`).join('')}</tr>`).join('');
+            return { html: `<table class="pro-inline-tbl"><thead>${hdr}</thead><tbody>${body}</tbody></table>`, searchTxt: clean.toLowerCase() };
+          }
+        }
+      }
+    }
+
+    // Variant 1B: "Male (Glasses 15, Contacts 6, Neither 26); Female (Glasses 14, Contacts 8, Neither 31)"
+    const parenRows = [];
+    const rx1b = /(?:^|[:.;,\n]|\bacross|\bfor)\s*(?:and\s+)?([A-Za-z0-9][A-Za-z0-9\s'’\/\-]{0,26}?)\s*\(([^()]+)\)/gi;
+    for (const m of clean.matchAll(rx1b)) {
+      let rLbl = m[1].trim().replace(/^(?:of|whether|the|in)\s+/i, '').trim();
+      const pairs = parseColPairs(m[2]);
+      if (rLbl && pairs) parenRows.push({ label: rLbl, pairs });
+    }
+    if (parenRows.length >= 2) {
+      const cols = parenRows[0].pairs.map((p) => p[0]);
+      const sameCols = parenRows.every((r) => r.pairs.length === cols.length && r.pairs.every((p, i) => p[0].toLowerCase() === cols[i].toLowerCase()));
+      if (sameCols) {
+        const hdr = `<tr><th></th>${cols.map((c) => `<th>${escTblHtml(c)}</th>`).join('')}</tr>`;
+        const body = parenRows.map((r) => `<tr><th>${escTblHtml(r.label)}</th>${r.pairs.map((p) => `<td>${escTblHtml(p[1])}</td>`).join('')}</tr>`).join('');
+        return { html: `<table class="pro-inline-tbl"><thead>${hdr}</thead><tbody>${body}</tbody></table>`, searchTxt: clean.toLowerCase() };
+      }
+    }
+
+    // Variant 2: Single-row list "Chocolate (21), Strawberry (17), Lemon (4), Vanilla (15)"
+    const singleItems = [];
+    const rx2 = /(?:^|[:,]\s*)([A-Za-z][A-Za-z0-9\s'’.\-]{1,30}?)\s*\((\s*(?:\?|\d+(?:\.\d+)?%?)\s*)\)/g;
+    let lastEnd = 0;
+    for (const m of clean.matchAll(rx2)) {
+      const lbl = m[1].trim().replace(/^(?:shown|are|were|they\s+use|whether)\s*:\s*/i, '').trim();
+      if (!lbl || /^(?:page|p\.|fig|table)/i.test(lbl)) continue;
+      singleItems.push([lbl, m[2].trim()]);
+      lastEnd = m.index + m[0].length;
+    }
+    if (singleItems.length >= 3) {
+      const afterLast = clean.slice(lastEnd).match(/^\s*,\s*(?:and\s+)?([A-Z][A-Za-z0-9\s'’.]{1,26}?)(?=\s*[.;]|$)/);
+      if (afterLast && !/\b(?:how|what|find|estimate|calculate|it is known)\b/i.test(afterLast[1])) {
+        singleItems.push([afterLast[1].trim(), '?']);
+      }
+      const hdr = `<tr>${singleItems.map((it) => `<th>${escTblHtml(it[0])}</th>`).join('')}</tr>`;
+      const body = `<tr>${singleItems.map((it) => `<td>${escTblHtml(it[1])}</td>`).join('')}</tr>`;
+      return { html: `<table class="pro-inline-tbl"><thead>${hdr}</thead><tbody>${body}</tbody></table>`, searchTxt: clean.toLowerCase() };
+    }
+
+    return { html: '', searchTxt: '' };
+  }
+
+  function exPartRank(q) {
+    const raw = String((q && (q._partLbl || q.qid || q.num)) || '');
+    const m = raw.match(/(?:^|_)(?:0*(\d+))?([a-z]+)?(?:_([ivx]+|\d+))?$/i) || raw.match(/(\d*)([a-z]*)([ivx]*)/i);
+    if (!m) return 'zzzz';
+    const numPart = String(parseInt(m[1] || '0', 10) || 0).padStart(4, '0');
+    const letPart = (m[2] || '').toLowerCase().padStart(2, '_');
+    const subMap = { i: '01', ii: '02', iii: '03', iv: '04', v: '05', vi: '06' };
+    const subPart = subMap[(m[3] || '').toLowerCase()] || (m[3] || '').toLowerCase().padStart(2, '0');
+    return `${numPart}:${letPart}:${subPart}`;
+  }
+
+  function exGroupKeyOf(q) {
+    if (!q) return '';
+    if (q._exGroupKey) return String(q._exGroupKey);
+    const tid = q._topic || '';
+    const ty = q.ty || '';
+    const qid = String(q.qid || '');
+    const m = qid.match(/^[^_]+_([^_]+)_(?:[A-Z]+_)?(\d+)/i);
+    if (m) return `${tid}:${ty}:${m[1]}|${parseInt(m[2], 10)}`;
+    const st = String(q.stem || '');
+    const mb = st.match(/\[([^·\]]+?)[_\s]+0*(\d+)/i);
+    if (mb) return `${tid}:${ty}:${mb[1].trim()}|${parseInt(mb[2], 10)}`;
+    return '';
+  }
+
+  function extractSetupOnly(leadStem) {
+    const st = stripQTag(leadStem);
+    if (!st) return '';
+    const sents = st.split(/(?<=[.?!])\s+(?=[A-Z0-9])/);
+    if (sents.length <= 1) return st;
+    const cmdRe = /^(?:how\s+(?:many|much|long|far|often|old)|find\b|calculate\b|estimate\b|determine\b|copy\s+and\s+complete\b|complete\b|what\b|which\b|who\b|show\s+that\b|explain\b|state\b|write\b|draw\b|sketch\b|use\b|hence\b|construct\b|list\b|do\s+you\s+agree\b|why\b|evaluate\b|solve\b|simplify\b|factori[sz]e\b|expand\b|express\b)/i;
+    const keep = [];
+    for (let i = 0; i < sents.length; i++) {
+      const s = sents[i].trim();
+      if (i > 0 && i === sents.length - 1 && (cmdRe.test(s) || /\?\s*$/.test(s))) break;
+      if (i > 0 && cmdRe.test(s) && sents.slice(i).every((x) => cmdRe.test(x.trim()) || /\?\s*$/.test(x.trim()))) break;
+      keep.push(s);
+    }
+    return (keep.length ? keep.join(' ') : sents[0]).trim();
+  }
+
+  function buildParentContext(q, poolOrMap) {
+    if (!q) return { leadLabel: '', ctxText: '', inlineTableHtml: '', needsScan: false, sibs: [] };
+    const gk = exGroupKeyOf(q);
+    let sibs = [];
+    if (gk && poolOrMap) {
+      const arr = Array.isArray(poolOrMap) ? poolOrMap : Object.values(poolOrMap);
+      sibs = arr.filter((x) => x && exGroupKeyOf(x) === gk);
+      sibs.sort((a, b) => exPartRank(a).localeCompare(exPartRank(b)));
+    }
+    const leadQ = sibs.length > 1 ? sibs[0] : null;
+    const qClean = stripQTag(q.stem);
+    let ctxText = '';
+    let leadLabel = '';
+    if (leadQ && leadQ._ref !== q._ref) {
+      const candSetup = extractSetupOnly(leadQ.stem);
+      const sig = candSetup.slice(0, 26).toLowerCase();
+      if (candSetup && (!sig || !qClean.toLowerCase().includes(sig))) {
+        ctxText = candSetup;
+        leadLabel = String(leadQ._partLbl || leadQ.num || leadQ.qid || '').replace(/^.*_0*/, '');
+      }
+    }
+    // Note: if context itself came from a sub-part lacking setup because sibling b was in another case, combine any non-command sentence from sib[0]
+    const combinedSrc = ctxText ? (ctxText + ' ' + qClean) : qClean;
+    const tblRes = parseInlineTable(ctxText || qClean);
+    const tblFromQ = (!tblRes.html && ctxText) ? parseInlineTable(qClean) : { html: '', searchTxt: '' };
+    const inlineTableHtml = tblRes.html || tblFromQ.html || '';
+    const tblSearchTxt = tblRes.searchTxt || tblFromQ.searchTxt || '';
+    const mentionsVisual = /\b(?:table|alongside|diagram|grid|matrix|from this electorate|copy and complete|graph shown|spinner shown|chart|histogram|scatterplot|venn|tree diagram)\b/i.test(combinedSrc);
+    // If stem has a visual ref and EITHER no inline HTML table was parsed OR sub-part references categories/ranges missing from parsed summary table (e.g. "17 to 19" missing in "Female 216, Male 4822")
+    let tableCoversPrompt = !!inlineTableHtml;
+    if (tableCoversPrompt) {
+      const ageM = qClean.match(/\b(\d+\s+to\s+\d+|\d+\s+or\s+(?:under|over|more)|under\s+\d+)\b/i);
+      if (ageM && !tblSearchTxt.includes(ageM[1].toLowerCase())) tableCoversPrompt = false;
+      if (/\b(?:gold stars?|green stars?|4x4 matrix)\b/i.test(combinedSrc)) tableCoversPrompt = false;
+    }
+    const needsScan = !!(q.page && !q.fig && !q._isTwin && mentionsVisual && !tableCoversPrompt);
+    return { leadLabel, ctxText, inlineTableHtml, needsScan, sibs };
+  }
+
+  if (typeof root === 'object') {
+    root.__proParseInlineTable = parseInlineTable;
+    root.__proBuildParentContext = buildParentContext;
+  }
+
   return {
     MYP5Answers,
     upgradeNum,
@@ -9833,6 +10057,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     hasMultiVarAssignments,
     isCoordPairLike,
     applyPlainDenomGrouping,
+    parseInlineTable,
+    buildParentContext,
   };
 });
 
@@ -32291,12 +32517,17 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         );
         const tm = TIER_LBL_MAP[tierId] || TIER_LBL_MAP.med;
         const ntm = nextTierObj ? (TIER_LBL_MAP[nextTierObj.id] || TIER_LBL_MAP.hard) : null;
-        const nextTierQ = (() => {
+        const isUnsolvedQ = (iq) => !!(iq && iq._ref && iq._ref !== qObj._ref && !(subs[iq._ref] && (subs[iq._ref].st === 'ok' || subs[iq._ref].st === 'grn')));
+        const nextTierUnsolved = (() => {
           const its = (nextTierObj && Array.isArray(nextTierObj.items)) ? nextTierObj.items.map((it) => (it && it.q) || it).filter(Boolean) : [];
-          return its.find((iq) => { const sr = subs[iq._ref]; return !(sr && (sr.st === 'ok' || sr.st === 'grn')); }) || its[0] || null;
+          return its.find(isUnsolvedQ) || null;
+        })();
+        const nextTierQ = nextTierUnsolved || (() => {
+          const its = (nextTierObj && Array.isArray(nextTierObj.items)) ? nextTierObj.items.map((it) => (it && it.q) || it).filter(Boolean) : [];
+          return its[0] || null;
         })();
 
-        if (tierMastered && nextTierObj && nextTierQ && !atCaseEnd) {
+        if (tierMastered && nextTierObj && nextTierQ) {
           prompt = {
             caseKey,
             actionType: 'next_tier',
@@ -32337,9 +32568,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             };
           }
         } else {
-          const nextInTier = tierItems.map((it) => (it && it.q) || it).find((iq) => iq && iq._ref !== qObj._ref && !(subs[iq._ref] && (subs[iq._ref].st === 'ok' || subs[iq._ref].st === 'grn')))
-            || cQs[(cQs.findIndex((x) => x._ref === qObj._ref) + 1)] || null;
-          if (nextInTier && !atCaseEnd) {
+          const tierOfQ = (iq) => {
+            const raw = String((iq && (iq._effTier || iq.lv)) || '').toLowerCase();
+            if (raw === 'easy' || raw.includes('dễ')) return 'easy';
+            if (raw === 'hard' || raw.includes('khó')) return 'hard';
+            return 'med';
+          };
+          const expBtn = document.getElementById('st-bar-expand');
+          const isFullExpanded = !!(expBtn && expBtn.classList.contains('on'));
+          const nextInTier = tierItems.map((it) => (it && it.q) || it).find(isUnsolvedQ)
+            || cQs.find((x) => isUnsolvedQ(x) && tierOfQ(x) === tierId)
+            || null;
+          if (nextInTier && !(atCaseEnd && isFullExpanded)) {
             const qLbl = 'Câu ' + (nextInTier._partLbl || nextInTier.num || '');
             const subNote = isRetry
               ? `Đúng ở lần thử lại (chưa tính chuỗi lần 1 · ${doneCleanInTier}/${tierLen} vững)`
@@ -32358,6 +32598,25 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               nextTargetLabel: qLbl,
               headline: `${subNote} → Tiếp tục ${qLbl}`,
               ctaLabel: `→ Sang ${qLbl}`,
+            };
+          } else if (nextTierObj && nextTierUnsolved && ntm && !(atCaseEnd && isFullExpanded)) {
+            const nqLbl = 'Câu ' + (nextTierUnsolved._partLbl || nextTierUnsolved.num || '');
+            prompt = {
+              caseKey,
+              actionType: 'next_tier',
+              tierId,
+              tierLabel: tm.full,
+              count: doneCleanInTier,
+              threshold: tierLen,
+              blockAuto: isRetry,
+              delaySec,
+              hasNextTier: true,
+              nextTierId: nextTierObj.id,
+              nextTierLabel: ntm.full,
+              nextTierRef: nextTierUnsolved._ref,
+              nextTargetLabel: `Mức ${ntm.full} · ${nqLbl}`,
+              headline: `Đã hết câu ${tm.full} → Chuyển lên mức ${ntm.full} (${nqLbl})`,
+              ctaLabel: `⬆ Sang mức ${ntm.full}`,
             };
           } else {
             const natEnd = findNextNaturalTarget(tid, scode, ci);
@@ -32881,19 +33140,47 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
     }
 
-    /* ---- Sibling Multi-Part Switcher + Push Group + Batch Add ---- */
+    /* ---- Sibling Multi-Part Switcher + Parent Context/Table/Scan + Batch Add ---- */
     function injectSiblingPartsUI(inStage, curQ) {
       const oldPanel = document.getElementById('st-sib-panel');
       if (oldPanel) oldPanel.remove();
       const oldBtn = document.getElementById('st-tog-sibs');
       if (oldBtn) oldBtn.remove();
-      if (!inStage || ST.focus.mode !== 'question' || !curQ || !curQ._exGroupKey) return;
+      const oldCtxTop = document.getElementById('st-q-ctx-top');
+      if (oldCtxTop) oldCtxTop.remove();
+      const oldCtxBot = document.getElementById('st-q-ctx-bot');
+      if (oldCtxBot) oldCtxBot.remove();
+      if (!inStage || ST.focus.mode !== 'question' || !curQ) return;
 
       const ctx = (typeof window.__STUDIO_GET_PR_CTX === 'function') ? window.__STUDIO_GET_PR_CTX() : null;
       const pool = (ctx && Array.isArray(ctx.cachedList)) ? ctx.cachedList : [];
-      let sibs = pool.filter((x) => x && x._exGroupKey === curQ._exGroupKey);
-      if (sibs.length < 2 && window.SATTEST && SATTEST.Q_BY_REF) {
-        sibs = Object.values(SATTEST.Q_BY_REF).filter((x) => x && x._exGroupKey === curQ._exGroupKey);
+      const allMapOrArr = (window.SATTEST && SATTEST.Q_BY_REF && Object.keys(SATTEST.Q_BY_REF).length) ? SATTEST.Q_BY_REF : pool;
+      const qbox = document.querySelector('#view .stage-card .pgc .qbox');
+
+      const qCtx = (!ST.activeTwin && typeof window.__proBuildParentContext === 'function')
+        ? window.__proBuildParentContext(curQ, allMapOrArr)
+        : null;
+      if (qbox && qbox.parentNode && qCtx) {
+        if (qCtx.ctxText) {
+          const topEl = document.createElement('div');
+          topEl.id = 'st-q-ctx-top';
+          topEl.className = 'pro-ctx-box';
+          topEl.innerHTML = `<div class="pro-ctx-hd">📌 Đề chung (từ câu ${escH(qCtx.leadLabel || 'a')})</div><div>${M(qCtx.ctxText)}</div>`;
+          qbox.parentNode.insertBefore(topEl, qbox);
+        }
+        const wantScanFold = !!(qCtx.needsScan && curQ.page && !ST.splitOpen && !ST.showScan);
+        if (qCtx.inlineTableHtml || wantScanFold) {
+          const botEl = document.createElement('div');
+          botEl.id = 'st-q-ctx-bot';
+          botEl.innerHTML = `${qCtx.inlineTableHtml ? `<div style="overflow-x:auto">${qCtx.inlineTableHtml}</div>` : ''}${wantScanFold ? `<details class="st-auto-scan-fold" open><summary>📖 Bảng / Hình SGK (tr.${escH(curQ.page)})</summary><img class="st-auto-scan-img" src="pg/${escH(curQ.page)}.webp" alt="Trang SGK ${escH(curQ.page)}"></details>` : ''}`;
+          qbox.parentNode.insertBefore(botEl, qbox.nextSibling);
+        }
+      }
+
+      let sibs = (qCtx && Array.isArray(qCtx.sibs) && qCtx.sibs.length >= 2) ? qCtx.sibs : [];
+      if (sibs.length < 2 && curQ._exGroupKey) {
+        const allArr = Array.isArray(allMapOrArr) ? allMapOrArr : Object.values(allMapOrArr);
+        sibs = allArr.filter((x) => x && x._exGroupKey === curQ._exGroupKey);
       }
       if (sibs.length < 2) return;
       const sibRefs = sibs.map((x) => x._ref).filter(Boolean);
@@ -32911,7 +33198,6 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
 
       if (!ST.sibsOpen) return;
-      const qbox = document.querySelector('#view .stage-card .pgc .qbox');
       if (!qbox || !qbox.parentNode) return;
       const splitRes = window.__proSplitSharedStem
         ? window.__proSplitSharedStem(sibs, (sq) => String((sq && sq.stem) || '').replace(/^\s*(?:<b>)?\[(?=[^\]]*\d)[^\]]+\](?:<\/b>)?\s*/i, ''))
@@ -32952,7 +33238,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           }).join('')}
         </div>
       `;
-      qbox.parentNode.insertBefore(panel, qbox.nextSibling);
+      const botRef = document.getElementById('st-q-ctx-bot') || qbox;
+      botRef.parentNode.insertBefore(panel, botRef.nextSibling);
 
       panel.querySelectorAll('[data-st-sib-ref]').forEach((b) => {
         b.onclick = () => {
@@ -33615,6 +33902,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             } catch (_) {}
           }
           pushLiveFocus({ force: true }); renderUi();
+          setTimeout(() => { pushLiveFocus({ force: true }); renderUi(); }, 60);
           showToast('📝 Đã mở lại Ví dụ mẫu của Case này');
         };
         const adAppStage = document.getElementById('st-ad-approve-stage');
@@ -35651,6 +35939,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
     window.__STUDIO_ON_FOCUS = function (info) {
       if (!info) return;
+      const isTeachingStage = (info.mode === 'learn' || info.mode === 'example');
+      const stageOrCaseChanged = (info.mode !== ST.focus.mode) || (isTeachingStage && ((info.caseIdx || 0) !== (ST.focus.caseIdx || 0)));
       const changedQ = info.qRef && info.qRef !== ST.focus.qRef;
       if (changedQ || info.mode !== 'question') { ST.activeTwin = null; ST.showHint = false; ST.showStuSol = false; ST.showScan = false; ST.groupEx = false; ST.groupRefs = []; }
       if (info.mode === 'question' && info.qRef && ST.agenda && ST.agenda.active && ST.agenda.refs.includes(info.qRef)) {
@@ -35663,7 +35953,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         caseIdx: typeof info.caseIdx === 'number' ? info.caseIdx : 0,
         qRef: info.qRef || '',
       };
-      pushLiveFocus({ force: false });
+      pushLiveFocus({ force: !!(stageOrCaseChanged || isTeachingStage) });
       syncPractiseCounterFromStu(getActiveStuId(), false);
       renderUi();
       requestAnimationFrame(() => renderUi());
