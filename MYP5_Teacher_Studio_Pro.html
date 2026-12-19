@@ -5497,6 +5497,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .st-pr-ch-add:hover { background: #dbeafe; }
     .st-pr-ch-add.added { border-color: #86efac; background: #ecfdf5; color: #047857; }
     .st-pr-ch-add.added:hover { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
+    .st-pr-ch-addall { padding: 2px 7px; font-size: 9.5px; }
+    .st-pr-ch-bulk {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 4px 2px 0; font: 600 10.5px/1.2 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif); color: #475569;
+    }
+    .st-pr-ch-bulk-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .st-adaptive-bar {
       margin: 6px 0 4px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid #34d399; background: #ecfdf5;
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: #065f46; font: 600 11.5px/1.3 var(--font, system-ui, sans-serif);
@@ -32312,7 +32318,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
     function loadPlanForStu(stuId) {
       const all = loadJson(PLAN_KEY, {});
-      if (Array.isArray(all[stuId]) && all[stuId].length) return all[stuId];
+      if (Array.isArray(all[stuId])) return all[stuId];
       const seedTid = (ST.focus && ST.focus.topic && D.topics[ST.focus.topic]) ? ST.focus.topic : 'C20';
       const td = (D.topics && D.topics[seedTid]) || {};
       const seeded = [];
@@ -35005,12 +35011,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           return `<option value="${escH(tid)}"${PLAN_CH_FILTER === tid ? ' selected' : ''}>${escH('Ch.' + chNum + ' · ' + nm)}</option>`;
         }).join('');
         let itemsHtml = '';
+        const allVisibleKeys = [];
         ids.filter((tid) => PLAN_CH_FILTER === 'all' || PLAN_CH_FILTER === tid).forEach((tid) => {
           const td = D.topics[tid] || {};
           const chNum = parseInt(tid.replace(/\D+/g, ''), 10) || tid;
           const shortTitle = decH(String((td.topic && td.topic.name) || tid).replace(/^Chapter\s+\d+\s*[·:]\s*/i, ''));
           const chHead = `Ch.${chNum} · ${shortTitle}`;
           const skillRows = [];
+          const chapKeys = [];
           let firstKey3 = '';
           (td.lessons || []).forEach((ls) => {
             (ls.types || []).forEach((scode) => {
@@ -35022,6 +35030,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 if (qStr && !`${tid} ch.${chNum} ${shortTitle} ${secTag} ${title} ${scode}`.toLowerCase().includes(qStr)) return;
                 const key3 = `${tid}|${scode}|${ci}`;
                 if (!firstKey3) firstKey3 = key3;
+                chapKeys.push(key3);
+                allVisibleKeys.push(key3);
                 const added = planSet.has(key3);
                 const isRowActive = (ST.focus.topic === tid && ST.focus.skill === scode && ci === (ST.focus.caseIdx || 0));
                 skillRows.push(`
@@ -35036,22 +35046,38 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           });
           if (skillRows.length) {
             const isOpen = !!(qStr || PLAN_CH_FILTER !== 'all' || tid === ST.focus.topic || PLAN_CH_OPEN[tid]);
+            const chapAdded = chapKeys.filter((k) => planSet.has(k)).length;
+            const chapAllAdded = chapAdded === chapKeys.length;
+            const chapRem = chapKeys.length - chapAdded;
+            const chapBtnLbl = chapAllAdded
+              ? `✓ Đủ (${chapKeys.length})`
+              : (chapAdded > 0 ? `+ Thêm ${chapRem}/${chapKeys.length}` : `+ Cả chương (${chapKeys.length})`);
             itemsHtml += `
               <details class="st-pr-ch-grp" data-pr-chap="${escH(tid)}" data-pr-chfirst="${escH(firstKey3)}"${isOpen ? ' open' : ''}>
                 <summary class="st-pr-ch-hd" title="Bấm để mở chương này bên phải">
                   <span class="st-pr-ch-caret">▸</span>
                   <span class="st-pr-ch-nm" title="${escH(chHead)}">${escH(chHead)}</span>
-                  <span class="st-pr-ch-cnt">${skillRows.length}</span>
+                  <button type="button" class="st-pr-ch-add st-pr-ch-addall${chapAllAdded ? ' added' : ''}" data-pr-add-chap="${escH(tid)}" data-pr-keys="${escH(chapKeys.join(','))}" title="${chapAllAdded ? 'Bấm để bỏ toàn bộ mục chương này khỏi Giáo án' : 'Thêm toàn bộ các mục đang hiện của chương này vào Giáo án'}">${chapBtnLbl}</button>
                 </summary>
                 <div class="st-pr-ch-body">${skillRows.join('')}</div>
               </details>
             `;
           }
         });
+        const visAdded = allVisibleKeys.filter((k) => planSet.has(k)).length;
+        const visAllAdded = allVisibleKeys.length > 0 && visAdded === allVisibleKeys.length;
+        const visRem = allVisibleKeys.length - visAdded;
+        const bulkBarHtml = allVisibleKeys.length
+          ? `<div class="st-pr-ch-bulk">
+              <span class="st-pr-ch-bulk-lbl">${visAdded > 0 ? `Đã có ${visAdded}/${allVisibleKeys.length} mục` : `Đang hiện ${allVisibleKeys.length} mục`}</span>
+              <button type="button" class="st-pr-ch-add${visAllAdded ? ' added' : ''}" id="st-pr-add-all-vis" data-pr-viskeys="${escH(allVisibleKeys.join(','))}" title="${visAllAdded ? 'Bỏ toàn bộ các mục đang hiển thị khỏi Giáo án' : 'Thêm toàn bộ các mục đang hiển thị vào Giáo án'}">${visAllAdded ? `✕ Bỏ tất cả (${allVisibleKeys.length})` : `+ Thêm toàn bộ (${visRem})`}</button>
+            </div>`
+          : '';
         bodyHtml = `
           <div class="st-pr-ch-box">
             <input type="search" class="st-pr-ch-inp" id="st-pr-chq" value="${escH(PLAN_CH_QUERY)}" placeholder="Tìm theo chương, mã 20A, tên dạng...">
             <select id="st-pr-ch-sel" style="height:28px;border:1px solid #cbd5e1;border-radius:7px;font-size:11px;padding:0 6px;background:#fff;color:#0f172a">${chOpts}</select>
+            ${bulkBarHtml}
           </div>
           <div class="st-pr-list">${itemsHtml || '<div style="padding:18px;text-align:center;color:#64748b;font-size:11.5px">Không tìm thấy mục nào khớp từ khóa.</div>'}</div>
         `;
@@ -35124,6 +35150,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const firstKey = det.dataset.prChfirst || '';
         if (sum) {
           sum.onclick = (e) => {
+            if (e.target.closest('[data-pr-add-chap]')) { e.preventDefault(); return; }
             if (!det.open && firstKey) {
               e.preventDefault();
               PLAN_CH_OPEN[chapTid] = true;
@@ -35196,6 +35223,61 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           renderPlanRail(inStage, stuId, dispName);
         };
       });
+      const toggleBulkKeys = (keys, label) => {
+        if (!Array.isArray(keys) || !keys.length) return;
+        const sc = rail.querySelector('.st-pr-list');
+        if (sc) PLAN_LIST_SCROLL = sc.scrollTop;
+        const next = loadPlanForStu(stuId);
+        const keyOfItem = (x) => `${x.tid}|${x.scode}|${x.ci != null ? x.ci : (x.caseIdx || 0)}`;
+        const existSet = new Set(next.map(keyOfItem));
+        const allPresent = keys.every((k) => existSet.has(k));
+        if (allPresent) {
+          const dropSet = new Set(keys);
+          const filtered = next.filter((x) => !dropSet.has(keyOfItem(x)));
+          savePlanForStu(stuId, filtered);
+          showToast(`➖ Đã bỏ ${keys.length} mục (${label}) khỏi Giáo án`);
+        } else {
+          let addedCnt = 0;
+          keys.forEach((k) => {
+            if (existSet.has(k)) return;
+            const parts = String(k).split('|');
+            const tid = parts[0], scode = parts[1], ci = parseInt(parts[2] || '0', 10) || 0;
+            if (!tid || !scode) return;
+            const secTag = sectionTagOf(tid, scode);
+            const td = D.topics[tid] || {};
+            const sk = (td.types && td.types[scode]) || {};
+            const title = cleanCaseTitleOf(sk, ci, secTag || scode);
+            next.push({ id: `${tid}:${scode}:${ci}`, tid, scode, ci, secTag, title, role: 'Bài mới', planMin: 10, done: false, viewedSolCount: 0 });
+            existSet.add(k);
+            addedCnt++;
+          });
+          savePlanForStu(stuId, next);
+          showToast(`➕ Đã thêm ${addedCnt} mục (${label}) vào Giáo án`);
+        }
+        renderPlanRail(inStage, stuId, dispName);
+      };
+      rail.querySelectorAll('[data-pr-add-chap]').forEach((b) => {
+        b.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const chapTid = b.dataset.prAddChap || '';
+          const chNum = parseInt(chapTid.replace(/\D+/g, ''), 10) || chapTid;
+          const keys = String(b.dataset.prKeys || '').split(',').filter(Boolean);
+          toggleBulkKeys(keys, `Ch.${chNum}`);
+        };
+      });
+      const addAllVisBtn = rail.querySelector('#st-pr-add-all-vis');
+      if (addAllVisBtn) {
+        addAllVisBtn.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const lbl = PLAN_CH_QUERY.trim()
+            ? `"${PLAN_CH_QUERY.trim()}"`
+            : (PLAN_CH_FILTER !== 'all' ? `Ch.${parseInt(PLAN_CH_FILTER.replace(/\D+/g, ''), 10) || PLAN_CH_FILTER}` : 'đang hiển thị');
+          const visKeys = String(addAllVisBtn.dataset.prViskeys || '').split(',').filter(Boolean);
+          toggleBulkKeys(visKeys, lbl);
+        };
+      }
     }
 
     function syncTheoryPill(inStage) {
