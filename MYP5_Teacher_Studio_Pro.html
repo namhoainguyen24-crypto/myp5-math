@@ -4395,6 +4395,15 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     body.is-dragging-q .st-stage-carts .hw-drop-box {
       opacity: 1 !important; transform: scale(1.06); box-shadow: 0 0 0 3px rgba(37,99,235,.22) !important;
     }
+    body.st-zen-active .st-stage-carts .hw-drop-box:not(.has-items) { display: none !important; }
+    body.st-zen-active.is-dragging-q .st-stage-carts .hw-drop-box { display: inline-flex !important; }
+    body.st-zen-active .pt-qcard-head { gap: 5px !important; padding: 7px 11px !important; flex-wrap: wrap !important; }
+    body.st-zen-active .pt-qcard-head .pt-badge .pt-badge-txt { display: none !important; }
+    body.st-zen-active .pt-qcard-head .pt-badge { padding: 2px 7px !important; font-size: 11px !important; }
+    body.st-zen-active .pt-qcard-head .qcard-pick { gap: 4px !important; }
+    body.st-zen-active .pt-qcard-head .qcard-pick button { height: 23px !important; padding: 0 7px !important; font-size: 11px !important; }
+    body.st-zen-active .pt-case-lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: #64748b; }
+    body.st-split-open #st-dock-zoompg { display: none !important; }
 
     /* Soft Pastel Bead Clusters */
     .subtopic-bar { margin-bottom: 6px !important; }
@@ -4467,13 +4476,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       font: 500 13px/1.45 var(--font, system-ui, sans-serif); color: #1e3a8a;
     }
     .st-action-dock {
-      margin-top: 10px; padding: 7px 10px; border-radius: 11px;
+      margin-top: 9px; padding: 7px 9px; border-radius: 11px;
       background: #f8fafc; border: 1px solid #e2e8f0;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      display: flex; flex-direction: column; align-items: stretch; gap: 6px;
     }
-    .st-dock-grp { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .st-dock-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .st-dock-grp { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .st-dock-btn {
-      height: 28px; padding: 0 9px; border-radius: 999px; border: 1px solid #cbd5e1;
+      height: 26px; padding: 0 8px; border-radius: 999px; border: 1px solid #dbe3f0;
       background: #ffffff; color: #334155; font: 600 11.5px/1 var(--font, system-ui, sans-serif);
       cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
     }
@@ -4490,17 +4500,17 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       font: 700 11px/1 var(--font, system-ui, sans-serif); white-space: nowrap;
     }
     .st-dock-stu {
-      flex: 1 1 130px; min-width: 110px; height: 28px; padding: 0 10px; border-radius: 999px;
-      background: #ffffff; border: 1px solid #e2e8f0; display: inline-flex; align-items: center; gap: 6px;
-      font: 500 11.5px/1 var(--font, system-ui, sans-serif); color: #475569;
+      flex: 1 1 85px; min-width: 70px; height: 26px; padding: 0 4px; border-radius: 999px;
+      background: transparent; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 5px;
+      font: 500 11.5px/1 var(--font, system-ui, sans-serif); color: #64748b;
       overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     }
-    .st-dock-stu.is-typing { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
-    .st-dock-stu.has-sub { background: #ecfdf5; border-color: #86efac; color: #065f46; }
-    .st-dock-stu.is-wrong { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
-    .st-dock-stu.need-help { background: #fffbeb; border-color: #fcd34d; color: #b45309; font-weight: 700; }
+    .st-dock-stu.is-typing { background: #eff6ff; border-color: #93c5fd; color: #1e40af; padding: 0 9px; }
+    .st-dock-stu.has-sub { background: #ecfdf5; border-color: #86efac; color: #065f46; padding: 0 9px; }
+    .st-dock-stu.is-wrong { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; padding: 0 9px; }
+    .st-dock-stu.need-help { background: #fffbeb; border-color: #fcd34d; color: #b45309; font-weight: 700; padding: 0 9px; }
     .st-next-btn {
-      border: 0; border-radius: 999px; height: 28px; padding: 0 12px;
+      border: 0; border-radius: 999px; height: 26px; padding: 0 11px;
       background: #0f766e; color: #ffffff; font: 700 11.5px/1 var(--font, system-ui, sans-serif);
       cursor: pointer; white-space: nowrap;
     }
@@ -4536,9 +4546,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
     /* ---- Sticky Teacher Mark Scheme & Solutions Card ---- */
     .st-sol-box {
-      background: #fffbeb; border: 1px solid #fde68a; border-left: 3.5px solid #d97706;
-      border-radius: 11px; padding: 9px 13px; margin-top: 8px; font-size: 13.5px; line-height: 1.5; color: #1e293b;
-      display: flex; flex-direction: column; gap: 4px;
+      background: #fffdf5; border: 1px solid #fde68a; border-left: 3px solid #d97706;
+      border-radius: 10px; padding: 8px 12px; margin-top: 8px; font-size: 13px; line-height: 1.48; color: #1e293b;
+      display: flex; flex-direction: column; gap: 3px;
     }
     .st-sol-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 700 11.5px/1.2 var(--font, system-ui, sans-serif); color: #92400e; }
     .st-sol-steps { display: flex; flex-direction: column; gap: 3px; }
@@ -16277,7 +16287,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const codeMetaChip = pLblMeta ? `<span class="st-qmeta-pill" title="${escH('Mã gốc: ' + (q.qid || q._ref || ''))}">${escH(pLblMeta)}</span>` : '';
       const pgMetaChip = q.page ? `<button type="button" class="st-qmeta-pill is-pg" onclick="window.SATTEST&&SATTEST.openCbImgModal&&SATTEST.openCbImgModal('pg/${escH(q.page)}.webp','Haese MYP 5 · Trang ${escH(q.page)}')" title="Mở ảnh trang ${escH(q.page)} sách giáo khoa">📖 tr.${escH(q.page)}</button>` : '';
       const leftHead = `<span class="st-qhead-l">${ptMetaCard
-        ? `<span class="pt-badge" style="--pt:${ptMetaCard.color};--pt-bg:${ptMetaCard.bg};--pt-bd:${ptMetaCard.bd};--pt-ink:${ptMetaCard.ink}"><i></i><b>${escH(ptMetaCard.code)}</b> · ${escH(ptMetaCard.short)}</span>`
+        ? `<span class="pt-badge" title="${escH(ptMetaCard.code + ' · ' + ptMetaCard.short)}" style="--pt:${ptMetaCard.color};--pt-bg:${ptMetaCard.bg};--pt-bd:${ptMetaCard.bd};--pt-ink:${ptMetaCard.ink}"><i></i><b>${escH(ptMetaCard.code)}</b><span class="pt-badge-txt"> · ${escH(ptMetaCard.short)}</span></span>`
         : `<span class="sub-id">${escH(q.qid ? q.qid.replace(/^C\d{2}_/, '') : (q.title || ''))}</span>`}${codeMetaChip}${lvMetaChip}${pgMetaChip}</span>`;
       const ptHead = el('div', 'pt-qcard-head', leftHead);
       if (cwQBtn || hwQBtn) {
@@ -18980,8 +18990,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           const extraCurHtml = (curQ && !corePlan.coreIndices.includes(qIdx))
             ? `<div class="pt-cluster is-tier-cluster" style="--pt:#2563eb;--pt-bg:#eff6ff;--pt-bd:#bfdbfe;--pt-ink:#1e40af"><span class="pt-cl-hd" style="cursor:default"><b>📌 Đang mở</b></span><div class="pt-cl-circles">${mkBead(curQ, qIdx, 'Đang mở ngoài 6 câu cốt lõi')}</div></div>`
             : '';
-          const singleLbl = (!prMixMode && cases.length > 1) ? cleanTabName(activeCase) : '';
-          clustersWrapHtml = `<div class="pt-clusters">${singleLbl ? `<span class="pt-case-lbl">${M(singleLbl)}:</span>` : ''}${tierClustersHtml}${extraCurHtml}${expBtnHtml}</div>`;
+          clustersWrapHtml = `<div class="pt-clusters">${tierClustersHtml}${extraCurHtml}${expBtnHtml}</div>`;
         } else if (prMixMode && cases.length > 1) {
           const linesHtml = cases.map((_, cIdx) => {
             const subStats = stats.filter((st) => st.p.ci === cIdx);
@@ -18991,8 +19000,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           }).filter(Boolean).join('');
           clustersWrapHtml = `<div class="pt-case-rows">${linesHtml}${expBtnHtml ? `<div class="pt-clusters">${expBtnHtml}</div>` : ''}</div>`;
         } else {
-          const singleLbl = cases.length > 1 ? cleanTabName(activeCase) : '';
-          clustersWrapHtml = `<div class="pt-clusters">${singleLbl ? `<span class="pt-case-lbl">${M(singleLbl)}:</span>` : ''}${stats.map(mkCluster).join('')}${expBtnHtml}</div>`;
+          clustersWrapHtml = `<div class="pt-clusters">${stats.map(mkCluster).join('')}${expBtnHtml}</div>`;
         }
 
         const actsHtml = [
@@ -34009,7 +34017,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         ? findNextNaturalTarget((baseQ && baseQ._topic) || q._topic || ST.focus.topic, (baseQ && baseQ.ty) || q.ty || ST.focus.skill, typeof (baseQ ? baseQ.ci : q.ci) === 'number' ? (baseQ ? baseQ.ci : q.ci) : (ST.focus.caseIdx || 0))
         : null;
       const nextDis = inAgPos ? (!ag.hasNext && !natNext) : (!!(prNext && prNext.disabled) && !natNext);
-      const nextBtnTxt = inAgPos ? (ag.hasNext ? 'Câu tiếp →' : (natNext ? natNext.dockLbl : 'Xong buổi')) : (natNext ? natNext.dockLbl : 'Câu tiếp →');
+      const nextBtnTxtRaw = inAgPos ? (ag.hasNext ? 'Câu tiếp →' : (natNext ? natNext.dockLbl : 'Xong buổi')) : (natNext ? natNext.dockLbl : 'Câu tiếp →');
+      const nextBtnTxt = (nextBtnTxtRaw === 'Câu tiếp →') ? 'Tiếp →' : nextBtnTxtRaw;
       const nextBtnTitle = natNext ? ('Chuyển sang: ' + natNext.fullLabel) : 'Chuyển sang câu tiếp theo (→)';
       const steps = Array.isArray(q.sol) ? q.sol.filter(Boolean) : [];
       const keyStr = q.key != null ? String(q.key).trim() : '';
@@ -34126,23 +34135,27 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       pgc.appendChild(dock);
 
       dock.innerHTML = `
-        <div class="st-dock-grp">
-          <button type="button" class="st-dock-btn${ST.boardOpen ? ' on' : ''}" id="st-dock-board" title="Mở Bảng vẽ &amp; Nháp 2 chiều cùng Học sinh (phím B — hỗ trợ phóng toàn màn hình)">✏️ ${ST.boardOpen ? 'Đang mở Bảng vẽ' : 'Bảng vẽ'}</button>
-          ${hintList.length ? `<button type="button" class="st-dock-btn${ST.showHint ? ' on' : ''}" id="st-dock-hint" title="Hiện gợi ý trên cả 2 màn hình">💡 ${ST.showHint ? 'Đang hiện Hint' : 'Đẩy Hint'}</button>` : ''}
-          ${hasAnySol ? `<button type="button" class="st-dock-btn is-sol${ST.showStuSol ? ' on' : ''}" id="st-dock-sol" title="Hiện hoặc ẩn Lời giải &amp; Đáp án chuẩn trên màn hình Học sinh">📘 ${ST.showStuSol ? 'Đang hiện Giải' : 'Đẩy Solution'}</button>` : ''}
-          <button type="button" class="st-dock-btn is-twin${info.isTwin ? ' on' : (sub && sub.st === 'red' ? ' is-suggest' : '')}" id="st-dock-twin" title="Sinh ngay 1 câu tương tự khác số, khác dấu để học sinh làm lại câu này">↻ ${info.isTwin ? `Đổi số khác (#${info.twinSeq + 1})` : 'Câu tương tự'}</button>
-          ${info.isTwin ? `<button type="button" class="st-dock-btn" id="st-dock-twin-reset" title="Quay về câu gốc trên lộ trình">↩ Câu gốc</button>` : ''}
-          ${origGraphBtn ? `<button type="button" class="st-dock-btn" id="st-dock-graph" title="${(origGraphBtn.textContent || '').includes('Trục số') ? 'Mở trục số 1D tương tác' : 'Mở đồ thị minh họa Desmos'}">${(origGraphBtn.textContent || '').includes('Trục số') ? '📏 Trục số' : '📊 Đồ thị'}</button>` : ''}
-          ${(!info.isTwin && q.page) ? `<button type="button" class="st-dock-btn${ST.showScan ? ' on' : ''}" id="st-dock-scan" title="Chiếu ảnh trang sách ${q.page} sang Học sinh">📖 ${ST.showScan ? `Đang chiếu tr.${q.page}` : `Chiếu tr.${q.page}`}</button><button type="button" class="st-dock-btn" id="st-dock-zoompg" title="Xem phóng to trang SGK ${q.page}" style="padding:0 7px">🔍</button>` : ''}
+        <div class="st-dock-row st-dock-tools">
+          <div class="st-dock-grp">
+            <button type="button" class="st-dock-btn${ST.boardOpen ? ' on' : ''}" id="st-dock-board" title="Mở Bảng vẽ &amp; Nháp 2 chiều cùng Học sinh (phím B — hỗ trợ phóng toàn màn hình)">✏️ ${ST.boardOpen ? 'Đang mở' : 'Bảng'}</button>
+            ${hintList.length ? `<button type="button" class="st-dock-btn${ST.showHint ? ' on' : ''}" id="st-dock-hint" title="Hiện gợi ý trên cả 2 màn hình">💡 ${ST.showHint ? 'Ẩn Hint' : 'Hint'}</button>` : ''}
+            ${hasAnySol ? `<button type="button" class="st-dock-btn is-sol${ST.showStuSol ? ' on' : ''}" id="st-dock-sol" title="Hiện hoặc ẩn Lời giải &amp; Đáp án chuẩn trên màn hình Học sinh">📘 ${ST.showStuSol ? 'Ẩn Giải' : 'Giải'}</button>` : ''}
+            <button type="button" class="st-dock-btn is-twin${info.isTwin ? ' on' : (sub && sub.st === 'red' ? ' is-suggest' : '')}" id="st-dock-twin" title="Sinh ngay 1 câu tương tự khác số, khác dấu để học sinh làm lại câu này">↻ ${info.isTwin ? `Đổi #${info.twinSeq + 1}` : 'Đổi số'}</button>
+            ${info.isTwin ? `<button type="button" class="st-dock-btn" id="st-dock-twin-reset" title="Quay về câu gốc trên lộ trình">↩ Gốc</button>` : ''}
+            ${origGraphBtn ? `<button type="button" class="st-dock-btn" id="st-dock-graph" title="${(origGraphBtn.textContent || '').includes('Trục số') ? 'Mở trục số 1D tương tác' : 'Mở đồ thị minh họa Desmos'}">${(origGraphBtn.textContent || '').includes('Trục số') ? '📏 Trục số' : '📊 Đồ thị'}</button>` : ''}
+            ${(!info.isTwin && q.page) ? `<button type="button" class="st-dock-btn${ST.showScan ? ' on' : ''}" id="st-dock-scan" title="Chiếu ảnh trang sách ${q.page} sang Học sinh">📖 ${ST.showScan ? `Tắt tr.${q.page}` : `tr.${q.page}`}</button><button type="button" class="st-dock-btn" id="st-dock-zoompg" title="Xem phóng to trang SGK ${q.page}" style="padding:0 7px">🔍</button>` : ''}
+          </div>
         </div>
-        <div class="${stuCls}" id="st-dock-stu">${stuTxt}</div>
-        ${(sub && sub.selfCheck && sub.st !== 'ok' && sub.st !== 'grn' && sub.st !== 'red') ? `<div class="st-dock-grp" id="st-sc-grade-grp"><button type="button" class="st-dock-btn" id="st-sc-ok" style="color:#065f46;border-color:#86efac;background:#ecfdf5" title="Chấm Đạt cho câu tự luận/pending này">✓ Chấm Đạt</button><select id="st-sc-bad-tag" class="st-dock-btn" style="padding:0 5px;color:#7f1d1d;border-color:#fca5a5;background:#fff" title="Chọn nhanh nguyên nhân sai để ghi vào Radar"><option value="">Sai bước giải</option><option value="Kiểm tra lại dấu âm/dương (±)!">Sai dấu ±</option><option value="Đúng 1 phần nhưng còn thiếu nghiệm!">Thiếu nghiệm</option><option value="Kiểm tra lại đơn vị đo!">Sai đơn vị</option><option value="Kiểm tra lại bước làm tròn!">Làm tròn</option></select><button type="button" class="st-dock-btn" id="st-sc-bad" style="color:#b91c1c;border-color:#fca5a5;background:#fef2f2" title="Đánh dấu Chưa đạt để học sinh làm lại">✕ Chưa đạt</button></div>` : ''}
-        <div class="st-dock-grp">
-          <button type="button" class="st-dock-btn${ST.autoAdvance ? ' on' : ''}" id="st-auto-adv" title="Bật/tắt tự động chuyển sang câu hoặc dạng tiếp theo sau ${ST.autoAdvDelaySec || 3} giây khi học sinh làm đúng">⚡ ${ST.autoAdvance ? 'Đang tự chuyển' : 'Tự chuyển'}</button>
-          <button type="button" class="st-dock-btn" id="st-auto-delay" title="Chỉnh thời gian chờ Tự chuyển (2s / 3s / 5s)" style="padding:0 7px">⏱ ${ST.autoAdvDelaySec || 3}s</button>
-          <button type="button" class="st-mini-sq" id="st-dock-prev"${prevDis ? ' disabled' : ''} title="Câu trước (←)">‹</button>
-          <span class="st-dock-cnt" id="st-dock-cnt">${escH(cntTxt)}</span>
-          <button type="button" class="st-next-btn" id="st-dock-next"${nextDis ? ' disabled' : ''} title="${escH(nextBtnTitle)}">${escH(nextBtnTxt)}</button>
+        <div class="st-dock-row st-dock-nav">
+          <div class="${stuCls}" id="st-dock-stu">${stuTxt}</div>
+          ${(sub && sub.selfCheck && sub.st !== 'ok' && sub.st !== 'grn' && sub.st !== 'red') ? `<div class="st-dock-grp" id="st-sc-grade-grp"><button type="button" class="st-dock-btn" id="st-sc-ok" style="color:#065f46;border-color:#86efac;background:#ecfdf5" title="Chấm Đạt cho câu tự luận/pending này">✓ Đạt</button><select id="st-sc-bad-tag" class="st-dock-btn" style="padding:0 5px;color:#7f1d1d;border-color:#fca5a5;background:#fff" title="Chọn nhanh nguyên nhân sai để ghi vào Radar"><option value="">Sai bước giải</option><option value="Kiểm tra lại dấu âm/dương (±)!">Sai dấu ±</option><option value="Đúng 1 phần nhưng còn thiếu nghiệm!">Thiếu nghiệm</option><option value="Kiểm tra lại đơn vị đo!">Sai đơn vị</option><option value="Kiểm tra lại bước làm tròn!">Làm tròn</option></select><button type="button" class="st-dock-btn" id="st-sc-bad" style="color:#b91c1c;border-color:#fca5a5;background:#fef2f2" title="Đánh dấu Chưa đạt để học sinh làm lại">✕ Chưa đạt</button></div>` : ''}
+          <div class="st-dock-grp">
+            <button type="button" class="st-dock-btn${ST.autoAdvance ? ' on' : ''}" id="st-auto-adv" title="Bật/tắt tự động chuyển sang câu hoặc dạng tiếp theo sau ${ST.autoAdvDelaySec || 3} giây khi học sinh làm đúng">⚡ Tự chuyển</button>
+            <button type="button" class="st-dock-btn" id="st-auto-delay" title="Chỉnh thời gian chờ Tự chuyển (2s / 3s / 5s)" style="padding:0 7px">⏱ ${ST.autoAdvDelaySec || 3}s</button>
+            <button type="button" class="st-mini-sq" id="st-dock-prev"${prevDis ? ' disabled' : ''} title="Câu trước (←)">‹</button>
+            <span class="st-dock-cnt" id="st-dock-cnt">${escH(cntTxt)}</span>
+            <button type="button" class="st-next-btn" id="st-dock-next"${nextDis ? ' disabled' : ''} title="${escH(nextBtnTitle)}">${escH(nextBtnTxt)}</button>
+          </div>
         </div>
       `;
 
@@ -34161,8 +34174,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       pgc.appendChild(solEl);
       solEl.innerHTML = `
         <div class="st-sol-hd">
-          <span>👨‍🏫 Lời giải &amp; Đáp án chuẩn · ${escH(prettyQCode)}</span>
-          ${ST.showStuSol ? '<span class="st-sol-live-pill">📡 Đang hiện bên Học sinh</span>' : '<span class="st-sol-priv-pill">👁 Chỉ Giáo viên thấy</span>'}
+          <span>📘 Đáp án chuẩn · ${escH(prettyQCode)}</span>
+          ${ST.showStuSol ? '<span class="st-sol-live-pill">📡 Đang hiện bên HS</span>' : ''}
         </div>
         ${steps.length ? `<div class="st-sol-steps">${steps.map((l) => `<div>${M(l)}</div>`).join('')}</div>` : ''}
         ${(typeof window.__proShadedVennForQ === 'function') ? window.__proShadedVennForQ(q) : ''}
