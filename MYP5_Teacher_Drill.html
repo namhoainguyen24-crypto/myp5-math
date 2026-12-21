@@ -10704,7 +10704,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 })();
 
 </script>
-<script src="data/myp5_drill_all.js?v=20261203a"></script>
+<script src="data/myp5_drill_all.js?v=20261203b"></script>
 <script>
 /* IB MYP 5 Math route engine. Data: window.SAT = {topic, lessons, types, qs, check, img}. */
 (function () {
@@ -17088,6 +17088,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
       const renderLeftPane = (curCase) => {
         const thG = resolveCaseTheoryGraph(curCase);
+        const hasLv2 = !!(curCase && curCase.learnV2 && window.__MYP5_LEARN_SIM);
         const hasIQ = !!curCase.dragQuad;
         if (!hasIQ) visMode = 'graph';
         const showZoom = visMode === 'graph' && !!thG;
@@ -17111,7 +17112,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (zIn) zIn.onclick = () => { if (scaleIdx < SCALES.length - 1) { scaleIdx++; applyZoom(); } };
 
         visStage.classList.remove('is-iq', 'is-alg', 'is-iq-mode', 'is-zoomed');
-        if (visMode === 'iq' && hasIQ) {
+        if (hasLv2) {
+          visStage.classList.add('is-iq-mode');
+          visStage.innerHTML = '<div class="lv2-studio-sim"></div>';
+          const _stInit = (window.__DRILL_GET_LEARN_SIM && window.__DRILL_GET_LEARN_SIM(curTopic, code, viewIdx)) || null;
+          window.__MYP5_LEARN_SIM.mountSimulator(visStage.querySelector('.lv2-studio-sim'), curCase.learnV2.sim, {
+            initialState: _stInit && _stInit.simState,
+            onChange: (simState) => {
+              if (window.__DRILL_ON_LEARN_SIM) window.__DRILL_ON_LEARN_SIM(curTopic, code, viewIdx, simState, (_stInit && _stInit.stepIdx) || 0);
+            }
+          });
+          coordEl.textContent = curCase.learnV2.sim && curCase.learnV2.sim.type && curCase.learnV2.sim.type.startsWith('3d_') ? 'Drag to rotate 3D · Use sliders & slice buttons to explore.' : 'Adjust sliders and toggles to explore live.';
+        } else if (visMode === 'iq' && hasIQ) {
           visStage.classList.add('is-iq-mode');
           mountInteractiveQuad(visStage, curCase.dragQuad);
           coordEl.textContent = 'Drag the vertex or move the slider to see how roots and turning points respond.';
@@ -17704,6 +17716,24 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const hasBoardVis = steps.some((s) => !!s.board);
         const theoryHTML = theoryBarHTML(curCase, activeCase);
 
+        if (curCase && curCase.learnV2 && window.__MYP5_LEARN_SIM) {
+          kc.innerHTML = `${stageBarHTML('')}<div class="learnv2-host"></div>`;
+          bindStageBar(kc);
+          paintTabs();
+          const lvHost = kc.querySelector('.learnv2-host');
+          const initSim = (window.__DRILL_GET_LEARN_SIM && window.__DRILL_GET_LEARN_SIM(curTopic, code, activeCase)) || null;
+          const simCtrl = window.__MYP5_LEARN_SIM.mountCard(lvHost, curCase, {
+            topicId: curTopic, skillCode: code, caseIdx: activeCase, role: 'teacher',
+            initialState: initSim && initSim.simState,
+            initialStep: initSim && initSim.stepIdx,
+            onStateChange: (simState, stepIdx) => {
+              if (window.__DRILL_ON_LEARN_SIM) window.__DRILL_ON_LEARN_SIM(curTopic, code, activeCase, simState, stepIdx);
+            }
+          });
+          kc.__learnSimCtrl = simCtrl;
+          kc.__onStepKey = (dir) => { if (simCtrl && simCtrl.stepBy) simCtrl.stepBy(dir); };
+          return;
+        }
         if (baseGraph || hasBoardVis || curCase.dragQuad) {
           kc.innerHTML = `${stageBarHTML('')}${theoryHTML}${notationHTML}<div class="exb"><span class="t">EXAMPLE</span><span class="ex-txt">${M(curCase.ex)}</span></div><div class="we-vis-grid stage-mid"><div class="we-vis-pane" id="we-vis-pane"></div><div class="board is-we-board we-steps-pane" id="we-steps-pane"></div></div>`;
           bindStageBar(kc);
@@ -25221,7 +25251,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const basePage = basePageUrl.toString();
       const buildLink = (id, nm, tg, ex, mn, lockMode) => {
         const p = new URLSearchParams();
-        p.set('v', '20261203a');
+        p.set('v', '20261203b');
         const sIdClean = (id || '').trim();
         if (sIdClean) p.set('student', sIdClean);
         if (nm) p.set('name', nm.trim());
@@ -31648,6 +31678,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       showHint: false,
       showDiag: false,
       showScan: false,
+      learnSim: null,
       groupEx: false,
       groupRefs: [],
       penColor: '#1d4ed8',
@@ -33145,6 +33176,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         autoFollow: !!ST.liveFollow,
         adaptiveMode: ST.adaptiveMode,
         adaptivePrompt: ST.adaptivePrompt,
+        learnSim: ST.learnSim,
         autoAdvance: !!ST.autoAdvance,
         autoAdvDelaySec: ST.autoAdvDelaySec || 3,
         updatedAt: Date.now(),
@@ -33173,6 +33205,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         groupRefs: ST.groupEx ? (ST.groupRefs || []) : [],
         adaptiveMode: ST.adaptiveMode,
         adaptivePrompt: ST.adaptivePrompt,
+        learnSim: ST.learnSim,
         autoAdvance: !!ST.autoAdvance,
         autoAdvDelaySec: ST.autoAdvDelaySec || 3,
         updatedAt: Date.now(),
@@ -35344,7 +35377,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
     function syncTheoryPill(inStage) {
       const oldPill = document.getElementById('st-theory-pill');
-      if (!inStage) { if (oldPill) oldPill.remove(); return; }
+      if (!inStage || document.querySelector('#view .learnv2-host')) { if (oldPill) oldPill.remove(); return; }
       const thBar = document.querySelector('#view .learn-theory-bar');
       const stepsBar = document.querySelector('#view .steps4');
       if (!thBar || !stepsBar) { if (oldPill) oldPill.remove(); return; }
@@ -35944,7 +35977,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (bIdx > 0) p.set('b', String(bIdx));
       const cfg = (window.SAT_TRACK && SAT_TRACK.getCloudConfig) ? SAT_TRACK.getCloudConfig() : {};
       if (cfg.url && cfg.anonKey) { p.set('sb_url', cfg.url); p.set('sb_key', cfg.anonKey); }
-      p.set('v', '20261203a');
+      p.set('v', '20261203b');
       return 'MYP5_Student_Drill.html?' + p.toString();
     }
 
@@ -36289,6 +36322,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const stageOrCaseChanged = (info.mode !== ST.focus.mode) || (isTeachingStage && ((info.caseIdx || 0) !== (ST.focus.caseIdx || 0)));
       const changedQ = info.qRef && info.qRef !== ST.focus.qRef;
       if (changedQ || info.mode !== 'question') { ST.activeTwin = null; ST.showHint = false; ST.showDiag = false; ST.showStuSol = false; ST.showScan = false; ST.groupEx = false; ST.groupRefs = []; }
+      if (stageOrCaseChanged) { const _nk = (info.topic || 'C20') + ':' + (info.skill || 'QFN') + ':' + (info.caseIdx || 0); if (!ST.learnSim || ST.learnSim.key !== _nk) ST.learnSim = null; }
       if (info.mode === 'question' && info.qRef && ST.agenda && ST.agenda.active && ST.agenda.refs.includes(info.qRef)) {
         ST.agenda.lastRef = info.qRef;
       }
@@ -36364,7 +36398,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const payload = { v: 1, id: sId, n: stuName, tg, dt, ov: { q: ovQ, acc: ovAcc, min: ovMin, sec: ovSec }, d: { q: dayQ, ok1, mul, wr }, sk: studied, hw: hwList, c: comment };
       const u = new URL('MYP5_Student_Drill.html', location.href);
       u.search = '';
-      u.searchParams.set('v', '20261203a');
+      u.searchParams.set('v', '20261203b');
       u.searchParams.set('student', sId);
       u.searchParams.set('name', stuName);
       u.searchParams.set('target', String(tg));
@@ -36736,6 +36770,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     }
 
     /* ---- Init Realtime Sync & Boot UI ---- */
+    window.__DRILL_GET_LEARN_SIM = (tid, sk, ci) => {
+      const key = tid + ':' + sk + ':' + ci;
+      return (ST.learnSim && ST.learnSim.key === key) ? ST.learnSim : null;
+    };
+    window.__DRILL_ON_LEARN_SIM = (tid, sk, ci, simState, stepIdx) => {
+      const stuId = getActiveStuId();
+      const key = tid + ':' + sk + ':' + ci;
+      const pkt = { key, simState, stepIdx, updatedAt: Date.now() };
+      ST.learnSim = pkt;
+      setLiveForStu(stuId, { learnSim: pkt });
+      postRt({ type: 'learn_sim', stuId, key, simState, stepIdx, updatedAt: pkt.updatedAt });
+    };
     function initStudioPro() {
       syncInitialFocusBeforeBoot();
       if (typeof window.__createProSync === 'function') {
@@ -36756,6 +36802,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               ST.stuConnected = true;
               setLiveForStu(curStu, { typing: { qRef: msg.qRef, text: msg.text || '', ts: msg.ts } });
               renderUi();
+            } else if (msg.type === 'stu_learn_sim' && msg.key) {
+              ST.stuConnected = true;
+              const _curKey = (ST.focus.topic || '') + ':' + (ST.focus.skill || '') + ':' + (ST.focus.caseIdx || 0);
+              if (msg.key !== _curKey) return;
+              const _incTs = +msg.updatedAt || Date.now();
+              if (ST.learnSim && ST.learnSim.key === msg.key && (+ST.learnSim.updatedAt || 0) > _incTs) return;
+              ST.learnSim = { key: msg.key, simState: msg.simState, stepIdx: msg.stepIdx, updatedAt: _incTs };
+              setLiveForStu(curStu, { learnSim: ST.learnSim });
+              const _kc = document.querySelector('#stage-host .card.ki');
+              if (_kc && _kc.__learnSimCtrl) {
+                _kc.__learnSimCtrl.setState(msg.simState, msg.stepIdx, true);
+              }
             } else if (msg.type === 'stu_peek') {
               ST.stuConnected = true;
               ST.stuPeek = (msg.peek === 'learn' || msg.peek === 'example' || msg.peek === 'examples')

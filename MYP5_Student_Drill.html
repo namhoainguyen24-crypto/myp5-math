@@ -9437,7 +9437,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 })();
 
 </script>
-<script src="data/myp5_drill_all.js?v=20261203a"></script>
+<script src="data/myp5_drill_all.js?v=20261203b"></script>
 <script>
 /* IB MYP 5 Math route engine. Data: window.SAT = {topic, lessons, types, qs, check, img}. */
 (function () {
@@ -15435,6 +15435,18 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const hasBoardVis = steps.some((s) => !!s.board);
         const theoryHTML = theoryBarHTML(curCase, activeCase);
 
+        if (curCase && curCase.learnV2 && window.__MYP5_LEARN_SIM) {
+          kc.innerHTML = `${stageBarHTML('')}<div class="learnv2-host"></div>`;
+          bindStageBar(kc);
+          paintTabs();
+          const lvHost = kc.querySelector('.learnv2-host');
+          const simCtrl = window.__MYP5_LEARN_SIM.mountCard(lvHost, curCase, {
+            topicId: curTopic, skillCode: code, caseIdx: activeCase, role: 'student_route'
+          });
+          kc.__learnSimCtrl = simCtrl;
+          kc.__onStepKey = (dir) => { if (simCtrl && simCtrl.stepBy) simCtrl.stepBy(dir); };
+          return;
+        }
         if (baseGraph || hasBoardVis || curCase.dragQuad) {
           kc.innerHTML = `${stageBarHTML('')}${theoryHTML}${notationHTML}<div class="exb"><span class="t">EXAMPLE</span><span class="ex-txt">${M(curCase.ex)}</span></div><div class="we-vis-grid stage-mid"><div class="we-vis-pane" id="we-vis-pane"></div><div class="board is-we-board we-steps-pane" id="we-steps-pane"></div></div>`;
           bindStageBar(kc);
@@ -27646,7 +27658,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const all = loadJson(LIVE_KEY, {});
       return (all && all[stuId]) || {
         stuId, mode: 'waiting', secKey: '', caseIdx: 0, qRef: '',
-        showScan: false, showHint: false, showDiag: false, showSol: false, groupEx: false, groupRefs: [], boardOpen: false, boardMode: 'pad', boardShare: true, allowStuDraw: true,
+        showScan: false, showHint: false, showDiag: false, showSol: false, groupEx: false, learnSim: null, groupRefs: [], boardOpen: false, boardMode: 'pad', boardShare: true, allowStuDraw: true,
         boardPages: 1, stuDrafts: {}, stuSubmits: {}, updatedAt: 0
       };
     }
@@ -28504,6 +28516,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const weGraphHtml = weSvg ? `<div class="pro-th-graph">${weSvg}${cur.thGraphNote ? `<div class="pro-th-gnote">${M(cur.thGraphNote)}</div>` : ''}</div>` : '';
       const leftSteps = `<div style="display:flex;flex-direction:column;gap:8px">${exText ? `<div style="font-size:15.5px;line-height:1.5"><b>🌟 WORKED EXAMPLE:</b> ${M(exText)}</div>` : ''}${stepsHtml}</div>`;
       const workedBlockHtml = `<div class="pro-th-grid${weSvg ? '' : ' is-one'}">${leftSteps}${weGraphHtml}</div>`;
+      if (cur && cur.learnV2 && window.__MYP5_LEARN_SIM && (mode === 'learn' || mode === 'example')) {
+        return `<div class="pro-th-stack">${tabsHtml}<div class="learnv2-stu-host" data-lv2-tid="${escH(tid)}" data-lv2-sk="${escH(scode)}" data-lv2-ci="${ci}"></div></div>`;
+      }
       if (mode === 'learn') {
         const leadTxt = ki.lead || thObj.summary || sk.how || '';
         const spotTxt = sk.spot || '';
@@ -28679,11 +28694,19 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               </div>`);
 
         const curPeekView = SUI.localPeek || (isLearn ? (lv.mode || 'learn') : 'active');
-        const peekBarHtml = `<div class="spro-peek-bar">
-          <button type="button" class="spro-peek-btn${curPeekView === 'learn' ? ' on' : ''}" data-spro-peek="learn">📘 Learn</button>
-          <button type="button" class="spro-peek-btn${curPeekView === 'example' ? ' on' : ''}" data-spro-peek="example">📝 Ví dụ</button>
-          ${(!isLearn && q) ? `<button type="button" class="spro-peek-btn${curPeekView === 'active' ? ' on' : ''}" data-spro-peek="active">✏️ Bài tập (${escH(prettyCodeOfQ(q, secL).replace(/^Câu\s*/i, ''))})</button>` : ''}
-        </div>`;
+        const _lv2Cases = (skObj && skObj.ki && Array.isArray(skObj.ki.cases)) ? skObj.ki.cases : [];
+        const _lv2CurCase = _lv2Cases[lv.caseIdx || 0] || _lv2Cases[0] || null;
+        const _hasLv2 = !!(_lv2CurCase && _lv2CurCase.learnV2 && window.__MYP5_LEARN_SIM);
+        const peekBarHtml = _hasLv2
+          ? `<div class="spro-peek-bar">
+              <button type="button" class="spro-peek-btn${(curPeekView === 'learn' || curPeekView === 'example') ? ' on' : ''}" data-spro-peek="learn">📘 Lý thuyết &amp; Mô phỏng</button>
+              ${(!isLearn && q) ? `<button type="button" class="spro-peek-btn${curPeekView === 'active' ? ' on' : ''}" data-spro-peek="active">✏️ Bài tập (${escH(prettyCodeOfQ(q, secL).replace(/^Câu\s*/i, ''))})</button>` : ''}
+            </div>`
+          : `<div class="spro-peek-bar">
+              <button type="button" class="spro-peek-btn${curPeekView === 'learn' ? ' on' : ''}" data-spro-peek="learn">📘 Learn</button>
+              <button type="button" class="spro-peek-btn${curPeekView === 'example' ? ' on' : ''}" data-spro-peek="example">📝 Ví dụ</button>
+              ${(!isLearn && q) ? `<button type="button" class="spro-peek-btn${curPeekView === 'active' ? ' on' : ''}" data-spro-peek="active">✏️ Bài tập (${escH(prettyCodeOfQ(q, secL).replace(/^Câu\s*/i, ''))})</button>` : ''}
+            </div>`;
 
         const ap = (!isLearn && q && lv.adaptivePrompt && lv.adaptivePrompt.caseKey === (tid + ':' + scode + ':' + (lv.caseIdx || 0))) ? lv.adaptivePrompt : null;
         const adaptBannerHtml = ap ? (() => {
@@ -29201,6 +29224,33 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           if (nw) nw.scrollTop = prevPadScroll;
         }
       });
+      if (SUI._activeLearnSimCtrl && SUI._activeLearnSimCtrl.ctrl && SUI._activeLearnSimCtrl.ctrl.destroy) {
+        try { SUI._activeLearnSimCtrl.ctrl.destroy(); } catch (_) {}
+      }
+      SUI._activeLearnSimCtrl = null;
+      const _lv2Host = root.querySelector('.learnv2-stu-host');
+      if (_lv2Host && window.__MYP5_LEARN_SIM) {
+        const _tid = _lv2Host.dataset.lv2Tid, _sk = _lv2Host.dataset.lv2Sk, _ci = +(_lv2Host.dataset.lv2Ci || 0);
+        const _td = D.topics && D.topics[_tid];
+        const _skObj = _td && _td.types && _td.types[_sk];
+        const _cs = _skObj && _skObj.ki && _skObj.ki.cases && _skObj.ki.cases[_ci];
+        if (_cs && _cs.learnV2) {
+          const _lsKey = _tid + ':' + _sk + ':' + _ci;
+          const _init = (SUI.live.learnSim && SUI.live.learnSim.key === _lsKey) ? SUI.live.learnSim : null;
+          const _ctrl = window.__MYP5_LEARN_SIM.mountCard(_lv2Host, _cs, {
+            topicId: _tid, skillCode: _sk, caseIdx: _ci, role: 'student_live',
+            initialState: _init && _init.simState,
+            initialStep: _init && _init.stepIdx,
+            onStateChange: (simState, stepIdx) => {
+              const _pkt = { key: _lsKey, simState, stepIdx, updatedAt: Date.now() };
+              SUI.live.learnSim = _pkt;
+              saveLiveForStu(stuId, SUI.live);
+              postRt({ type: 'stu_learn_sim', stuId, key: _lsKey, simState, stepIdx, updatedAt: _pkt.updatedAt });
+            }
+          });
+          SUI._activeLearnSimCtrl = { key: _lsKey, ctrl: _ctrl };
+        }
+      }
       observePadWraps(root, redrawLiveBoards);
     }
 
@@ -29319,6 +29369,17 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         saveLiveForStu(stuId, SUI.live);
         if (SUI.isOpen) { SUI.tab = 'live'; renderLive(); }
         else updateOuterHeaderTrigger();
+        return;
+      }
+      if (msg.type === 'learn_sim' && msg.key) {
+        if (isActivePeer) SUI.connected = true;
+        const _incTs = +msg.updatedAt || nowMs;
+        if (SUI.live.learnSim && SUI.live.learnSim.key === msg.key && (+SUI.live.learnSim.updatedAt || 0) > _incTs) return;
+        SUI.live.learnSim = { key: msg.key, simState: msg.simState, stepIdx: msg.stepIdx, updatedAt: _incTs };
+        saveLiveForStu(stuId, SUI.live);
+        if (SUI._activeLearnSimCtrl && SUI._activeLearnSimCtrl.key === msg.key && SUI._activeLearnSimCtrl.ctrl) {
+          SUI._activeLearnSimCtrl.ctrl.setState(msg.simState, msg.stepIdx, true);
+        }
         return;
       }
       if (msg.type === 'board_cfg' && msg.state) {
