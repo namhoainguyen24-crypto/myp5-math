@@ -12178,7 +12178,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 })();
 
 </script>
-<script src="data/myp5_drill_all.js?v=20261225b"></script>
+<script src="data/myp5_drill_all.js?v=20261225c"></script>
 <script>
 /* IB MYP 5 Math route engine. Data: window.SAT = {topic, lessons, types, qs, check, img}. */
 (function () {
@@ -26731,7 +26731,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const basePage = basePageUrl.toString();
       const buildLink = (id, nm, tg, ex, mn, lockMode) => {
         const p = new URLSearchParams();
-        p.set('v', '20261225b');
+        p.set('v', '20261225c');
         const sIdClean = (id || '').trim();
         if (sIdClean) p.set('student', sIdClean);
         if (nm) p.set('name', nm.trim());
@@ -32681,7 +32681,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       return null;
     }
 
-    window.__proGenerateTwinQuestion = function (baseQ, seqNo, allQsPool) {
+    window.__proGenerateTwinQuestion = function (baseQ, seqNo, allQsPool, opts) {
       if (!baseQ) return null;
       seqNo = Math.max(1, parseInt(seqNo, 10) || 1);
       if (typeof window.__proDrillTwin === 'function') {
@@ -32692,6 +32692,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       /* Layer 1: Parametric Mathematical Generator (100% fresh numbers, signs & recomputed solution) */
       const gen = tryParametricTwin(baseQ, seqNo);
       if (gen) return gen;
+      if (opts && opts.parametricOnly) return null;
 
       /* Layer 2: Textbook Sibling Reserve Pool (deduplicated priority queue so siblings rotate across full pool!) */
       const pool = Array.isArray(allQsPool) ? allQsPool : [];
@@ -38317,7 +38318,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       if (bIdx > 0) p.set('b', String(bIdx));
       const cfg = (window.SAT_TRACK && SAT_TRACK.getCloudConfig) ? SAT_TRACK.getCloudConfig() : {};
       if (cfg.url && cfg.anonKey) { p.set('sb_url', cfg.url); p.set('sb_key', cfg.anonKey); }
-      p.set('v', '20261225b');
+      p.set('v', '20261225c');
       return 'MYP5_Student_Drill.html?' + p.toString();
     }
 
@@ -38743,7 +38744,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const payload = { v: 1, id: sId, n: stuName, tg, dt, ov: { q: ovQ, acc: ovAcc, min: ovMin, sec: ovSec }, d: { q: dayQ, ok1, mul, wr }, sk: studied, hw: hwList, c: comment };
       const u = new URL('MYP5_Student_Drill.html', location.href);
       u.search = '';
-      u.searchParams.set('v', '20261225b');
+      u.searchParams.set('v', '20261225c');
       u.searchParams.set('student', sId);
       u.searchParams.set('name', stuName);
       u.searchParams.set('target', String(tg));
@@ -40509,6 +40510,73 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     });
   }
 
+  function sgkGroupKey(q) {
+    if (!q || !q._isSgk) return '';
+    const qid = String(q.qid || '').trim();
+    if (!qid) return '';
+    const m = qid.match(/^(.+?_\d+)[a-z](?:_[ivx]+)?$/i);
+    if (m) return m[1];
+    if (/_\d+$/.test(qid)) return qid;
+    return '';
+  }
+
+  function sgkGroupParts(q) {
+    const gk = sgkGroupKey(q);
+    if (!gk) return q ? [q] : [];
+    const list = (IDX.sgkByCh[q._topic] || []).filter((x) => sgkGroupKey(x) === gk);
+    if (!list.length) return [q];
+    return list.slice().sort((a, b) => ((Number(a.n) || 0) - (Number(b.n) || 0)) || String(a.qid || '').localeCompare(String(b.qid || '')));
+  }
+
+  function sgkIntroFromStem(rawStem) {
+    const s = String(rawStem || '').replace(/^<b>\s*\[[^\]]*\]\s*<\/b>\s*/i, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    const cut = s.search(/\b(Determine|Find|Draw|Calculate|Estimate|Hence|Use your|Illustrate|Show that|State|Write down)\b/i);
+    let intro = cut > 18 ? s.slice(0, cut).trim() : '';
+    if (!intro) {
+      const dot = s.indexOf('. ');
+      if (dot >= 18 && dot <= 260) intro = s.slice(0, dot + 1).trim();
+    }
+    intro = intro.replace(/[:;,.\s]+$/, (ch) => (ch.includes('.') ? '.' : '')).trim();
+    if (intro.length < 18 || intro.length > 280) return '';
+    return intro;
+  }
+
+  function withSharedSgkContext(q) {
+    if (!q) return q;
+    const cloned = Object.assign({}, q);
+    if (!cloned._isSgk || cloned._hasSharedCtx) return cloned;
+    const parts = sgkGroupParts(cloned);
+    if (parts.length > 1 && parts[0]._ref !== cloned._ref) {
+      const intro = sgkIntroFromStem(parts[0].stem);
+      const plainCur = String(cloned.stem || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+      if (intro && !plainCur.includes(intro.slice(0, Math.min(28, intro.length)).toLowerCase())) {
+        cloned._sharedCtx = intro;
+        cloned._hasSharedCtx = true;
+      }
+    }
+    return cloned;
+  }
+
+  function nextSgkPart(q) {
+    if (!q || !q._isSgk) return null;
+    const parts = sgkGroupParts(q);
+    if (parts.length < 2) return null;
+    const idx = parts.findIndex((p) => p._ref === q._ref);
+    if (idx < 0 || idx + 1 >= parts.length) return null;
+    return parts[idx + 1];
+  }
+
+  function canParametricTwin(q) {
+    if (!q) return false;
+    if (!q._isSgk) return true;
+    if (typeof window.__proGenerateTwinQuestion !== 'function') return false;
+    try {
+      const t = window.__proGenerateTwinQuestion(q, 1, [], { parametricOnly: true });
+      return !!(t && t._twinKind === 'gen');
+    } catch (_) { return false; }
+  }
+
   function cloneSkillFromMeta(meta, customQs) {
     return {
       id: meta.id, tid: meta.tid, scode: meta.scode, ci: meta.ci,
@@ -41903,15 +41971,20 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     </div>`;
     const cards = filtered.slice(0, ST_LS.sgkLimit).map((q) => {
       const isIn = inRefs.has(q._ref);
+      const grp = sgkGroupParts(q);
+      const grpBtn = grp.length >= 2
+        ? `<button type="button" class="sgk-add-btn" data-lsv-sgk-grp="${escH(q._ref)}" title="Thêm toàn bộ các ý của bài này vào buổi học">+ Cả bài (${grp.length} ý)</button>`
+        : '';
       return `<div class="sgk-card">
         <div class="sgk-card-top">
           <span class="sgk-tag">📖 ${escH(q.qid || q._lsvLbl)}</span>
           <span class="badge ${q._lsvDiff}">${diffLabel(q._lsvDiff)}</span>
         </div>
         <div class="sgk-stem">${_M(safeExcerpt(cleanStemRaw(q), 160))}</div>
-        <div class="sgk-acts">
+        <div class="sgk-acts" style="flex-wrap:wrap">
           <button type="button" class="sgk-go-btn" data-lsv-sgk-go="${escH(q._ref)}">⚡ Chiếu ngay</button>
           <button type="button" class="sgk-add-btn ${isIn ? 'in' : ''}" data-lsv-sgk-add="${escH(q._ref)}">${isIn ? '✓ Trong buổi' : '+ Buổi'}</button>
+          ${grpBtn}
         </div>
       </div>`;
     }).join('');
@@ -42237,7 +42310,8 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     if (q) {
       const ctxObj = (typeof window.__proBuildParentContext === 'function' && window.SATTEST && SATTEST.Q_BY_REF)
         ? window.__proBuildParentContext(q, SATTEST.Q_BY_REF) : null;
-      const ctxHtml = (ctxObj && ctxObj.ctxText) ? `<div class="sb-ctx"><b>📌 Đề chung:</b> ${_M(ctxObj.ctxText)}</div>` : '';
+      const ctxTextVal = (ctxObj && ctxObj.ctxText) || q._sharedCtx || '';
+      const ctxHtml = ctxTextVal ? `<div class="sb-ctx"><b>📌 Đề chung:</b> ${_M(ctxTextVal)}</div>` : '';
       const tblHtml = (ctxObj && ctxObj.inlineTableHtml) ? `<div class="sb-iw-wrap">${ctxObj.inlineTableHtml}</div>` : '';
       const eqsHtml = (Array.isArray(q.eqs) ? q.eqs : []).map((e) => `<div class="sb-math">${_M(e)}</div>`).join('');
       let figHtml = '';
@@ -42513,7 +42587,17 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
                     <div class="practise-qstrip-left">
                       <span class="shared-pill">Câu ${curIdxInCase >= 0 ? (curIdxInCase + 1) + '/' + caseQs.length : caseQs.length}</span>
                       ${caseQs.map((q) => renderPillHtml(q, 'stage-qpill')).join('')}
-                      ${curQ ? '<button type="button" class="twin-btn" data-lsv-act="spawn-twin" title="Sinh câu đổi số cùng dạng">↻ Đổi số</button>' : ''}
+                      ${(() => {
+                        if (!curQ) return '';
+                        if (!curQ._isSgk || canParametricTwin(curQ)) {
+                          return '<button type="button" class="twin-btn" data-lsv-act="spawn-twin" title="Sinh câu đổi số cùng dạng">↻ Đổi số</button>';
+                        }
+                        const nxt = nextSgkPart(curQ);
+                        if (nxt) {
+                          return `<button type="button" class="twin-btn" data-lsv-act="next-sgk-part" title="Chuyển sang ý tiếp theo của bài SGK này">📖 Ý tiếp (${escH(nxt._lsvLbl)})</button>`;
+                        }
+                        return '';
+                      })()}
                       ${hasCollapsible ? `<button type="button" class="twin-btn" data-lsv-act="toggle-diag">${ST_LS.showDiag ? '🙈 Ẩn sơ đồ' : '📊 Hiện sơ đồ'}</button>` : ''}
                       ${stuPillHtml}
                     </div>
@@ -42901,6 +42985,26 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     const pool = (meta && meta.poolQs) || sk.questions || [];
     const base = (forceDiff ? pool.find((x) => x._lsvDiff === forceDiff) : null) || (targetSkill ? (pool[0] || q) : (q || pool[0]));
     if (!base || typeof window.__proGenerateTwinQuestion !== 'function') return null;
+    if (!targetSkill && !forceDiff && q && q._isSgk) {
+      const twSgk = window.__proGenerateTwinQuestion(base, twinSeqCounter + 1, [], { parametricOnly: true });
+      if (!twSgk) {
+        const nxt = nextSgkPart(q);
+        if (nxt) {
+          addSgkRef(nxt._ref, true);
+          showToast(`📖 Đã mở ý tiếp theo ${nxt.qid || nxt._lsvLbl}`);
+          return null;
+        }
+        showToast('Câu SGK gốc này chưa có đổi số tự động — bấm 📖 SGK để chọn câu khác.');
+        return null;
+      }
+      twinSeqCounter++;
+      twinDisplayCounter++;
+      const dS = normDiff(twSgk.lv || twSgk.tag || base._lsvDiff);
+      const wrS = Object.assign({}, twSgk, { _isTwin: true, _baseRef: base._ref, _twinSeq: twinSeqCounter, _twinDisp: twinDisplayCounter, _lsvDiff: dS, _lsvLbl: 'T' + twinDisplayCounter });
+      sk.questions.push(wrS);
+      showToast(`↻ Đã sinh câu tương tự ${wrS._lsvLbl} (${diffLabel(dS)})`);
+      return wrS;
+    }
     twinSeqCounter++;
     twinDisplayCounter++;
     const tw = window.__proGenerateTwinQuestion(base, twinSeqCounter, pool);
@@ -42962,9 +43066,33 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       ST_LS.skills.push(sk);
     }
     let ex = sk.questions.find((x) => x._ref === q._ref);
-    if (!ex) { ex = Object.assign({}, q); sk.questions.push(ex); }
+    if (!ex) { ex = withSharedSgkContext(q); sk.questions.push(ex); }
     if (goNow) selectQuestion(ex, false);
     else { render(); showToast(`✓ Đã thêm câu SGK ${q.qid || q._lsvLbl}`); }
+  }
+
+  function addSgkGroup(ref) {
+    const q = IDX.sgkList.find((x) => x._ref === ref);
+    if (!q) return;
+    const parts = sgkGroupParts(q);
+    if (!parts.length) return;
+    const cid = caseIdOf(q._topic, q.ty, q.ci || 0);
+    let sk = ST_LS.skills.find((s) => s.id === cid) || ST_LS.skills.find((s) => s.tid === q._topic && s.scode === q.ty);
+    if (!sk) {
+      const m = IDX.casesById[cid] || (IDX.casesByCh[q._topic] || [])[0];
+      if (!m) return;
+      sk = cloneSkillFromMeta(m);
+      ST_LS.skills.push(sk);
+    }
+    let firstAdded = null;
+    parts.forEach((p) => {
+      let ex = sk.questions.find((x) => x._ref === p._ref);
+      if (!ex) { ex = withSharedSgkContext(p); sk.questions.push(ex); }
+      if (!firstAdded) firstAdded = ex;
+    });
+    if (firstAdded) selectQuestion(firstAdded, false);
+    else render();
+    showToast(`📖 Đã thêm đủ ${parts.length} ý của bài SGK!`);
   }
 
   function updateVisDomLive() {
@@ -43009,13 +43137,24 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     rootEl.querySelectorAll('[data-lsv-all]').forEach((el) => el.onclick = () => { ST_LS.sbCh = null; ST_LS.sbSgk = false; ST_LS.sbChExpanded = false; ST_LS.leftScroll = 0; render(); });
     rootEl.querySelectorAll('[data-lsv-ch-exp]').forEach((el) => el.onclick = () => { ST_LS.sbSgk = false; ST_LS.sbChExpanded = !ST_LS.sbChExpanded; render(); });
     rootEl.querySelectorAll('[data-lsv-ch]').forEach((el) => el.onclick = () => { ST_LS.sbSgk = false; ST_LS.sbCh = el.dataset.lsvCh; ST_LS.sbChExpanded = false; ST_LS.leftScroll = 0; render(); });
-    rootEl.querySelectorAll('[data-lsv-sgk]').forEach((el) => el.onclick = () => { ST_LS.sbSgk = !ST_LS.sbSgk; ST_LS.sbCh = null; ST_LS.sbChExpanded = false; ST_LS.leftScroll = 0; render(); });
+    rootEl.querySelectorAll('[data-lsv-sgk]').forEach((el) => el.onclick = () => {
+      const opening = !ST_LS.sbSgk;
+      ST_LS.sbSgk = opening;
+      ST_LS.sbCh = null; ST_LS.sbChExpanded = false; ST_LS.leftScroll = 0;
+      if (opening && ST_LS.sgkFltCh === 'all') {
+        const curTid = (curCaseMeta() && curCaseMeta().tid) || (ST_LS.skills[0] && ST_LS.skills[0].tid) || 'all';
+        ST_LS.sgkFltCh = curTid;
+        ST_LS.sgkLimit = 30;
+      }
+      render();
+    });
     rootEl.querySelectorAll('[data-lsv-sec-col]').forEach((el) => el.onclick = () => { const s = el.dataset.lsvSecCol; ST_LS.sbSecCol[s] = !ST_LS.sbSecCol[s]; render(); });
 
     rootEl.querySelectorAll('[data-lsv-sgkd]').forEach((el) => el.onclick = () => { ST_LS.sgkFltDiff = el.dataset.lsvSgkd; ST_LS.sgkLimit = 24; render(); });
     rootEl.querySelectorAll('[data-lsv-sgk-more]').forEach((el) => el.onclick = () => { ST_LS.sgkLimit += 24; render(); });
     rootEl.querySelectorAll('[data-lsv-sgk-go]').forEach((el) => el.onclick = () => addSgkRef(el.dataset.lsvSgkGo, true));
     rootEl.querySelectorAll('[data-lsv-sgk-add]').forEach((el) => el.onclick = () => addSgkRef(el.dataset.lsvSgkAdd, false));
+    rootEl.querySelectorAll('[data-lsv-sgk-grp]').forEach((el) => el.onclick = () => addSgkGroup(el.dataset.lsvSgkGrp));
     const sgkSel = document.getElementById('lsvSgkChSel');
     if (sgkSel) sgkSel.onchange = () => { ST_LS.sgkFltCh = sgkSel.value; ST_LS.sgkLimit = 24; render(); };
     const sgkInp = document.getElementById('lsvSgkInp');
@@ -43062,7 +43201,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const pool = (IDX.sgkBySec[sk.tid + ':' + sk.scode] || []).concat(IDX.sgkByCh[sk.tid] || []);
       const pick = pool.find((x) => !used.has(x._ref));
       if (!pick) { showToast('Đã hết câu SGK cho mục này.'); return; }
-      const cloned = Object.assign({}, pick);
+      const cloned = withSharedSgkContext(pick);
       sk.questions.push(cloned);
       selectQuestion(cloned, false);
       showToast(`📖 Đã thêm SGK ${pick.qid || pick._lsvLbl}`);
@@ -43519,6 +43658,10 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         ST_LS.moreOpen = false;
         const tw = spawnTwin();
         if (tw) selectQuestion(tw, false);
+      } else if (a === 'next-sgk-part') {
+        ST_LS.moreOpen = false;
+        const nxt = nextSgkPart(ST_LS.liveQ);
+        if (nxt) addSgkRef(nxt._ref, true);
       } else if (a === 'add-hw' && ST_LS.liveQ) {
         if (typeof window.hwCartAdd === 'function') {
           window.hwCartAdd([ST_LS.liveQ._ref]);

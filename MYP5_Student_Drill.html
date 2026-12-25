@@ -9714,7 +9714,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 })();
 
 </script>
-<script src="data/myp5_drill_all.js?v=20261225b"></script>
+<script src="data/myp5_drill_all.js?v=20261225c"></script>
 <script>
 /* IB MYP 5 Math route engine. Data: window.SAT = {topic, lessons, types, qs, check, img}. */
 (function () {
@@ -29387,8 +29387,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             ? `<div style="margin-top:8px">${window.__MYP5_IW.renderFig(qItem, SUI.draftAns, SUI.iwSlotRes)}</div>`
             : (qItem.fig ? `<div style="margin-top:8px">${figHtmlOf(qItem.fig)}</div>` : '');
           const c = (!skipCtx && typeof window.__proBuildParentContext === 'function') ? window.__proBuildParentContext(qItem, Q_BY_REF) : null;
-          const ctxHtml = (c && c.ctxText)
-            ? `<div class="pro-ctx-box"><div class="pro-ctx-hd">📌 Đề chung (từ câu ${escH(c.leadLabel || 'a')})</div><div>${M(c.ctxText)}</div></div>`
+          const ctxTextVal = (c && c.ctxText) || (qItem && qItem._sharedCtx) || '';
+          const ctxHtml = ctxTextVal
+            ? `<div class="pro-ctx-box"><div class="pro-ctx-hd">📌 Đề chung (từ câu ${escH((c && c.leadLabel) || 'a')})</div><div>${M(ctxTextVal)}</div></div>`
             : '';
           const tblHtml = (c && c.inlineTableHtml) ? `<div style="overflow-x:auto">${c.inlineTableHtml}</div>` : '';
           return `${ctxHtml}<div>${M(stTxt)}</div>${(qItem.eqs || []).map((e) => `<div style="margin-top:6px">${M(e)}</div>`).join('')}${tblHtml}${vecHtml}`;

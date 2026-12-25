@@ -31432,13 +31432,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       return null;
     }
 
-    window.__proGenerateTwinQuestion = function (baseQ, seqNo, allQsPool) {
+    window.__proGenerateTwinQuestion = function (baseQ, seqNo, allQsPool, opts) {
       if (!baseQ) return null;
       seqNo = Math.max(1, parseInt(seqNo, 10) || 1);
 
       /* Layer 1: Parametric Mathematical Generator (100% fresh numbers, signs & recomputed solution) */
       const gen = tryParametricTwin(baseQ, seqNo);
       if (gen) return gen;
+      if (opts && opts.parametricOnly) return null;
 
       /* Layer 2: Textbook Sibling Reserve Pool (deduplicated priority queue so siblings rotate across full pool!) */
       const pool = Array.isArray(allQsPool) ? allQsPool : [];
