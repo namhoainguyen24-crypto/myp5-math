@@ -6592,7 +6592,7 @@ body.lsv-split-open #lsV4Root .lsv-tbtn { padding: 0 7px; font-size: 10.5px; }
   border: 1px solid #c7d2fe; background: #eef2ff; color: var(--pri-dk);
   font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; cursor: pointer;
 }
-#lsV4Root .twin-btn:hover { background: var(--pri); color: #fff; border-color: var(--pri); }
+#lsV4Root .twin-btn:hover, #lsV4Root .twin-btn.on { background: var(--pri); color: #fff; border-color: var(--pri); }
 #lsV4Root .stu-live-pill {
   font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
   background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0;
@@ -7154,6 +7154,172 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
   font-size: 11px; font-weight: 700; height: 29px; padding: 0 10px; border-radius: 9px;
   cursor: pointer; white-space: nowrap; flex: none;
 }
+
+
+/* ==== Interactive Row-Arrangement & n! Guided Demo (window.__MYP5_PERM_DEMO) ==== */
+.pdemo-card {
+  margin: 10px 0 12px;
+  border: 1.5px solid #c7d2fe;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f8faff 0%, #ffffff 100%);
+  box-shadow: 0 6px 20px rgba(67, 56, 202, 0.08);
+  overflow: hidden;
+  font-family: inherit;
+  color: #0f172a;
+}
+.pdemo-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 9px 12px; background: #eef2ff; border-bottom: 1px solid #c7d2fe;
+}
+.pdemo-hd-l { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+.pdemo-ttl { font-size: 13px; font-weight: 800; color: #312e81; }
+.pdemo-legend { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.pdemo-lchip {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10.5px; font-weight: 700; padding: 1.5px 6px; border-radius: 999px;
+  border: 1px solid var(--p-bd, #94a3b8); background: var(--p-bg, #f1f5f9); color: var(--p-fg, #0f172a);
+}
+.pdemo-lchip b { font-weight: 900; }
+.pdemo-hd-r { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.pdemo-sync-btn {
+  border: 1px solid #cbd5e1; background: #fff; color: #475569;
+  font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; cursor: pointer;
+}
+.pdemo-sync-btn.on { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+.pdemo-live-badge {
+  font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46;
+}
+.pdemo-nsel {
+  font-size: 10.5px; font-weight: 700; color: #1e293b; background: #fff;
+  border: 1px solid #cbd5e1; border-radius: 7px; padding: 2.5px 6px; cursor: pointer;
+}
+.pdemo-nbtn {
+  border: 1px solid #cbd5e1; background: #fff; color: #334155;
+  font-size: 10.5px; font-weight: 800; padding: 2.5px 6.5px; border-radius: 6px; cursor: pointer;
+}
+.pdemo-nbtn.on { background: #4338ca; border-color: #4338ca; color: #fff; }
+.pdemo-close {
+  border: 1px solid #cbd5e1; background: #fff; color: #475569; width: 24px; height: 24px;
+  border-radius: 7px; font-weight: 800; cursor: pointer; line-height: 1;
+}
+.pdemo-close:hover { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+
+.pdemo-stages {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+}
+.pdemo-stbtn {
+  border: 1px solid #cbd5e1; background: #fff; color: #334155;
+  font-size: 11.5px; font-weight: 700; padding: 4.5px 10px; border-radius: 9px; cursor: pointer;
+}
+.pdemo-stbtn:hover { border-color: #818cf8; color: #3730a3; }
+.pdemo-stbtn.on { background: #4338ca; border-color: #4338ca; color: #fff; box-shadow: 0 2px 6px rgba(67,56,202,.25); }
+.pdemo-stpill {
+  font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+  background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe;
+}
+.pdemo-stpill.muted { background: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; font-weight: 600; }
+.pdemo-hide-btn {
+  margin-left: auto; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e;
+  font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; cursor: pointer;
+}
+.pdemo-hide-btn.open { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+
+.pdemo-subbar {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  padding: 7px 12px; border-bottom: 1px solid #f1f5f9;
+}
+.pdemo-subbtn {
+  border: 1px solid #cbd5e1; background: #fff; color: #334155;
+  font-size: 11px; font-weight: 700; padding: 3.5px 9px; border-radius: 999px; cursor: pointer;
+}
+.pdemo-subbtn.on { background: #0f766e; border-color: #0f766e; color: #fff; }
+.pdemo-subbtn.c1.on { background: #059669; border-color: #059669; }
+.pdemo-subbtn.c2.on { background: #0284c7; border-color: #0284c7; }
+.pdemo-subbtn.trap { border-color: #fca5a5; color: #b91c1c; background: #fef2f2; }
+.pdemo-subbtn.trap.on { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+.pdemo-svg-wrap {
+  padding: 10px 12px 6px; display: flex; justify-content: center; overflow-x: auto;
+}
+.pdemo-svg-wrap svg { max-width: 100%; height: auto; display: block; }
+
+.pdemo-grid-wrap { padding: 4px 12px 10px; }
+.pdemo-cols {
+  display: grid; gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+}
+.pdemo-col {
+  border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; padding: 6px;
+}
+.pdemo-col.is-lead { border-color: #4f46e5; background: #eef2ff; box-shadow: 0 0 0 2px rgba(79,70,229,.12); }
+.pdemo-col-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  font-size: 10.5px; font-weight: 800; color: #334155; margin-bottom: 5px;
+  padding-bottom: 3px; border-bottom: 1px dashed #cbd5e1;
+}
+.pdemo-col-hd button {
+  border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 0; text-align: left; width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+}
+.pdemo-col-cnt {
+  font-size: 9.5px; font-weight: 800; color: #475569; background: #e2e8f0; padding: 0.5px 5px; border-radius: 999px;
+}
+.pdemo-rows { display: flex; flex-direction: column; gap: 3px; }
+.pdemo-row {
+  display: flex; align-items: center; justify-content: center; gap: 2.5px;
+  padding: 2.5px 4px; border-radius: 6px; border: 1px solid transparent; background: #fff;
+  cursor: pointer; transition: opacity .15s ease, transform .12s ease;
+}
+.pdemo-row:hover { border-color: #818cf8; transform: translateY(-1px); }
+.pdemo-row.dim { opacity: 0.22; }
+.pdemo-row.hit-c1 { background: #ecfdf5; border-color: #34d399; box-shadow: 0 1px 3px rgba(5,150,105,.15); }
+.pdemo-row.hit-c2 { background: #f0f9ff; border-color: #38bdf8; box-shadow: 0 1px 3px rgba(2,132,199,.15); }
+.pdemo-row.hit-trap { background: #fef2f2; border: 1.5px dashed #ef4444; }
+.pdemo-row.is-focus { box-shadow: 0 0 0 2px #4f46e5; opacity: 1 !important; }
+.pdemo-tile {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 21px; height: 21px; border-radius: 5px; font-size: 11px; font-weight: 900;
+  border: 1px solid var(--p-bd, #94a3b8); background: var(--p-bg, #f1f5f9); color: var(--p-fg, #0f172a);
+}
+.pdemo-mini-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.5px; padding: 2px 0;
+}
+.pdemo-mini-cell {
+  height: 11px; border-radius: 3px; background: #e2e8f0; border: 1px solid transparent;
+}
+.pdemo-mini-cell.hit-c1 { background: #10b981; border-color: #047857; }
+.pdemo-mini-cell.hit-c2 { background: #0ea5e9; border-color: #0369a1; }
+.pdemo-mini-cell.hit-trap { background: #fca5a5; border-color: #dc2626; }
+.pdemo-mini-cell.dim { opacity: 0.25; }
+.pdemo-sample-strip {
+  display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed #cbd5e1;
+  align-items: center;
+}
+.pdemo-sample-lbl { font-size: 10.5px; font-weight: 700; color: #64748b; }
+
+.pdemo-explain {
+  margin: 0 12px 12px; padding: 9px 12px; border-radius: 10px;
+  font-size: 12px; line-height: 1.5; border: 1px solid #c7d2fe; background: #eef2ff; color: #1e293b;
+}
+.pdemo-explain.warn { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
+.pdemo-explain.trap { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+.pdemo-explain.ans { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
+.pdemo-frac-box {
+  display: inline-flex; align-items: center; gap: 6px; vertical-align: middle;
+  margin: 2px 4px; padding: 3px 9px; border-radius: 8px; background: #fff; border: 1px solid #6ee7b7;
+  font-size: 13.5px; font-weight: 800; color: #065f46;
+}
+.pdemo-frac {
+  display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; vertical-align: middle;
+}
+.pdemo-frac > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 1.5px; }
+.pdemo-frac > span:last-child { padding: 1.5px 4px 0; }
+.pdemo-c1-tx { color: #047857; font-weight: 800; }
+.pdemo-c2-tx { color: #0369a1; font-weight: 800; }
+.pdemo-trap-tx { color: #b91c1c; font-weight: 800; }
+.pdemo-rp-cv { width: 100%; }
 
   </style></head><body>
 <header class="app is-teacher"><div class="in"><div class="logo">MYP 5 Math<em class="role-pill is-teacher" style="background:#dcfce7;color:#065f46;border:1px solid #86efac">🎯 Drill Edition</em></div><button class="nv tch on" data-v="book" data-tab="dash">📅 Buổi học</button><button class="nv" data-v="book" data-tab="hw">🏠 BTVN <span class="bd" id="tch-hwb" style="display:none"></span></button><button class="nv" data-v="book" data-tab="skills">📊 Tiến độ &amp; Kho</button><button class="nv" data-v="book" data-tab="vis">🔒 Quyền HS</button><span class="sp"></span><button type="button" class="hdr-screen-link is-pro-teach" id="pro-enter-teach" title="Vào ngay màn hình Dạy Live (Learn / Try it / Practise + Đồng bộ 0ms)">▶ Dạy Live</button><button type="button" class="hdr-screen-link is-graph" id="hdr-graph-lab" title="Bảng vẽ đồ thị &amp; nháp thông minh">📈 Đồ thị</button><a class="hdr-screen-link" id="hdr-stu-link" href="MYP5_Student_Drill.html" target="_blank" rel="noopener">🎓 Màn HS Drill ↗</a><a class="hdr-screen-link" href="MYP5_Teacher_Pro.html" target="_blank" rel="noopener" title="Mở bản SGK Haese gốc song song">📖 Bản SGK gốc ↗</a></div></header><div class="tch-sandbox-bar" id="tch-sandbox-bar"><span>🛡️ <b>Màn hình Giáo viên soạn bài:</b> Kéo thả ô tròn / cụm dạng vào <b>🏫 Trên lớp</b> hoặc <b>🏠 BTVN</b> · Bạn bấm thử câu hỏi sẽ <b>không ghi</b> vào lịch sử học sinh.</span><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><label class="tch-mon-lbl">👁 Xem ✓/✕ trực tiếp của: <select id="tch-live-stu"></select></label><button type="button" class="btn pill sm" onclick="window.SATTEST&&SATTEST.nav('book','dash')">📊 Báo cáo buổi học →</button></div></div>
@@ -12178,7 +12344,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 })();
 
 </script>
-<script src="data/myp5_drill_all.js?v=20261225c"></script>
+<script src="data/myp5_drill_all.js?v=20261225d"></script>
 <script>
 /* IB MYP 5 Math route engine. Data: window.SAT = {topic, lessons, types, qs, check, img}. */
 (function () {
@@ -26731,7 +26897,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const basePage = basePageUrl.toString();
       const buildLink = (id, nm, tg, ex, mn, lockMode) => {
         const p = new URLSearchParams();
-        p.set('v', '20261225c');
+        p.set('v', '20261225d');
         const sIdClean = (id || '').trim();
         if (sIdClean) p.set('student', sIdClean);
         if (nm) p.set('name', nm.trim());
@@ -38318,7 +38484,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       if (bIdx > 0) p.set('b', String(bIdx));
       const cfg = (window.SAT_TRACK && SAT_TRACK.getCloudConfig) ? SAT_TRACK.getCloudConfig() : {};
       if (cfg.url && cfg.anonKey) { p.set('sb_url', cfg.url); p.set('sb_key', cfg.anonKey); }
-      p.set('v', '20261225c');
+      p.set('v', '20261225d');
       return 'MYP5_Student_Drill.html?' + p.toString();
     }
 
@@ -38744,7 +38910,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const payload = { v: 1, id: sId, n: stuName, tg, dt, ov: { q: ovQ, acc: ovAcc, min: ovMin, sec: ovSec }, d: { q: dayQ, ok1, mul, wr }, sk: studied, hw: hwList, c: comment };
       const u = new URL('MYP5_Student_Drill.html', location.href);
       u.search = '';
-      u.searchParams.set('v', '20261225c');
+      u.searchParams.set('v', '20261225d');
       u.searchParams.set('student', sId);
       u.searchParams.set('name', stuName);
       u.searchParams.set('target', String(tg));
@@ -40360,6 +40526,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     shapeSnap: true,
     allowHsDraw: true,
     showDiag: false,
+    permDemo: null,
     remedForRef: '',
     qErrTag: {},
     leftScroll: 0,
@@ -41448,6 +41615,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     ST_LS.pushedSol = false;
     ST_LS.remedForRef = '';
     ST_LS.showDiag = false;
+    ST_LS.permDemo = null;
     ST_LS.stuHelpRef = '';
     lastQStartAt = Date.now();
     visitLogIdx = {};
@@ -41466,6 +41634,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       pushedHintTexts: [],
       pushedStepCount: 0,
       pushedSol: false,
+      permDemo: null,
       graphMode: false,
       updatedAt: Date.now(),
     });
@@ -41529,6 +41698,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       pushedHintTexts: ST_LS.pushedHints.map((idx) => qHints[idx]).filter(Boolean),
       pushedStepCount: ST_LS.pushedStepCount,
       pushedSol: !!ST_LS.pushedSol,
+      permDemo: (ST_LS.permDemo && ST_LS.permDemo.open && ST_LS.permDemo.pushToStu !== false) ? ST_LS.permDemo : null,
       graphMode: ST_LS.stageTab === 'graph',
       graphExpr: ST_LS.graphExpr,
       secKey: tid + ':' + scode,
@@ -41572,6 +41742,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       pushedHintTexts: ST_LS.pushedHints.map((idx) => qHints[idx]).filter(Boolean),
       pushedStepCount: ST_LS.pushedStepCount,
       pushedSol: !!ST_LS.pushedSol,
+      permDemo: (ST_LS.permDemo && ST_LS.permDemo.open && ST_LS.permDemo.pushToStu !== false) ? ST_LS.permDemo : null,
       graphMode: ST_LS.stageTab === 'graph',
       graphExpr: ST_LS.graphExpr,
       showHint: ST_LS.pushedHints.length > 0,
@@ -42339,7 +42510,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 
     const pinHtml = ST_LS.qPinCompact
       ? `<button type="button" class="q-pin-tog" data-lsv-act="pin-tog">▾ Hiện đủ đề</button><div class="sb-stem" style="font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_M(safeExcerpt(cleanStemRaw(q), 180))}</div>`
-      : `<button type="button" class="q-pin-tog" data-lsv-act="pin-tog">▴ Thu gọn</button>${qBoxHtml}${(pushedHintsHtml || pushedSolHtml) ? `<div class="sb-pushed">${pushedHintsHtml}${pushedSolHtml}</div>` : ''}`;
+      : `<button type="button" class="q-pin-tog" data-lsv-act="pin-tog">▴ Thu gọn</button>${qBoxHtml}${(q && ST_LS.permDemo && ST_LS.permDemo.open && window.__MYP5_PERM_DEMO) ? `<div id="lsvPermDemoMount">${window.__MYP5_PERM_DEMO.render(ST_LS.permDemo, { role: 'teacher' })}</div>` : ''}${(pushedHintsHtml || pushedSolHtml) ? `<div class="sb-pushed">${pushedHintsHtml}${pushedSolHtml}</div>` : ''}`;
 
     const penPop = ST_LS.penMenuOpen ? `<div class="pen-pop">
       <div class="pen-pop-row">${PEN_COLORS.map((c) => `<button type="button" class="csw ${ST_LS.drawColor === c ? 'on' : ''}" data-lsv-col="${c}" style="background:${c}"></button>`).join('')}</div>
@@ -42427,6 +42598,8 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     const roomCode = (sync && sync.getRoom) ? sync.getRoom() : '';
     const isOnline = !!(b.getST && b.getST().stuConnected);
     const hasCollapsible = !!(curQ && curQ.fig && curQ.fig._collapsible);
+    const canPermDemo = !!(curQ && window.__MYP5_PERM_DEMO && window.__MYP5_PERM_DEMO.detect(curQ));
+    const permDemoOpen = !!(ST_LS.permDemo && ST_LS.permDemo.open);
 
     // Live student status badge on Practise bar
     let stuPillHtml = '';
@@ -42599,6 +42772,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
                         return '';
                       })()}
                       ${hasCollapsible ? `<button type="button" class="twin-btn" data-lsv-act="toggle-diag">${ST_LS.showDiag ? '🙈 Ẩn sơ đồ' : '📊 Hiện sơ đồ'}</button>` : ''}
+                      ${canPermDemo ? `<button type="button" class="twin-btn ${permDemoOpen ? 'on' : ''}" data-lsv-act="toggle-perm-demo" title="Mở minh hoạ xếp hàng n! & tương tác từng trường hợp trên màn HS">🎬 ${permDemoOpen ? 'Ẩn Demo n!' : 'Demo gợi ý n!'}</button>` : ''}
                       ${stuPillHtml}
                     </div>
                     <span class="ink-legend">
@@ -42617,6 +42791,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
               <div class="cmd-zone">
                 <button type="button" class="ans-chip ${ST_LS.ansOpen ? 'on' : ''}" data-lsv-act="toggle-ans">🔒 Đáp án ${ST_LS.ansOpen ? '▾' : '▴'}</button>
                 <button type="button" class="abtn" data-lsv-act="push-hint">💡 Gợi ý ${curQ ? `${ST_LS.pushedHints.length}/${qHints.length}` : ''}</button>
+                ${canPermDemo ? `<button type="button" class="abtn ${permDemoOpen ? 'pri' : ''}" data-lsv-act="toggle-perm-demo" title="Mở minh hoạ trực quan xếp hàng n!">🎬 Demo n!</button>` : ''}
               </div>
               <span class="cmd-sep"></span>
               <div class="cmd-zone">
@@ -43025,7 +43200,8 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     const stCode = g === 'ok' ? 'ok' : (g === 'help' ? 'ylw' : 'red');
     const isOverride = !!(ST_LS.stuLastSub && ST_LS.stuLastSub.qRef === q._ref && ST_LS.stuLastSub.st !== 'pending');
     const dur = Math.max(2, Math.min(1800, Math.round((Date.now() - lastQStartAt) / 1000)));
-    const usedH = g === 'help' || ST_LS.pushedHints.length > 0 || ST_LS.pushedStepCount > 0;
+    const permDemoSawFormula = !!(ST_LS.permDemo && ST_LS.permDemo.open && ST_LS.permDemo.pushToStu !== false && ST_LS.permDemo.stage === 3);
+    const usedH = g === 'help' || ST_LS.pushedHints.length > 0 || ST_LS.pushedStepCount > 0 || permDemoSawFormula;
     const usedS = !!ST_LS.pushedSol;
     b.recordStudioAttempt(stuId, q, stCode, { source: isOverride ? 'teacher_override' : 'live_stage', usedHint: usedH, usedAnswer: usedS, duration_sec: dur, ans: g === 'ok' ? 'GV✓' : (g === 'help' ? 'GV🤝' : 'GV✕') });
     recordSessionEvent(q, g, { usedHint: usedH, usedSol: usedS, durSec: dur });
@@ -43159,6 +43335,14 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     if (sgkSel) sgkSel.onchange = () => { ST_LS.sgkFltCh = sgkSel.value; ST_LS.sgkLimit = 24; render(); };
     const sgkInp = document.getElementById('lsvSgkInp');
     if (sgkInp) sgkInp.oninput = () => { ST_LS.sgkFltQ = sgkInp.value; clearTimeout(window.__lsvSgkT); window.__lsvSgkT = setTimeout(render, 220); };
+    const pdMount = document.getElementById('lsvPermDemoMount');
+    if (pdMount && window.__MYP5_PERM_DEMO && ST_LS.permDemo) {
+      window.__MYP5_PERM_DEMO.bind(pdMount, () => ST_LS.permDemo, (nxt) => {
+        ST_LS.permDemo = nxt;
+        pushCfgToStudent(true);
+        render();
+      });
+    }
 
     rootEl.querySelectorAll('[data-lsv-qid]').forEach((el) => el.onclick = () => {
       const q = allSessionQs().find((x) => x._ref === el.dataset.lsvQid);
@@ -43572,6 +43756,18 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       else if (a === 'toggle-ans') { ST_LS.ansOpen = !ST_LS.ansOpen; render(); }
       else if (a === 'toggle-more') { ST_LS.moreOpen = !ST_LS.moreOpen; render(); }
       else if (a === 'toggle-diag') { ST_LS.showDiag = !ST_LS.showDiag; pushCfgToStudent(); render(); }
+      else if (a === 'toggle-perm-demo' && ST_LS.liveQ && window.__MYP5_PERM_DEMO) {
+        if (ST_LS.permDemo && ST_LS.permDemo.open) {
+          ST_LS.permDemo.open = false;
+        } else if (ST_LS.permDemo && ST_LS.permDemo.qRef === ST_LS.liveQ._ref) {
+          ST_LS.permDemo.open = true;
+        } else {
+          ST_LS.permDemo = Object.assign(window.__MYP5_PERM_DEMO.defaultState(ST_LS.liveQ), { open: true, pushToStu: true });
+        }
+        ST_LS.qPinCompact = false;
+        pushCfgToStudent(true);
+        render();
+      }
       else if (a === 'toggle-hs-draw') { ST_LS.allowHsDraw = !ST_LS.allowHsDraw; ST_LS.moreOpen = false; pushCfgToStudent(); render(); }
       else if (a === 'toggle-snap') { ST_LS.shapeSnap = !ST_LS.shapeSnap; render(); }
       else if (a === 'copy-room' && b && b.copyLiveRoomLink) b.copyLiveRoomLink();
@@ -43721,7 +43917,8 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const qSub = allSessionQs().find((x) => x._ref === msg.qRef) || ((window.SATTEST && SATTEST.Q_BY_REF) && SATTEST.Q_BY_REF[msg.qRef]) || null;
       if (qSub) {
         const onStage = !!(ST_LS.liveQ && ST_LS.liveQ._ref === msg.qRef);
-        recordSessionEvent(qSub, stMap, { usedHint: !!msg.usedHint || (onStage && (ST_LS.pushedHints.length > 0 || ST_LS.pushedStepCount > 0)), usedSol: !!msg.usedAnswer || (onStage && !!ST_LS.pushedSol) });
+        const pdF = !!(onStage && ST_LS.permDemo && ST_LS.permDemo.open && ST_LS.permDemo.pushToStu !== false && ST_LS.permDemo.stage === 3);
+        recordSessionEvent(qSub, stMap, { usedHint: !!msg.usedHint || pdF || (onStage && (ST_LS.pushedHints.length > 0 || ST_LS.pushedStepCount > 0)), usedSol: !!msg.usedAnswer || (onStage && !!ST_LS.pushedSol) });
       }
       render();
     } else if (msg.type === 'stroke_start' && msg.stroke) {
@@ -43910,6 +44107,775 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+
+/* ==== Interactive Row-Arrangement & n! Guided Demo (window.__MYP5_PERM_DEMO) ==== */
+(function () {
+  'use strict';
+
+  const PALETTE = [
+    { bg: '#dbeafe', bd: '#60a5fa', fg: '#1e3a8a' }, // 0: Blue
+    { bg: '#d1fae5', bd: '#34d399', fg: '#065f46' }, // 1: Green
+    { bg: '#fef3c7', bd: '#fbbf24', fg: '#92400e' }, // 2: Amber
+    { bg: '#ede9fe', bd: '#a78bfa', fg: '#4c1d95' }, // 3: Purple
+    { bg: '#ffe4e6', bd: '#fb7185', fg: '#9f1239' }, // 4: Rose
+    { bg: '#ccfbf1', bd: '#2dd4bf', fg: '#115e59' }, // 5: Teal
+  ];
+  const ROSTERS = [
+    ['Alex', 'Bodi', 'Claire', 'Daniel', 'Ella', 'Finn'],
+    ['Mai', 'Nam', 'Oanh', 'Phong', 'Quynh', 'Son'],
+    ['Ivan', 'Jade', 'Kofi', 'Lena', 'Max', 'Nora'],
+    ['A', 'B', 'C', 'D', 'E', 'F'],
+  ];
+  const WORD_N = { three: 3, four: 4, five: 5, six: 6 };
+  const SEAT_WORD = { first: 0, '1st': 0, left: 0, last: -1, second: 1, '2nd': 1, third: 2, '3rd': 2 };
+
+  const fact = (k) => (k <= 1 ? 1 : k * fact(k - 1));
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = b; b = a % b; a = t; } return a || 1; };
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const clampN = (n) => Math.max(3, Math.min(6, parseInt(n, 10) || 4));
+  const palStyle = (i) => { const p = PALETTE[i % PALETTE.length]; return `--p-bg:${p.bg};--p-bd:${p.bd};--p-fg:${p.fg}`; };
+
+  function makeCodes(names) {
+    const used = new Set();
+    return names.map((nm, idx) => {
+      let c = String(nm || String.fromCharCode(65 + idx)).trim().charAt(0).toUpperCase();
+      if (!c || used.has(c)) c = String.fromCharCode(65 + idx);
+      used.add(c);
+      return c;
+    });
+  }
+
+  function permuteAll(n) {
+    const out = [];
+    const arr = Array.from({ length: n }, (_, i) => i);
+    const go = (k) => {
+      if (k === n) { out.push(arr.slice()); return; }
+      for (let i = k; i < n; i++) {
+        // Keep lexicographic order for clean grouping!
+        const val = arr[i];
+        arr.splice(i, 1);
+        arr.splice(k, 0, val);
+        go(k + 1);
+        arr.splice(k, 1);
+        arr.splice(i, 0, val);
+      }
+    };
+    go(0);
+    return out;
+  }
+  const PERM_CACHE = {};
+  function getPerms(n) {
+    n = clampN(n);
+    if (!PERM_CACHE[n]) PERM_CACHE[n] = permuteAll(n);
+    return PERM_CACHE[n];
+  }
+
+  function stripText(q) {
+    return (String((q && q._sharedCtx) || '') + ' ' + String((q && q.stem) || ''))
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\\text\{([^}]*)\}/g, '$1')
+      .replace(/[{}$\\]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function findNamesInText(txt, nHint) {
+    const low = txt.toLowerCase();
+    for (const r of ROSTERS.slice(0, 3)) {
+      const hits = r.filter((nm) => new RegExp('\\b' + nm.toLowerCase() + '\\b').test(low));
+      if (hits.length >= 3) {
+        const useN = nHint ? clampN(Math.max(nHint, hits.length)) : clampN(hits.length);
+        return r.slice(0, useN);
+      }
+    }
+    const letterMatch = txt.match(/\b([A-F])\s*,\s*([A-F])\s*,\s*([A-F])(?:\s*,\s*([A-F]))?(?:\s*,\s*(?:and\s+)?([A-F]))?(?:\s*,\s*(?:and\s+)?([A-F]))?\b/);
+    if (letterMatch) {
+      const ls = letterMatch.slice(1).filter(Boolean);
+      if (ls.length >= 3) return ls.slice(0, clampN(nHint || ls.length));
+    }
+    return ROSTERS[0].slice(0, clampN(nHint || 4));
+  }
+
+  function findTargetIndices(condTxt, names) {
+    const found = [];
+    const low = condTxt.toLowerCase();
+    names.forEach((nm, idx) => {
+      const pat = new RegExp('\\b' + nm.toLowerCase() + '\\b', 'g');
+      const m = pat.exec(low);
+      if (m) found.push({ idx, pos: m.index });
+    });
+    // Also support single-letter references matching codes (e.g. "A is on an end")
+    if (!found.length) {
+      const codes = makeCodes(names);
+      codes.forEach((cd, idx) => {
+        const m = new RegExp('\\b' + cd + '\\b').exec(condTxt);
+        if (m) found.push({ idx, pos: m.index });
+      });
+    }
+    found.sort((a, b) => a.pos - b.pos);
+    return found.map((x) => x.idx);
+  }
+
+  const KNOWN_DRILL_RULES = {
+    '14D_c3_row_1end': '1end',
+    '14D_c3_row_fixed1': 'fixed1',
+    '14D_c3_row_2ends': '2ends',
+    '14D_c3_row_end_adj': 'end_adj',
+    '14D_c3_row_adj': 'adj2',
+    '14D_c3_row_3block': 'block3',
+    '14R_c0_friends_adj': 'adj2',
+    '14C_c0_perm_all': 'perm_all',
+    '14C_c0_perm_fixed': 'fixed1',
+  };
+  const KNOWN_SGK_RULES = {
+    'C14_14D_04a': { rule: '1end', x: 0, y: 1, z: 2, isProb: true },
+    'C14_14D_04b': { rule: '2ends', x: 2, y: 3, z: 0, isProb: true },
+    'C14_14D_04c': { rule: 'end_adj', x: 1, y: 2, z: 0, isProb: true },
+    'C14_14D_04d': { rule: 'adj2', x: 0, y: 2, z: 1, isProb: true },
+  };
+
+  function detect(q) {
+    if (!q) return null;
+    const dk = String(q._drillKind || '');
+    const qid = String(q.qid || '');
+    const txt = stripText(q);
+    const low = txt.toLowerCase();
+    const isKnown = Object.prototype.hasOwnProperty.call(KNOWN_DRILL_RULES, dk) || Object.prototype.hasOwnProperty.call(KNOWN_SGK_RULES, qid);
+    if (!isKnown) {
+      if (!/(sit|seated|arranged|lined up|placed)\b.*\b(in a row|chairs|on a shelf|on a wall|on a board)/i.test(low)) return null;
+      if (/circle|table|round/i.test(low)) return null;
+    }
+
+    let nHint = 0;
+    const nmDigit = low.match(/row of\s*(\d+)/) || low.match(/(\d+)\s*chairs/) || low.match(/(\d+)\s*(?:friends|different|letters|blocks|books|flags|photos)/);
+    if (nmDigit) nHint = parseInt(nmDigit[1], 10);
+    if (!nHint) {
+      const wm = low.match(/\b(three|four|five|six)\b\s+(?:friends|different|people|students|blocks|books|letters)/);
+      if (wm) nHint = WORD_N[wm[1]] || 0;
+    }
+    const names = findNamesInText(txt, nHint);
+    const n = clampN(names.length);
+    const codes = makeCodes(names);
+    const isProb = !/how many/i.test(low) || /probability|\bP\s*\(/i.test(low);
+
+    // Extract condition clause
+    const condMatch = txt.match(/(?:Find P\s*\(|probability that|Determine the probability that|with\s+)(.+)/i);
+    const cond = condMatch ? condMatch[1] : txt;
+    const condLow = cond.toLowerCase();
+
+    let rule = KNOWN_DRILL_RULES[dk] || 'perm_all';
+    if (!KNOWN_DRILL_RULES[dk] || dk === '14D_c3_row_adj' || dk === '14R_c0_friends_adj') {
+      if (/group of 3|together as a group|3 .*together/i.test(condLow)) rule = 'block3';
+      else if (/on an end.*next to|next to.*on an end/i.test(condLow)) rule = 'end_adj';
+      else if (/are on the ends|both on the ends/i.test(condLow)) rule = '2ends';
+      else if (/on one of the ends|on an end/i.test(condLow)) rule = '1end';
+      else if (/do not sit next|not next to|separated/i.test(condLow)) rule = 'not_adj2';
+      else if (/next to each other|sit together/i.test(condLow)) rule = 'adj2';
+      else if (/first chair|last chair|second chair|fixed\s+(?:first|last|in the second)/i.test(condLow)) rule = 'fixed1';
+    }
+
+    let idxs = findTargetIndices(cond, names);
+    let xIdx = idxs[0] != null ? idxs[0] : 0;
+    let yIdx = idxs[1] != null ? idxs[1] : (xIdx === 1 ? 2 : 1);
+    let zIdx = idxs[2] != null ? idxs[2] : [0, 1, 2, 3].find((k) => k !== xIdx && k !== yIdx) || 2;
+    let seatPos = 0;
+    const seatM = condLow.match(/\b(first|1st|left|last|second|2nd|third|3rd)\b/);
+    if (seatM && Object.prototype.hasOwnProperty.call(SEAT_WORD, seatM[1])) {
+      seatPos = SEAT_WORD[seatM[1]] < 0 ? (n - 1) : Math.min(n - 1, SEAT_WORD[seatM[1]]);
+    }
+
+    if (KNOWN_SGK_RULES[qid]) {
+      const sp = KNOWN_SGK_RULES[qid];
+      rule = sp.rule; xIdx = sp.x; yIdx = sp.y; zIdx = sp.z;
+      return { n: 4, names: ROSTERS[0].slice(0, 4), codes: ['A', 'B', 'C', 'D'], rule, xIdx, yIdx, zIdx, seatPos: 0, isProb: true };
+    }
+
+    return { n, names, codes, rule, xIdx, yIdx, zIdx, seatPos, isProb };
+  }
+
+  function defaultState(q) {
+    const info = detect(q) || { n: 4, names: ROSTERS[0].slice(0, 4), codes: ['A', 'B', 'C', 'D'], rule: '1end', xIdx: 0, yIdx: 1, zIdx: 2, seatPos: 0, isProb: true };
+    return {
+      open: false,
+      pushToStu: true,
+      qRef: (q && q._ref) || '',
+      stage: 1,
+      subCase: 'c1',
+      leadIdx: -1,
+      hideAns: true,
+      focusPerm: null,
+      expandedCol: -1,
+      n: info.n,
+      names: info.names.slice(),
+      codes: info.codes.slice(),
+      rule: info.rule,
+      xIdx: info.xIdx,
+      yIdx: info.yIdx,
+      zIdx: info.zIdx,
+      seatPos: info.seatPos,
+      isProb: info.isProb,
+    };
+  }
+
+  function normState(raw) {
+    const st = Object.assign({
+      open: true, pushToStu: true, qRef: '', stage: 1, subCase: 'c1',
+      leadIdx: -1, hideAns: true, focusPerm: null, expandedCol: -1,
+      n: 4, names: ROSTERS[0].slice(0, 4), codes: ['A', 'B', 'C', 'D'],
+      rule: '1end', xIdx: 0, yIdx: 1, zIdx: 2, seatPos: 0, isProb: true,
+    }, raw || {});
+    st.n = clampN(st.n);
+    if (!Array.isArray(st.names) || st.names.length < st.n) st.names = ROSTERS[0].slice(0, st.n);
+    else st.names = st.names.slice(0, st.n);
+    st.codes = makeCodes(st.names);
+    st.xIdx = Math.max(0, Math.min(st.n - 1, st.xIdx | 0));
+    st.yIdx = Math.max(0, Math.min(st.n - 1, st.yIdx | 0));
+    if (st.yIdx === st.xIdx) st.yIdx = (st.xIdx + 1) % st.n;
+    st.zIdx = Math.max(0, Math.min(st.n - 1, st.zIdx | 0));
+    if (st.zIdx === st.xIdx || st.zIdx === st.yIdx) {
+      st.zIdx = [0, 1, 2, 3, 4, 5].find((k) => k < st.n && k !== st.xIdx && k !== st.yIdx) || 0;
+    }
+    st.seatPos = Math.max(0, Math.min(st.n - 1, st.seatPos | 0));
+    st.stage = [1, 2, 3].includes(+st.stage) ? +st.stage : 1;
+    return st;
+  }
+
+  // Classify a permutation row into '', 'c1', 'c2', or 'trap'
+  function classifyPerm(perm, st) {
+    const n = perm.length, x = st.xIdx, y = st.yIdx, z = st.zIdx, r = st.rule;
+    if (r === 'perm_all') return 'c1';
+    if (r === '1end') {
+      if (perm[0] === x) return 'c1';
+      if (perm[n - 1] === x) return 'c2';
+      return '';
+    }
+    if (r === 'fixed1') {
+      return perm[st.seatPos] === x ? 'c1' : '';
+    }
+    if (r === '2ends') {
+      if (perm[0] === x && perm[n - 1] === y) return 'c1';
+      if (perm[0] === y && perm[n - 1] === x) return 'c2';
+      return '';
+    }
+    if (r === 'end_adj') {
+      if (perm[0] === x && perm[1] === y) return 'c1';
+      if (perm[n - 1] === x && perm[n - 2] === y) return 'c2';
+      if (perm[n - 1] === y && perm[n - 2] === x) return 'trap';
+      if (perm[0] === y && perm[1] === x) return 'trap';
+      return '';
+    }
+    if (r === 'adj2') {
+      const ix = perm.indexOf(x), iy = perm.indexOf(y);
+      if (iy === ix + 1) return 'c1';
+      if (ix === iy + 1) return 'c2';
+      return '';
+    }
+    if (r === 'not_adj2') {
+      const ix = perm.indexOf(x), iy = perm.indexOf(y);
+      return Math.abs(ix - iy) === 1 ? 'c1' : 'c2';
+    }
+    if (r === 'block3') {
+      const ps = [perm.indexOf(x), perm.indexOf(y), perm.indexOf(z)].sort((a, b) => a - b);
+      if (ps[2] - ps[0] !== 2) return '';
+      return perm[ps[0]] === x && perm[ps[1]] === y && perm[ps[2]] === z ? 'c1' : 'c2';
+    }
+    return '';
+  }
+
+  function isRowLit(cls, st) {
+    if (st.stage === 1) return st.leadIdx < 0 ? true : false;
+    const sc = st.subCase || 'all';
+    if (st.rule === 'not_adj2') {
+      if (sc === 'c1') return cls === 'c1';
+      return cls === 'c2';
+    }
+    if (sc === 'trap') return cls === 'trap';
+    if (sc === 'c1') return cls === 'c1';
+    if (sc === 'c2') return cls === 'c2';
+    return cls === 'c1' || cls === 'c2';
+  }
+
+  function subOptions(st) {
+    const X = st.names[st.xIdx], Y = st.names[st.yIdx], Z = st.names[st.zIdx];
+    const Xc = st.codes[st.xIdx], Yc = st.codes[st.yIdx], Zc = st.codes[st.zIdx];
+    const r = st.rule;
+    if (r === '1end') return [
+      ['c1', `TH 1: ${X} đầu trái`, 'c1'],
+      ['c2', `TH 2: ${X} đầu phải`, 'c2'],
+      ['all', '✨ Gộp cả 2 đầu', ''],
+    ];
+    if (r === 'fixed1') return [['all', `Khoá ${X} ở Ghế ${st.seatPos + 1}`, 'c1']];
+    if (r === '2ends') return [
+      ['c1', `TH 1: ${X} trái – ${Y} phải`, 'c1'],
+      ['c2', `TH 2: ${Y} trái – ${X} phải`, 'c2'],
+      ['all', '✨ Gộp 2 cách đổi đầu', ''],
+    ];
+    if (r === 'end_adj') return [
+      ['c1', `TH 1: [${Xc}${Yc}..] đầu trái`, 'c1'],
+      ['c2', `TH 2: [..${Yc}${Xc}] đầu phải`, 'c2'],
+      ['trap', `⚠️ Bẫy sai: [..${Xc}${Yc}]`, 'trap'],
+      ['all', '✨ Gộp 2 TH đúng', ''],
+    ];
+    if (r === 'adj2') return [
+      ['c1', `Khối [${Xc}${Yc}] (${Xc} trái)`, 'c1'],
+      ['c2', `Đảo khối [${Yc}${Xc}] (${Yc} trái)`, 'c2'],
+      ['all', '✨ Gộp cả 2 chiều khối', ''],
+    ];
+    if (r === 'not_adj2') return [
+      ['c1', `Bước A: Buộc [${Xc}${Yc}] cạnh nhau`, 'c1'],
+      ['all', '✨ Bước B: Tách rời (phần còn lại)', 'c2'],
+    ];
+    if (r === 'block3') return [
+      ['c1', `1 thứ tự [${Xc}${Yc}${Zc}]`, 'c1'],
+      ['all', '✨ Đủ 3! = 6 cách đảo trong khối', ''],
+    ];
+    return [['all', `Tất cả ${st.n}! = ${fact(st.n)} cách`, 'c1']];
+  }
+
+  function formulaSpec(st) {
+    const n = st.n, T = fact(n);
+    const X = st.names[st.xIdx], Y = st.names[st.yIdx], Z = st.names[st.zIdx];
+    const Xc = st.codes[st.xIdx], Yc = st.codes[st.yIdx], Zc = st.codes[st.zIdx];
+    let num = T, numExpr = `${n}!`, note = '';
+    if (st.rule === '1end') {
+      num = 2 * fact(n - 1);
+      numExpr = `2 × ${n - 1}!`;
+      note = `<b>2 vị trí đầu</b> (${X} ở ghế 1 hoặc ghế ${n}) × <b>${n - 1}! = ${fact(n - 1)}</b> cách xếp ${n - 1} bạn còn lại.`;
+    } else if (st.rule === 'fixed1') {
+      num = fact(n - 1);
+      numExpr = `1 × ${n - 1}!`;
+      note = `<b>1 chỗ khoá</b> (${X} ở ghế ${st.seatPos + 1}) × <b>${n - 1}! = ${fact(n - 1)}</b> cách xếp ${n - 1} bạn còn lại.`;
+    } else if (st.rule === '2ends') {
+      num = 2 * fact(n - 2);
+      numExpr = `2 × ${n - 2}!`;
+      note = `<b>2 cách đổi hai đầu</b> (${Xc}…${Yc} hoặc ${Yc}…${Xc}) × <b>${n - 2}! = ${fact(n - 2)}</b> cách xếp ${n - 2} ghế giữa.`;
+    } else if (st.rule === 'end_adj') {
+      num = 2 * fact(n - 2);
+      numExpr = `2 × ${n - 2}!`;
+      note = `<b>2 cụm đầu hàng hợp lệ</b> (<span class="pdemo-c1-tx">${Xc}${Yc}…</span> hoặc <span class="pdemo-c2-tx">…${Yc}${Xc}</span>) × <b>${n - 2}! = ${fact(n - 2)}</b> cách xếp ${n - 2} ghế còn lại.`;
+    } else if (st.rule === 'adj2') {
+      num = 2 * fact(n - 1);
+      numExpr = `2! × ${n - 1}!`;
+      note = `Buộc (${Xc}${Yc}) thành <b>1 khối</b> → xếp ${n - 1} đơn vị có <b>${n - 1}! = ${fact(n - 1)}</b> cách × <b>2! = 2</b> chiều đổi (${Xc}${Yc} hoặc ${Yc}${Xc}).`;
+    } else if (st.rule === 'not_adj2') {
+      const adj = 2 * fact(n - 1);
+      num = T - adj;
+      numExpr = `${n}! − 2! × ${n - 1}!`;
+      note = `Lấy tổng <b>${n}! = ${T}</b> trừ phần <b>ngồi cạnh</b> (<b>${adj}</b>) = <b>${num}</b> cách tách rời.`;
+    } else if (st.rule === 'block3') {
+      num = 6 * fact(n - 2);
+      numExpr = `3! × ${n - 2}!`;
+      note = `Buộc (${Xc}${Yc}${Zc}) thành <b>1 khối</b> → xếp ${n - 2} đơn vị có <b>${n - 2}! = ${fact(n - 2)}</b> cách × <b>3! = 6</b> cách đảo trong khối.`;
+    } else {
+      num = T; numExpr = `${n}!`;
+      note = `Mỗi ghế giảm đi 1 bạn chưa xếp: ${Array.from({ length: n }, (_, i) => n - i).join(' × ')} = <b>${T}</b>.`;
+    }
+    const g = gcd(num, T);
+    return { num, den: T, numExpr, simpN: num / g, simpD: T / g, note };
+  }
+
+  function buildChairSvg(st) {
+    const n = st.n, cw = n <= 4 ? 76 : (n === 5 ? 64 : 55), gap = 12;
+    const totalW = n * cw + (n - 1) * gap;
+    const padX = 28, W = totalW + padX * 2, H = st.stage === 1 ? 116 : 124;
+    const cy = 28, ch = 54;
+    const Xc = st.codes[st.xIdx], Yc = st.codes[st.yIdx], Zc = st.codes[st.zIdx];
+    const xPal = PALETTE[st.xIdx % PALETTE.length];
+    const yPal = PALETTE[st.yIdx % PALETTE.length];
+    const zPal = PALETTE[st.zIdx % PALETTE.length];
+    const sc = st.subCase || 'c1';
+
+    let body = '';
+    const slotX = (i) => padX + i * (cw + gap);
+
+    // Draw clicked sample row verbatim!
+    if (Array.isArray(st.focusPerm) && st.focusPerm.length === n) {
+      const cls = classifyPerm(st.focusPerm, st);
+      const ok = cls === 'c1' || cls === 'c2';
+      const badge = cls === 'trap' ? '✕ SAI: ' + st.names[st.xIdx] + ' không ở đầu!' : (ok ? '✓ Hợp lệ' : '✗ Không khớp điều kiện');
+      const bCol = cls === 'trap' ? '#dc2626' : (cls === 'c2' ? '#0284c7' : (cls === 'c1' ? '#059669' : '#64748b'));
+      for (let i = 0; i < n; i++) {
+        const pi = st.focusPerm[i], p = PALETTE[pi % PALETTE.length], sx = slotX(i);
+        body += `<rect x="${sx}" y="${cy}" width="${cw}" height="${ch}" rx="10" fill="${p.bg}" stroke="${ok ? bCol : p.bd}" stroke-width="${ok ? 2.4 : 1.6}"/>`;
+        body += `<text x="${sx + cw / 2}" y="${cy + 26}" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="${p.fg}">${st.codes[pi]}</text>`;
+        body += `<text x="${sx + cw / 2}" y="${cy + ch + 14}" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">Ghế ${i + 1}</text>`;
+      }
+      body += `<text x="${W / 2}" y="15" text-anchor="middle" font-size="11.5" font-weight="800" fill="${bCol}">${esc(badge)}</text>`;
+      return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+    }
+
+    // Stage 1: Multiplication Rule Slot Machine
+    if (st.stage === 1) {
+      const lead = st.leadIdx;
+      for (let i = 0; i < n; i++) {
+        const sx = slotX(i);
+        const locked = lead >= 0 && i === 0;
+        const p = locked ? PALETTE[lead % PALETTE.length] : null;
+        const choices = lead >= 0 ? (i === 0 ? 1 : (n - i)) : (n - i);
+        body += `<rect x="${sx}" y="${cy}" width="${cw}" height="${ch}" rx="10" fill="${locked ? p.bg : '#eff6ff'}" stroke="${locked ? p.bd : '#60a5fa'}" stroke-width="${locked ? 2.4 : 1.6}"/>`;
+        body += `<text x="${sx + cw / 2}" y="${cy + 22}" text-anchor="middle" dominant-baseline="central" font-size="${locked ? 21 : 20}" font-weight="900" fill="${locked ? p.fg : '#1d4ed8'}">${locked ? st.codes[lead] : choices}</text>`;
+        body += `<text x="${sx + cw / 2}" y="${cy + 41}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${locked ? p.fg : '#475569'}">${locked ? 'đã khoá' : 'cách chọn'}</text>`;
+        body += `<text x="${sx + cw / 2}" y="${cy + ch + 14}" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">Ghế ${i + 1}</text>`;
+        if (i < n - 1) {
+          body += `<text x="${sx + cw + gap / 2}" y="${cy + ch / 2}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="900" fill="#6366f1">×</text>`;
+        }
+      }
+      const hdr = lead >= 0
+        ? `Cố định ${st.names[lead]} ở Ghế 1 → còn ${n - 1} ghế xếp (${n - 1}! = ${fact(n - 1)} cách)`
+        : `Số cách chọn cho từng ghế: ${Array.from({ length: n }, (_, i) => n - i).join(' × ')} = ${n}! = ${fact(n)}`;
+      body += `<text x="${W / 2}" y="15" text-anchor="middle" font-size="11.5" font-weight="800" fill="#312e81">${esc(hdr)}</text>`;
+      return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+    }
+
+    // Stage 2 & 3: Structural Rule Templates (locked ends / tied blocks / trap!)
+    const drawChip = (i, code, pal, strokeCol, subLbl) => {
+      const sx = slotX(i);
+      body += `<rect x="${sx}" y="${cy}" width="${cw}" height="${ch}" rx="10" fill="${pal.bg}" stroke="${strokeCol || pal.bd}" stroke-width="2.4"/>`;
+      body += `<text x="${sx + cw / 2}" y="${cy + 23}" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="${pal.fg}">${code}</text>`;
+      body += `<text x="${sx + cw / 2}" y="${cy + 42}" text-anchor="middle" font-size="9" font-weight="800" fill="${strokeCol || pal.fg}">${esc(subLbl || 'khoá')}</text>`;
+    };
+    const drawFree = (i, lbl) => {
+      const sx = slotX(i);
+      body += `<rect x="${sx}" y="${cy}" width="${cw}" height="${ch}" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      body += `<text x="${sx + cw / 2}" y="${cy + 26}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="#64748b">${esc(lbl || '?')}</text>`;
+    };
+
+    let titleTxt = '';
+    let titleCol = '#312e81';
+    if (st.rule === '1end') {
+      const onRight = sc === 'c2';
+      titleTxt = sc === 'all' ? `${st.names[st.xIdx]} ở 1 trong 2 đầu: (đầu trái) + (đầu phải)` : (onRight ? `TH 2: ${st.names[st.xIdx]} ngồi ĐẦU PHẢI` : `TH 1: ${st.names[st.xIdx]} ngồi ĐẦU TRÁI`);
+      titleCol = onRight ? '#0369a1' : '#047857';
+      for (let i = 0; i < n; i++) {
+        if ((sc !== 'all' && i === (onRight ? n - 1 : 0)) || (sc === 'all' && (i === 0 || i === n - 1))) {
+          drawChip(i, Xc, xPal, (i === n - 1 ? '#0284c7' : '#059669'), i === 0 ? 'trái?' : 'phải?');
+          if (sc !== 'all') body = body.replace(i === 0 ? 'trái?' : 'phải?', 'khoá');
+        } else drawFree(i, (sc === 'all' ? 'còn ' : '') + (sc === 'all' ? (n - 1) : '?'));
+      }
+    } else if (st.rule === 'fixed1') {
+      titleTxt = `Khoá ${st.names[st.xIdx]} ở Ghế ${st.seatPos + 1} · còn ${n - 1} ghế tự do`;
+      titleCol = '#047857';
+      for (let i = 0; i < n; i++) {
+        if (i === st.seatPos) drawChip(i, Xc, xPal, '#059669', 'khoá');
+        else drawFree(i, '?');
+      }
+    } else if (st.rule === '2ends') {
+      const swap = sc === 'c2';
+      titleTxt = sc === 'all' ? `2 cách đổi chỗ ở hai đầu · (${n - 2} ghế giữa xếp tự do)` : (swap ? `TH 2: ${Yc} trái – ${Xc} phải` : `TH 1: ${Xc} trái – ${Yc} phải`);
+      titleCol = swap ? '#0369a1' : '#047857';
+      for (let i = 0; i < n; i++) {
+        if (i === 0) drawChip(i, swap ? Yc : Xc, swap ? yPal : xPal, swap ? '#0284c7' : '#059669', sc === 'all' ? 'đổi' : 'khoá');
+        else if (i === n - 1) drawChip(i, swap ? Xc : Yc, swap ? xPal : yPal, swap ? '#0284c7' : '#059669', sc === 'all' ? 'đổi' : 'khoá');
+        else drawFree(i, '?');
+      }
+    } else if (st.rule === 'end_adj') {
+      if (sc === 'trap') {
+        titleTxt = `⚠ BẪY SAI: ${st.names[st.xIdx]} đang ngồi ghế ${n - 1}, KHÔNG phải đầu hàng!`;
+        titleCol = '#dc2626';
+        for (let i = 0; i < n; i++) {
+          if (i === n - 2) drawChip(i, Xc, xPal, '#dc2626', 'sai chỗ!');
+          else if (i === n - 1) drawChip(i, Yc, yPal, '#dc2626', 'cuối');
+          else drawFree(i, '?');
+        }
+      } else {
+        const onRight = sc === 'c2';
+        titleTxt = sc === 'all' ? `2 cụm hợp lệ ở đầu: [${Xc}${Yc}…] (trái) hoặc […${Yc}${Xc}] (phải)` : (onRight ? `TH 2 (đúng): …${Yc}${Xc} — ${st.names[st.xIdx]} đầu phải!` : `TH 1 (đúng): ${Xc}${Yc}… — ${st.names[st.xIdx]} đầu trái!`);
+        titleCol = onRight ? '#0369a1' : '#047857';
+        for (let i = 0; i < n; i++) {
+          if (!onRight && i === 0) drawChip(i, Xc, xPal, '#059669', 'đầu');
+          else if (!onRight && i === 1) drawChip(i, Yc, yPal, '#059669', 'sát');
+          else if (onRight && i === n - 2) drawChip(i, Yc, yPal, '#0284c7', 'sát');
+          else if (onRight && i === n - 1) drawChip(i, Xc, xPal, '#0284c7', 'đầu');
+          else drawFree(i, '?');
+        }
+      }
+    } else if (st.rule === 'adj2' || st.rule === 'not_adj2') {
+      const swap = sc === 'c2' && st.rule === 'adj2';
+      const isNot = st.rule === 'not_adj2' && sc !== 'c1';
+      titleTxt = isNot
+        ? `Bước B: Giữ mọi hàng ${st.names[st.xIdx]} & ${st.names[st.yIdx]} KHÔNG ngồi sát nhau`
+        : (swap ? `Đảo trong khối: [${Yc}${Xc}] coi là 1 ĐƠN VỊ (tổng ${n - 1} đơn vị)` : `Buộc khối [${Xc}${Yc}] thành 1 ĐƠN VỊ (tổng ${n - 1} đơn vị)`);
+      titleCol = isNot ? '#0369a1' : (swap ? '#0284c7' : '#047857');
+      if (isNot) {
+        drawChip(0, Xc, xPal, '#0284c7', 'cách ra');
+        drawFree(1, '≠ ' + Yc);
+        drawChip(2, Yc, yPal, '#0284c7', 'tách');
+        for (let i = 3; i < n; i++) drawFree(i, '?');
+      } else {
+        const bx = slotX(0) - 5, bw = cw * 2 + gap + 10;
+        body += `<rect x="${bx}" y="${cy - 5}" width="${bw}" height="${ch + 10}" rx="13" fill="${swap ? '#e0f2fe' : '#dcfce7'}" stroke="${swap ? '#0284c7' : '#059669'}" stroke-width="2" stroke-dasharray="5 3"/>`;
+        drawChip(0, swap ? Yc : Xc, swap ? yPal : xPal, swap ? '#0284c7' : '#059669', '1 khối');
+        drawChip(1, swap ? Xc : Yc, swap ? xPal : yPal, swap ? '#0284c7' : '#059669', '1 khối');
+        for (let i = 2; i < n; i++) drawFree(i, '?');
+      }
+    } else if (st.rule === 'block3') {
+      titleTxt = `Buộc khối 3 bạn [${Xc}${Yc}${Zc}] thành 1 ĐƠN VỊ (tổng ${n - 2} đơn vị × 3! = 6 cách đảo)`;
+      titleCol = '#047857';
+      const bx = slotX(0) - 5, bw = cw * 3 + gap * 2 + 10;
+      body += `<rect x="${bx}" y="${cy - 5}" width="${bw}" height="${ch + 10}" rx="13" fill="#dcfce7" stroke="#059669" stroke-width="2" stroke-dasharray="5 3"/>`;
+      drawChip(0, Xc, xPal, '#059669', 'khối 3');
+      drawChip(1, Yc, yPal, '#059669', 'khối 3');
+      drawChip(2, Zc, zPal, '#059669', 'khối 3');
+      for (let i = 3; i < n; i++) drawFree(i, '?');
+    } else {
+      titleTxt = `Tất cả ${n}! = ${fact(n)} cách xếp ${n} bạn vào ${n} ghế`;
+      for (let i = 0; i < n; i++) drawFree(i, '?');
+    }
+
+    for (let i = 0; i < n; i++) {
+      body += `<text x="${slotX(i) + cw / 2}" y="${cy + ch + 17}" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">Ghế ${i + 1}</text>`;
+    }
+    body += `<text x="${W / 2}" y="15" text-anchor="middle" font-size="11.2" font-weight="800" fill="${titleCol}">${esc(titleTxt)}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  }
+
+  function renderPermRowHtml(perm, st, cls, lit) {
+    const isFocus = Array.isArray(st.focusPerm) && st.focusPerm.join(',') === perm.join(',');
+    const clsName = (lit && cls) ? ('hit-' + cls) : (st.stage === 1 && st.leadIdx >= 0 && perm[0] !== st.leadIdx ? 'dim' : (st.stage !== 1 ? 'dim' : ''));
+    const tiles = perm.map((pi) => `<span class="pdemo-tile" style="${palStyle(pi)}">${st.codes[pi]}</span>`).join('');
+    return `<button type="button" class="pdemo-row ${clsName} ${isFocus ? 'is-focus' : ''}" data-pdemo-perm="${perm.join(',')}" title="Bấm để xem rõ hàng này trên dãy ghế">${tiles}</button>`;
+  }
+
+  function buildPermGridHtml(st, hideCount) {
+    const n = st.n, perms = getPerms(n), perCol = fact(n - 1);
+    const cols = [];
+    for (let i = 0; i < n; i++) cols.push(perms.slice(i * perCol, (i + 1) * perCol));
+
+    if (n <= 4) {
+      return `<div class="pdemo-cols">${cols.map((col, ci) => {
+        const isLead = st.stage === 1 && st.leadIdx === ci;
+        let hitCnt = 0;
+        const rowsHtml = col.map((p) => {
+          const cls = classifyPerm(p, st);
+          const lit = isRowLit(cls, st);
+          if (lit) hitCnt++;
+          return renderPermRowHtml(p, st, cls, lit);
+        }).join('');
+        const cntTxt = st.stage === 1 ? `${perCol} hàng` : (hideCount ? `${perCol}` : `${hitCnt}/${perCol}`);
+        return `<div class="pdemo-col ${isLead ? 'is-lead' : ''}">
+          <div class="pdemo-col-hd"><span><b style="color:${PALETTE[ci % PALETTE.length].fg}">${st.codes[ci]}</b> đầu</span><span class="pdemo-col-cnt">${cntTxt}</span></div>
+          <div class="pdemo-rows">${rowsHtml}</div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+
+    // n = 5 (120 rows) or n = 6 (720 rows): mini-cell matrix + expandable column!
+    const samples = [];
+    const colHtml = cols.map((col, ci) => {
+      const isLead = st.stage === 1 && st.leadIdx === ci;
+      const expanded = st.expandedCol === ci && n === 5;
+      let hitCnt = 0;
+      const cells = col.map((p) => {
+        const cls = classifyPerm(p, st);
+        const lit = isRowLit(cls, st);
+        if (lit) {
+          hitCnt++;
+          if (samples.length < 8) samples.push({ p, cls });
+        }
+        return { p, cls, lit };
+      });
+      const cntTxt = st.stage === 1 ? `${perCol}` : (hideCount ? `${perCol}` : `${hitCnt}/${perCol}`);
+      const body = expanded
+        ? `<div class="pdemo-rows">${cells.map((x) => renderPermRowHtml(x.p, st, x.cls, x.lit)).join('')}</div>`
+        : `<div class="pdemo-mini-grid">${cells.slice(0, n === 5 ? 24 : 30).map((x) => `<span class="pdemo-mini-cell ${(x.lit && x.cls) ? ('hit-' + x.cls) : (st.stage === 1 && (st.leadIdx < 0 || st.leadIdx === ci) ? '' : 'dim')}" title="${x.p.map((k) => st.codes[k]).join('')}"></span>`).join('')}</div>`;
+      return `<div class="pdemo-col ${isLead ? 'is-lead' : ''}">
+        <div class="pdemo-col-hd"><button type="button" data-pdemo-expcol="${ci}"><span><b style="color:${PALETTE[ci % PALETTE.length].fg}">${st.codes[ci]}</b> đầu${n === 5 ? (expanded ? ' ▾' : ' ▸') : ''}</span><span class="pdemo-col-cnt">${cntTxt}</span></button></div>
+        ${body}
+      </div>`;
+    }).join('');
+    const sampleStrip = (st.stage !== 1 && samples.length)
+      ? `<div class="pdemo-sample-strip"><span class="pdemo-sample-lbl">Ví dụ hàng sáng (${n === 5 ? 'bấm tiêu đề cột để bung đủ 24 hàng' : 'mẫu tiêu biểu'}):</span>${samples.map((x) => renderPermRowHtml(x.p, st, x.cls, true)).join('')}</div>`
+      : '';
+    return `<div class="pdemo-cols">${colHtml}</div>${sampleStrip}`;
+  }
+
+  function buildExplainHtml(st, hideCount) {
+    const n = st.n, T = fact(n), f = formulaSpec(st);
+    const X = st.names[st.xIdx], Y = st.names[st.yIdx], sc = st.subCase || 'c1';
+    if (st.stage === 1) {
+      return `<div class="pdemo-explain"><b>① Bản chất của ${n}!</b> — Có <b>${n} cột</b> (mỗi bạn lần lượt đứng Ghế 1), mỗi cột có đúng <b>${n - 1}! = ${fact(n - 1)}</b> cách xếp ${n - 1} ghế còn lại → Tổng cộng <b>${n} × ${fact(n - 1)} = ${T}</b> hàng! <span style="color:#475569">Bấm chọn 1 cột ở trên để thấy ngay vì sao có ${n}!</span></div>`;
+    }
+    if (st.stage === 2) {
+      if (sc === 'trap') {
+        return `<div class="pdemo-explain trap"><b>⚠️ Bẫy hay sai nhất!</b> Nếu xếp <b>${st.codes[st.xIdx]}${st.codes[st.yIdx]}</b> ở cuối hàng, thì <b>${Y}</b> mới là người ở đầu hàng chứ KHÔNG phải <b>${X}</b>! Phải đảo thành <b>${st.codes[st.yIdx]}${st.codes[st.xIdx]}</b> để ${X} ngồi ghế ngoài cùng!</div>`;
+      }
+      if (hideCount) {
+        const promptByRule = {
+          '1end': `Quan sát các hàng sáng: <b>${X}</b> có mấy vị trí đầu? Với mỗi vị trí đó, còn mấy ghế tự do (→ bao nhiêu giai thừa)?`,
+          'fixed1': `Nếu khoá chặt <b>${X}</b> vào Ghế ${st.seatPos + 1}, còn lại mấy ghế trống để xếp ngẫu nhiên?`,
+          '2ends': `<b>${X}</b> và <b>${Y}</b> có mấy cách đổi 2 đầu hàng? Các ghế ở giữa còn lại mấy cách xếp?`,
+          'end_adj': `Khi <b>${X}</b> ngồi đầu trái (ghế 1), <b>${Y}</b> bắt buộc ngồi ghế nào? Đổi sang đầu phải thì <b>${Y}</b> ngồi đâu? Còn mấy ghế trống?`,
+          'adj2': `Buộc <b>${X}</b> và <b>${Y}</b> thành 1 khối: còn mấy đơn vị để xếp? Đừng quên 2 bạn trong khối có thể đổi chỗ!`,
+          'not_adj2': `So sánh 2 nút ở trên: lấy toàn bộ các hàng rồi trừ đi các hàng ngồi cạnh nhau!`,
+          'block3': `Coi 3 bạn như 1 khối lớn: còn mấy đơn vị để xếp? Và 3 bạn bên trong khối có mấy cách đổi chỗ?`,
+        };
+        return `<div class="pdemo-explain warn"><b>💡 Gợi ý dẫn dắt (đang ẩn đáp án):</b> ${promptByRule[st.rule] || 'Đếm số trường hợp thoả điều kiện rồi so với tổng ' + T + ' hàng!'}</div>`;
+      }
+      const perms = getPerms(n);
+      let c1 = 0, c2 = 0;
+      perms.forEach((p) => { const c = classifyPerm(p, st); if (c === 'c1') c1++; else if (c === 'c2') c2++; });
+      if (st.rule === 'not_adj2') {
+        return `<div class="pdemo-explain"><b>Đếm nhanh trên hình:</b> <span class="pdemo-c1-tx">${c1} hàng ngồi cạnh</span> · <span class="pdemo-c2-tx">${c2} hàng tách rời</span> (tổng = ${T}).</div>`;
+      }
+      return `<div class="pdemo-explain"><b>Đếm nhanh trên hình:</b> <span class="pdemo-c1-tx">TH 1 = ${c1}</span>${c2 ? ` + <span class="pdemo-c2-tx">TH 2 = ${c2}</span>` : ''} → <b>${sc === 'c1' ? c1 : (sc === 'c2' ? c2 : c1 + c2)} hàng sáng</b> / ${T} hàng.</div>`;
+    }
+    // Stage 3: Full visual formula breakdown!
+    const fracBlock = st.isProb
+      ? `<span class="pdemo-frac-box">P = <span class="pdemo-frac"><span>${f.numExpr}</span><span>${n}!</span></span> = <span class="pdemo-frac"><span>${f.num}</span><span>${f.den}</span></span>${f.simpD !== f.den ? ` = <span class="pdemo-frac"><span>${f.simpN}</span><span>${f.simpD}</span></span>` : (f.simpD === 1 ? ` = ${f.simpN}` : '')}</span>`
+      : `<span class="pdemo-frac-box">${f.numExpr} = ${f.num}</span>`;
+    return `<div class="pdemo-explain ans"><b>③ Vì sao ra công thức?</b> ${fracBlock}<div style="margin-top:4px">${f.note}</div></div>`;
+  }
+
+  function render(rawState, opts) {
+    const st = normState(rawState);
+    opts = opts || {};
+    const isTeacher = opts.role !== 'student';
+    const hideCount = st.stage === 2 && (isTeacher ? !!st.hideAns : (st.hideAns !== false));
+    const n = st.n;
+
+    const legend = st.names.map((nm, i) => `<span class="pdemo-lchip" style="${palStyle(i)}"><b>${st.codes[i]}</b> ${esc(nm)}</span>`).join('');
+    const ruleOpts = [
+      ['1end', '4a · 1 bạn ở đầu hàng'],
+      ['fixed1', '1 ghế cố định'],
+      ['2ends', '4b · 2 bạn ở 2 đầu'],
+      ['end_adj', '4c · Đầu + sát cạnh'],
+      ['adj2', '4d · 2 bạn ngồi cạnh'],
+      ['not_adj2', '2 bạn KHÔNG cạnh'],
+      ['block3', 'Nhóm 3 liền nhau'],
+      ['perm_all', 'Đếm tổng n!'],
+    ];
+
+    const hdrRight = isTeacher
+      ? `<button type="button" class="pdemo-sync-btn ${st.pushToStu !== false ? 'on' : ''}" data-pdemo-push="1" title="Bật/tắt chiếu demo lên màn học sinh">${st.pushToStu !== false ? '🟢 Đang chiếu HS' : '⚪ Ẩn trên HS'}</button>
+         <span style="display:inline-flex;gap:2px">${[3, 4, 5].map((k) => `<button type="button" class="pdemo-nbtn ${n === k ? 'on' : ''}" data-pdemo-n="${k}">n=${k}</button>`).join('')}</span>
+         <select class="pdemo-nsel" data-pdemo-rule="1">${ruleOpts.map(([v, l]) => `<option value="${v}" ${st.rule === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+         <button type="button" class="pdemo-close" data-pdemo-close="1" title="Đóng Demo">✕</button>`
+      : `<span class="pdemo-live-badge">📡 Thầy đang minh hoạ trực tiếp</span>`;
+
+    const stageBar = isTeacher
+      ? `<div class="pdemo-stages">
+           <button type="button" class="pdemo-stbtn ${st.stage === 1 ? 'on' : ''}" data-pdemo-stage="1">① Hiểu ${n}! = ${fact(n)}</button>
+           <button type="button" class="pdemo-stbtn ${st.stage === 2 ? 'on' : ''}" data-pdemo-stage="2">② Thử từng TH</button>
+           <button type="button" class="pdemo-stbtn ${st.stage === 3 ? 'on' : ''}" data-pdemo-stage="3">③ Công thức</button>
+           ${st.stage === 2 ? `<button type="button" class="pdemo-hide-btn ${st.hideAns ? '' : 'open'}" data-pdemo-hide="1">${st.hideAns ? '🔒 Ẩn số chốt (Gợi ý)' : '👁 Đang hiện số đếm'}</button>` : ''}
+         </div>`
+      : `<div class="pdemo-stages">
+           <span class="pdemo-stpill ${st.stage === 1 ? '' : 'muted'}">① Hiểu ${n}!</span>
+           <span class="pdemo-stpill ${st.stage === 2 ? '' : 'muted'}">② Thử từng TH</span>
+           <span class="pdemo-stpill ${st.stage === 3 ? '' : 'muted'}">③ Công thức</span>
+         </div>`;
+
+    let subBar = '';
+    if (isTeacher) {
+      if (st.stage === 1) {
+        subBar = `<div class="pdemo-subbar">
+          <button type="button" class="pdemo-subbtn ${st.leadIdx < 0 ? 'on' : ''}" data-pdemo-lead="-1">Tất cả (${n}! = ${fact(n)})</button>
+          ${st.names.map((nm, i) => `<button type="button" class="pdemo-subbtn ${st.leadIdx === i ? 'on' : ''}" data-pdemo-lead="${i}">${st.codes[i]} đầu (${n - 1}! = ${fact(n - 1)})</button>`).join('')}
+        </div>`;
+      } else {
+        subBar = `<div class="pdemo-subbar">${subOptions(st).map(([v, l, c]) => `<button type="button" class="pdemo-subbtn ${c} ${st.subCase === v ? 'on' : ''}" data-pdemo-sub="${v}">${esc(l)}</button>`).join('')}</div>`;
+      }
+    }
+
+    return `<div class="pdemo-card">
+      <div class="pdemo-hd">
+        <div class="pdemo-hd-l">
+          <span class="pdemo-ttl">🎬 Demo gợi ý · Xếp ${n} bạn (${n}! = ${fact(n)})</span>
+          <div class="pdemo-legend">${legend}</div>
+        </div>
+        <div class="pdemo-hd-r">${hdrRight}</div>
+      </div>
+      ${stageBar}
+      ${subBar}
+      <div class="pdemo-svg-wrap">${buildChairSvg(st)}</div>
+      <div class="pdemo-grid-wrap">${buildPermGridHtml(st, hideCount)}</div>
+      ${buildExplainHtml(st, hideCount)}
+    </div>`;
+  }
+
+  function bind(mountEl, getState, setState) {
+    if (!mountEl || typeof getState !== 'function' || typeof setState !== 'function') return;
+    const upd = (patch) => {
+      const cur = normState(getState());
+      const nxt = normState(Object.assign({}, cur, patch));
+      setState(nxt);
+    };
+    mountEl.querySelectorAll('[data-pdemo-stage]').forEach((el) => el.onclick = () => {
+      const s = +el.dataset.pdemoStage;
+      const patch = { stage: s, focusPerm: null };
+      if (s === 2 || s === 3) {
+        const opts = subOptions(normState(getState()));
+        if (!opts.some((o) => o[0] === getState().subCase)) patch.subCase = opts[0][0];
+      }
+      upd(patch);
+    });
+    mountEl.querySelectorAll('[data-pdemo-sub]').forEach((el) => el.onclick = () => upd({ subCase: el.dataset.pdemoSub, focusPerm: null }));
+    mountEl.querySelectorAll('[data-pdemo-lead]').forEach((el) => el.onclick = () => upd({ leadIdx: +el.dataset.pdemoLead, focusPerm: null }));
+    mountEl.querySelectorAll('[data-pdemo-n]').forEach((el) => el.onclick = () => {
+      const k = clampN(el.dataset.pdemoN);
+      upd({ n: k, names: ROSTERS[0].slice(0, k), xIdx: 0, yIdx: 1, zIdx: Math.min(2, k - 1), leadIdx: -1, focusPerm: null, expandedCol: -1 });
+    });
+    const rSel = mountEl.querySelector('[data-pdemo-rule]');
+    if (rSel) rSel.onchange = () => upd({ rule: rSel.value, subCase: 'c1', focusPerm: null });
+    const pushB = mountEl.querySelector('[data-pdemo-push]');
+    if (pushB) pushB.onclick = () => upd({ pushToStu: getState().pushToStu === false });
+    const hideB = mountEl.querySelector('[data-pdemo-hide]');
+    if (hideB) hideB.onclick = () => upd({ hideAns: !getState().hideAns });
+    const closeB = mountEl.querySelector('[data-pdemo-close]');
+    if (closeB) closeB.onclick = () => upd({ open: false });
+    mountEl.querySelectorAll('[data-pdemo-perm]').forEach((el) => el.onclick = () => {
+      const arr = el.dataset.pdemoPerm.split(',').map(Number);
+      const cur = getState();
+      const same = Array.isArray(cur.focusPerm) && cur.focusPerm.join(',') === arr.join(',');
+      upd({ focusPerm: same ? null : arr });
+    });
+    mountEl.querySelectorAll('[data-pdemo-expcol]').forEach((el) => el.onclick = () => {
+      const ci = +el.dataset.pdemoExpcol;
+      upd({ expandedCol: getState().expandedCol === ci ? -1 : ci });
+    });
+  }
+
+  window.__MYP5_PERM_DEMO = { detect, defaultState, render, bind, formulaSpec };
+
+  // Register `rowperm` inside window.__MYP5_CONCEPT_VIS so C14_14D Case 4 Learn shows it natively!
+  function wrapConceptVis() {
+    const base = window.__MYP5_CONCEPT_VIS;
+    if (!base || base.__hasRowPerm) return;
+    const RP_DEF = { rpN: 4, rpRule: '1end', rpSub: 'all' };
+    window.__MYP5_CONCEPT_VIS = Object.assign({}, base, {
+      __hasRowPerm: true,
+      has: (k) => k === 'rowperm' || base.has(k),
+      defaults: () => Object.assign({}, base.defaults(), RP_DEF),
+      seed: (k, vs) => (k === 'rowperm' ? {} : base.seed(k, vs)),
+      build: (k, vs) => {
+        if (k !== 'rowperm') return base.build(k, vs);
+        const n = clampN(vs.rpN || 4);
+        const st = normState({ n, rule: vs.rpRule || '1end', subCase: vs.rpSub || 'all', stage: 3, hideAns: false, xIdx: 0, yIdx: 1, zIdx: Math.min(2, n - 1), names: ROSTERS[0].slice(0, n) });
+        const f = formulaSpec(st);
+        const mini = `<div class="pdemo-rp-cv">${buildChairSvg(st)}<div style="margin-top:6px">${buildPermGridHtml(st, false)}</div></div>`;
+        return {
+          title: `Row Permutations (${n}! = ${fact(n)})`,
+          svg: mini,
+          readout: `<b>P = ${f.numExpr} / ${n}! = ${f.num}/${f.den}${f.simpD !== f.den ? ' = ' + f.simpN + '/' + f.simpD : ''}</b><div class="lr-ro-sub">${f.note}</div>`,
+          tip: 'Switch n = 3 → 4 → 5 and compare 4a (1 end) vs 4b (2 ends) vs 4c (end + next to) vs 4d (adjacent block).',
+        };
+      },
+      sliders: (k, vs) => {
+        if (k !== 'rowperm') return base.sliders(k, vs);
+        const n = clampN(vs.rpN || 4), r = vs.rpRule || '1end', sc = vs.rpSub || 'all';
+        const mkP = (key, cur, list) => `<div class="lr-ineq-bar">${list.map(([v, l]) => `<button type="button" class="lr-ineq-btn${String(cur) === String(v) ? ' on' : ''}" data-lsv-visset="${key}|${v}">${l}</button>`).join('')}</div>`;
+        return mkP('rpN', n, [[3, 'n = 3 (6)'], [4, 'n = 4 (24)'], [5, 'n = 5 (120)']])
+          + mkP('rpRule', r, [['1end', '4a · 1 end'], ['2ends', '4b · 2 ends'], ['end_adj', '4c · End+adj'], ['adj2', '4d · Block']])
+          + mkP('rpSub', sc, [['c1', 'TH 1'], ['c2', 'TH 2'], ['all', 'Gộp hết']]);
+      },
+    });
+  }
+  wrapConceptVis();
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', wrapConceptVis);
+  }
 })();
 
 </script>
