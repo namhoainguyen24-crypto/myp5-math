@@ -4286,6 +4286,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       font: 500 13px/1.4 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif); color: #065f46;
     }
     .spro-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .spro-we-ans { display: flex; gap: 10px; align-items: baseline; border-radius: 10px; padding: 9px 13px; font-size: 14.5px; line-height: 1.5; background: #ecfdf5; border: 1px solid #a7f3d0; color: #064e3b; }
+    .spro-we-ans > b { flex: none; font-size: 12px; font-weight: 800; color: #047857; }
+    .spro-we-ans > span { min-width: 0; }
+    .spro-we-ans.is-watch { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+    .spro-we-ans.is-watch > b { color: #b45309; }
     .spro-twin-pill {
       display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
       background: #ede9fe; border: 1px solid #c4b5fd; color: #5b21b6; font: 700 11.5px/1.2 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif); white-space: nowrap;
@@ -4353,11 +4358,39 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       border-radius: 11px; padding: 10px 13px; font: 500 13.5px/1.5 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif); color: #1e3a8a;
     }
     .spro-sol-box {
-      background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 3.5px solid #059669;
-      border-radius: 11px; padding: 11px 14px; font: 500 13.5px/1.55 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif); color: #064e3b;
-      display: flex; flex-direction: column; gap: 5px;
+      background: #ffffff; border: 1.5px solid #a7f3d0; border-radius: 14px;
+      padding: 14px 16px; font: 500 14.5px/1.62 var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
+      color: #0f172a; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 4px 16px -6px rgba(5, 150, 105, .14);
     }
-    .spro-sol-ans { margin-top: 2px; padding-top: 5px; border-top: 1px dashed #6ee7b7; font-weight: 700; color: #047857; }
+    .vsol-hd {
+      display: flex; align-items: center; gap: 7px; font: 800 12.5px/1.2 var(--font, system-ui, sans-serif);
+      color: #047857; text-transform: uppercase; letter-spacing: .04em;
+      padding-bottom: 8px; border-bottom: 1px solid #d1fae5;
+    }
+    .vsol-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+    .vsol-step {
+      display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      font-size: 14.5px; line-height: 1.58; color: #0f172a;
+    }
+    .vsol-step-num {
+      flex: none; width: 23px; height: 23px; border-radius: 7px;
+      background: #dbeafe; color: #1d4ed8; font: 800 12px/23px var(--font, system-ui, sans-serif);
+      text-align: center; margin-top: 1px;
+    }
+    .vsol-step-txt { flex: 1; min-width: 0; }
+    .spro-sol-ans {
+      margin-top: 2px; padding: 10px 13px; border-radius: 10px;
+      background: #ecfdf5; border: 1px solid #6ee7b7; border-left: 4px solid #059669;
+      font: 700 15px/1.5 var(--font, system-ui, sans-serif); color: #065f46;
+    }
+    .vsol-watch-card {
+      padding: 9px 12px; border-radius: 10px;
+      background: #fffbeb; border: 1px solid #fcd34d; border-left: 4px solid #d97706;
+      font: 500 13px/1.5 var(--font, system-ui, sans-serif); color: #92400e;
+    }
+    .vsol-watch-card b { color: #78350f; }
     .spro-vt { border-collapse: collapse; margin: 6px 0; font-size: 13.5px; background: #ffffff; }
     .spro-vt th, .spro-vt td { border: 1px solid #cbd5e1; padding: 4px 7px; text-align: center; }
     .spro-vt th { background: #f8fafc; font-weight: 700; color: #334155; }
@@ -4656,6 +4689,94 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .spro-adapt-btn.grn { background: #16a34a; border-color: #16a34a; color: #ffffff; }
     .spro-adapt-btn.pri { background: #2563eb; border-color: #2563eb; color: #ffffff; }
     .spro-adapt-btn.purp { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
+
+    /* ---- Header never pushes the student's name off the screen ---- */
+    @media (min-width: 1121px) {
+      header.app.is-student .in { overflow: hidden; }
+      header.app.is-student .is-spro-room { max-width: 150px; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto !important; display: block !important; }
+      header.app.is-student .stu-pill { min-width: 0; flex: 0 1 auto !important; overflow: hidden !important; text-overflow: ellipsis; }
+      header.app.is-student .stu-pill small { overflow: hidden; text-overflow: ellipsis; }
+    }
+    .ginp-row .ginp-line { width: min(380px, 100%); }
+    .ginp-row .ginp-line input.in.w { width: 100%; flex: 1 1 auto; min-width: 0; }
+    .qa .sp-btn { display: inline-flex; align-items: center; gap: 6px; }
+    .dot.got { padding: 0 !important; font-size: 0 !important; }
+
+    @media (min-width: 641px) and (max-width: 1000px) { .map { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+
+    /* ---- Phone: tabs sit at the bottom like an app, the lesson starts near the top ---- */
+    @media (max-width: 640px) {
+      header.app.is-student { min-height: 0; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; transform: none !important; }
+      header.app.is-student .in { flex-wrap: nowrap !important; overflow-x: auto; overflow-y: hidden; min-height: 44px; padding: 6px 10px !important; gap: 6px !important; scrollbar-width: none; }
+      header.app.is-student .in::-webkit-scrollbar { display: none; }
+      header.app.is-student .role-pill, header.app.is-student .sp, header.app.is-student .stu-ses-pill, header.app.is-student .stu-perm-pill { display: none !important; }
+      header.app.is-student .logo { flex: none; }
+      header.app.is-student .stu-pill { order: 1; }
+      header.app.is-student .is-spro-live { order: 0; }
+      header.app.is-student .is-spro-room { order: 2; max-width: 170px; overflow: hidden; text-overflow: ellipsis; display: block !important; }
+      header.app.is-student .is-graph { order: 3; }
+      header.app.is-student .nv {
+        position: fixed; bottom: 0; width: 20%; height: 54px; padding: 4px 2px calc(4px + env(safe-area-inset-bottom)) !important; margin: 0; border-radius: 0 !important;
+        z-index: 120; background: #1e293b !important; color: #cbd5e1 !important; border: 0 !important; border-top: 1px solid #334155 !important;
+        display: flex !important; align-items: center; justify-content: center; text-align: center; white-space: normal !important; font-size: 11px !important; line-height: 1.2 !important; font-weight: 600 !important;
+      }
+      header.app.is-student .nv.on { background: #0f766e !important; color: #ffffff !important; }
+      header.app.is-student .nv:nth-of-type(1) { left: 0; }
+      header.app.is-student .nv:nth-of-type(2) { left: 20%; }
+      header.app.is-student .nv:nth-of-type(3) { left: 40%; }
+      header.app.is-student .nv:nth-of-type(4) { left: 60%; }
+      header.app.is-student .nv:nth-of-type(5) { left: 80%; }
+      body:has(header.app.is-student):not(.spro-live-open) { padding-bottom: 64px; }
+      #spro-live-banner { right: 10px; left: 10px; bottom: 66px; max-width: none; }
+      #spad-fab { display: none !important; } /* every question already has its own Scratchpad button */
+      .th-studio-dlg { max-height: 94vh; }
+      .th-studio-hd { position: relative; padding: 11px 48px 10px 13px !important; gap: 8px !important; }
+      .th-studio-hd .scan-close { position: absolute; top: 9px; right: 10px; }
+      .th-studio-hd .gr-title { flex-wrap: wrap; min-width: 0; }
+      .th-studio-hd .gr-sub { white-space: normal !important; }
+      .th-studio-hd .th-case-tabs { flex-wrap: nowrap !important; overflow-x: auto; width: 100%; scrollbar-width: none; }
+      .th-studio-hd .th-ctab { flex: 0 0 auto; white-space: nowrap; }
+      .th-studio-body { display: block !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+      .th-vis-col, .th-exp-col { min-height: auto !important; height: auto !important; }
+      .th-vis-stage { min-height: 0 !important; }
+      .th-studio-foot { padding: 8px 12px !important; gap: 6px !important; }
+      .th-foot-nav, .th-foot-acts { flex-wrap: nowrap !important; overflow-x: auto; width: 100%; scrollbar-width: none; }
+      .th-foot-nav .btn, .th-foot-acts .btn { flex: 0 0 auto; white-space: nowrap; }
+      .exb { flex-wrap: wrap; }
+      .exb .ex-txt { flex: 1 1 100%; min-width: 0; }
+      .exb .ex-acts { margin-left: auto; }
+      .pillar .ph { flex-wrap: wrap; }
+      .pillar .ph > div:first-child { flex: 1 1 100%; }
+      .pillar .ph p { max-width: none !important; }
+
+      main.page { padding-left: 10px !important; padding-right: 10px !important; }
+      .route-rail { padding: 8px 11px !important; }
+      .route-rail .rail-topic .eyebrow, .route-rail .rail-topic .pbar-tr { display: none !important; }
+      .route-rail .rail-topic h3 { font-size: 14px !important; margin: 4px 0 0 !important; }
+      .route-rail .rail-topic .rail-meta { margin: 2px 0 0 !important; font-size: 12px !important; }
+      .stop-bar { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 6px !important; padding: 9px 11px !important; }
+      .stop-bar .stop-bar-l { width: 100%; }
+      .stop-bar .back-ico, .stop-bar .stop-sub { display: none !important; }
+      .stop-bar .stop-title-wrap { flex: 1; min-width: 0; }
+      .stop-bar .stop-title-row { flex-wrap: wrap; gap: 6px !important; }
+      .stop-bar .stop-nav { width: 100%; justify-content: flex-end; }
+      .subtopic-bar { overflow: hidden; }
+      .subtopic-bar .ki-cases, .ki-cases.is-top-subbar { flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 3px; }
+      .ki-cases.is-top-subbar::-webkit-scrollbar { display: none; }
+      .ki-cases.is-top-subbar .ki-case { flex: 0 0 auto !important; max-width: 236px !important; min-width: 0 !important; scroll-snap-align: start; }
+      .ki-cases.is-top-subbar .kc-lbl { overflow: hidden !important; text-overflow: ellipsis; white-space: nowrap; }
+      .stage-host .stage-card { padding: 13px 12px !important; }
+      .sub-stage-bar { flex-wrap: wrap; }
+
+      .spro-tb { padding: 4px 10px; gap: 4px; }
+      .spro-tb-l { gap: 6px; }
+      .spro-tb .spro-room-pill { display: none; }
+      .spro-tb .spro-conn { padding: 3px 8px; font-size: 11px; }
+      .spro-tab { height: 34px; padding: 0 8px; }
+      .spro-main { padding: 12px 10px 40px; }
+      .spro-paper { padding: 14px 13px !important; }
+    }
+    .pro-th-stack .spro-pill { max-width: 100%; white-space: normal; text-align: left; height: auto; min-height: 26px; line-height: 1.3; }
 
   </style></head><body>
 <header class="app is-student"><div class="in"><div class="logo">MYP 5 Math<em class="role-pill is-student">Học sinh</em></div><button class="nv" data-v="hw">🏠 BTVN <span class="bd" id="hwb" style="display:none"></span></button><button class="nv" data-v="cw">🏫 Trên lớp <span class="bd" id="cwb" style="display:none"></span></button><button class="nv on" data-v="path">🗺️ Tự luyện SGK</button><button class="nv" data-v="review">🔁 Ôn câu sai <span class="bd" id="rvb" style="display:none"></span></button><button class="nv" data-v="log">📈 Tiến độ</button><span class="sp"></span><button type="button" class="hdr-screen-link is-spro-live" id="spro-enter-live" title="Vào Phòng học Live cùng Thầy (đồng bộ đề + bảng nháp)"><i class="spro-hdr-dot" id="spro-hdr-dot"></i><span id="spro-hdr-lbl">📡 Học Live</span></button><button type="button" class="hdr-screen-link is-graph" id="hdr-graph-lab" title="Bảng vẽ đồ thị &amp; nháp thông minh">📈 Đồ thị &amp; Nháp</button><button type="button" class="stu-ses-pill" id="stu-ses-pill" title="Bắt đầu hoặc kết thúc buổi học hôm nay"></button><button type="button" class="stu-perm-pill" id="stu-perm-pill" title="Xem quyền hạn do Giáo viên thiết lập"></button><button type="button" class="stu-pill" id="stu-pill" title="Hồ sơ học sinh"></button></div></header>
@@ -9663,6 +9784,15 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     out.push(cur);
     return out;
   }
+  function secSubOf(l) {
+    const names = [];
+    (l.types || []).forEach((c) => {
+      const ty = T[c], cs = ty && ty.ki && Array.isArray(ty.ki.cases) ? ty.ki.cases : [];
+      cs.forEach((x) => { const n = String((x && x.tab) || '').replace(/^Case\s*\d+\s*·\s*/i, '').replace(/\s*\((?:Example|Haese|p\.)[^)]*\)\s*$/i, '').trim(); if (n && !names.includes(n)) names.push(n); });
+    });
+    if (names.length < 2) return M(l.sub || '');
+    return `<b>${names.length} dạng:</b> ${names.map((n) => M(n)).join(' · ')}`;
+  }
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
   /* ---------- progress ---------- */
@@ -14602,7 +14732,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const secCode = secParts.length > 1 ? secParts[0].trim() : String(idx + 1);
       const secTitle = secParts.length > 1 ? secParts.slice(1).join(' · ').trim() : l.name;
       h += `<div class="pillar" style="--pc:${pc[idx % pc.length]};--i:${idx}">
-        <div class="ph"><div><span class="pno">Section ${escH(secCode)}</span><h3>${escH(secTitle)}</h3><p>${l.sub}</p></div><span class="pct">${l.types.filter(got).length}/${l.types.length} Got it</span></div>
+        <div class="ph"><div><span class="pno">Section ${escH(secCode)}</span><h3>${escH(secTitle)}</h3><p>${secSubOf(l)}</p></div><span class="pct">${l.types.filter(got).length}/${l.types.length} Got it</span></div>
         <div class="plist">`;
       l.types.forEach((c) => {
         const s = tstate(c), isCur = nx.b && nx.h.endsWith(T[c].name);
@@ -14820,6 +14950,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     function openTheoryStudioModal(initCaseIdx) {
       if (effVis().allowTheory === false) return;
       if (window.SAT_TRACK && SAT_TRACK.recordStudyEvent) SAT_TRACK.recordStudyEvent(curTopic, code, 'theory_studio');
+      const ki = (t && t.ki) || {};
       const casesList = (ki && ki.cases && ki.cases.length)
         ? ki.cases
         : [{
@@ -24912,10 +25043,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     const TSIG_KEY = 'myp5_pro_tsig_v2';
     const TK_MAP_KEY = 'myp5_pro_tk_v2';
     const MQTT_BROKERS = [
+      'wss://broker.emqx.io:8084/mqtt',
       'wss://broker.hivemq.com:8884/mqtt',
       'wss://test.mosquitto.org:8081/mqtt',
-      'wss://broker.emqx.io:8084/mqtt',
     ];
+    const ACT_STORE_PFX = 'myp5_pro_act_v1:';
     const SUBTLE = (typeof crypto !== 'undefined' && crypto.subtle) ? crypto.subtle : null;
 
     function loadJson(k, fb) {
@@ -25318,13 +25450,40 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       let mqPingTimer = null;
       let mqReconTimer = null;
       let mqAckTimer = null;
-      let mqReconDelay = 1800;
+      let mqReconDelay = 1000;
       let mqPktId = 1;
       let mqRxBuf = new Uint8Array(0);
       let mqSubTopic = '';
       let mqActiveCrypto = null;
       let mqMyStuHash = '';
       let mqFailedCount = 0;
+      /* Staying together after a network drop:
+         - both sides first go back to the server that already worked (a drop of a few seconds used to send the teacher
+           to another server while the student stayed on the first one, and they never met again);
+         - a student who hears nothing from the teacher looks for the teacher on the other servers;
+         - answers stay in mqOutbox until the teacher page confirms them (mq_ack), so an answer sent
+           into a dead connection is sent again, and the teacher counts it once. */
+      let mqWasUp = false, mqStreak = 0, mqUpAt = 0, mqLastRx = 0, mqPingAt = 0;
+      let mqTeacherAt = 0, mqTeacherPongs = false, mqSeekHops = 0, mqHopping = false, mqAskAt = 0;
+      const mqBaseIdx = brokerIdx;
+      const mqOutbox = [];
+      const MQ_KEEP = { stu_submit: 30 * 60000, stu_help: 60000, stu_adaptive_act: 60000 }; // how long each one is still useful
+      const mqKeptSeen = [];
+      let mqFlushing = false;
+      async function mqFlushOutbox() {
+        if (mqFlushing || role !== 'student' || skipRoomWs || !roomCode) return;
+        mqFlushing = true;
+        try {
+          for (const it of mqOutbox.slice()) {
+            const now = Date.now();
+            if (now - it.m.ts > MQ_KEEP[it.m.type]) { mqOutbox.splice(mqOutbox.indexOf(it), 1); continue; }
+            // an older teacher page does not confirm: send once only
+            if (it.sentAt && (!mqTeacherPongs || now - it.sentAt < 4000)) continue;
+            if (await publishEncrypted(it.m.stuId, 'msg', it.m, false)) it.sentAt = Date.now();
+          }
+        } catch (_) {}
+        mqFlushing = false;
+      }
       let mqLiveDebounce = null;
       const mqNoteDebounces = {};
       let lastRetainedLive = null;
@@ -25648,14 +25807,265 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         }
       }
 
+      /* ---- Biology-Ch02-Style Split HTTPS Long-Poll Transport (/api/live) ---- */
+      let httpApiState = 'unknown'; // 'unknown' | 'yes' | 'no'
+      let httpVer = 0;
+      let httpPollActive = false;
+      let httpAbort = null;
+      let httpPingTimer = null;
+      let httpDestroyed = false;
+      let httpErrStreak = 0;
+      let httpTeacherKey = '';
+      try { httpTeacherKey = String(getUrlParam('key') || '').trim(); } catch (_) {}
+      const actListeners = new Set();
+      let lastActState = null;
+
+      function actCacheKey(sid) {
+        return ACT_STORE_PFX + String(sid || getStuId() || 'hs-01');
+      }
+      function loadActCache(sid) {
+        const fb = { activity: [], hwByPack: {}, progressBackup: null, studentStatus: null, teacherTs: 0, studentTs: 0, mode: 'local' };
+        const raw = loadJson(actCacheKey(sid), null);
+        if (!raw || typeof raw !== 'object') return fb;
+        return {
+          activity: Array.isArray(raw.activity) ? raw.activity.slice(0, 150) : [],
+          hwByPack: (raw.hwByPack && typeof raw.hwByPack === 'object') ? raw.hwByPack : {},
+          progressBackup: (raw.progressBackup && typeof raw.progressBackup === 'object') ? raw.progressBackup : null,
+          studentStatus: (raw.studentStatus && typeof raw.studentStatus === 'object') ? raw.studentStatus : null,
+          teacherTs: Number(raw.teacherTs) || 0,
+          studentTs: Number(raw.studentTs) || 0,
+          mode: String(raw.mode || 'local'),
+        };
+      }
+      function saveActCache(sid, st) {
+        if (!st || typeof st !== 'object') return;
+        saveJson(actCacheKey(sid), st);
+      }
+      function emitActState(sid, st) {
+        lastActState = st;
+        actListeners.forEach((fn) => { try { fn(st, sid); } catch (_) {} });
+        try {
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('myp5:activity-update', { detail: { stuId: sid, state: st } }));
+          }
+        } catch (_) {}
+      }
+      function getActivityState(sid) {
+        const target = String(sid || getStuId() || 'hs-01');
+        return loadActCache(target);
+      }
+      function onActivityUpdate(fn) {
+        if (typeof fn === 'function') actListeners.add(fn);
+        return () => { actListeners.delete(fn); };
+      }
+      function isHttpLive() {
+        return httpApiState === 'yes';
+      }
+      function httpBaseUrl(sid) {
+        const r = encodeURIComponent(sanitizeRoom(roomCode) || 'default');
+        const s = encodeURIComponent(sanitizeChan(sid || getStuId() || 'hs-01'));
+        return '/api/live?room=' + r + '&stu=' + s;
+      }
+      function applyHttpPayload(data, targetStu) {
+        if (!data || typeof data !== 'object') return;
+        const incVer = Number(data.ver) || 0;
+        if (incVer < httpVer) return;
+        httpVer = incVer;
+        const sid = String(targetStu || data.stuId || getStuId() || 'hs-01');
+        const actObj = {
+          activity: Array.isArray(data.activity) ? data.activity.slice(0, 150) : [],
+          hwByPack: (data.hwByPack && typeof data.hwByPack === 'object') ? data.hwByPack : {},
+          progressBackup: (data.progressBackup && typeof data.progressBackup === 'object') ? data.progressBackup : null,
+          studentStatus: (data.studentStatus && typeof data.studentStatus === 'object') ? data.studentStatus : null,
+          teacherTs: Number(data.teacherTs) || 0,
+          studentTs: Number(data.studentTs) || 0,
+          mode: String(data.mode || 'longpoll'),
+        };
+        saveActCache(sid, actObj);
+        emitActState(sid, actObj);
+
+        if (role === 'student') {
+          if (data.liveState && typeof data.liveState === 'object') {
+            const lKey = 'h_live_' + (data.liveState.updatedAt || data.teacherTs || 0);
+            if (markSeen(lKey)) {
+              onMessage({
+                type: 'focus',
+                state: data.liveState,
+                stuId: sid,
+                sender: 'teacher',
+                force: false,
+                _mid: lKey,
+              }, 'http');
+            }
+          }
+          (Array.isArray(data.teacherMsgs) ? data.teacherMsgs : []).forEach((m) => {
+            if (!m || m.sender === 'student') return;
+            if (m._mid && !markSeen(m._mid)) return;
+            onMessage(m, 'http');
+          });
+        } else if (role === 'teacher') {
+          (Array.isArray(data.studentMsgs) ? data.studentMsgs : []).forEach((m) => {
+            if (!m || m.sender === 'teacher') return;
+            if (m._mid && !markSeen(m._mid)) return;
+            onMessage(m, 'http');
+          });
+        }
+      }
+      async function httpPost(action, body, targetStu) {
+        if (httpApiState !== 'yes' || httpDestroyed) return null;
+        const sid = String(targetStu || getStuId() || 'hs-01');
+        const hdrs = { 'Content-Type': 'application/json' };
+        if (role === 'teacher' && httpTeacherKey) hdrs['X-Teacher-Key'] = httpTeacherKey;
+        try {
+          const res = await fetch(httpBaseUrl(sid), {
+            method: 'POST',
+            headers: hdrs,
+            body: JSON.stringify(Object.assign({ action }, body || {})),
+            cache: 'no-store',
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          applyHttpPayload(data, sid);
+          return data;
+        } catch (_) {
+          return null;
+        }
+      }
+      async function httpPollLoop() {
+        if (httpPollActive || httpApiState !== 'yes' || httpDestroyed) return;
+        httpPollActive = true;
+        while (httpApiState === 'yes' && !httpDestroyed) {
+          const sid = String(getStuId() || 'hs-01');
+          const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+          httpAbort = ac;
+          try {
+            const url = httpBaseUrl(sid) + '&since=' + httpVer;
+            const res = await fetch(url, { cache: 'no-store', signal: ac ? ac.signal : undefined });
+            if (res.ok) {
+              httpErrStreak = 0;
+              const data = await res.json();
+              applyHttpPayload(data, sid);
+              if (data.mode === 'serverless') {
+                await new Promise((r) => setTimeout(r, role === 'teacher' ? 1200 : 900));
+              }
+            } else {
+              httpErrStreak++;
+              await new Promise((r) => setTimeout(r, Math.min(8000, 1000 * httpErrStreak)));
+            }
+          } catch (err) {
+            if (httpDestroyed || (err && err.name === 'AbortError')) continue;
+            httpErrStreak++;
+            await new Promise((r) => setTimeout(r, Math.min(8000, 1200 * httpErrStreak)));
+          }
+        }
+        httpPollActive = false;
+      }
+      async function probeHttpApi() {
+        if (typeof location === 'undefined' || !/^https?:$/i.test(location.protocol || '')) {
+          httpApiState = 'no';
+          return false;
+        }
+        if (skipRoomWs) {
+          httpApiState = 'no';
+          return false;
+        }
+        try {
+          const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+          const tm = ac ? setTimeout(() => { try { ac.abort(); } catch (_) {} }, 1800) : null;
+          const res = await fetch('/api/live?ping=1', { cache: 'no-store', signal: ac ? ac.signal : undefined });
+          if (tm) clearTimeout(tm);
+          if (res.ok) {
+            const info = await res.json().catch(() => null);
+            if (info && info.ok) {
+              httpApiState = 'yes';
+              cleanupMq();
+              cleanupWs();
+              if (!httpPingTimer && role === 'teacher') {
+                httpPingTimer = setInterval(() => {
+                  if (httpApiState === 'yes' && !httpDestroyed) httpPost('teacher_ping', {});
+                }, 15000);
+              }
+              emitStatus();
+              httpPollLoop();
+              try { onRoomConnect(roomCode); } catch (_) {}
+              return true;
+            }
+          }
+        } catch (_) {}
+        httpApiState = 'no';
+        return false;
+      }
+
+      function logActivity(ev) {
+        if (!ev || typeof ev !== 'object') return;
+        const sid = String(ev.stuId || getStuId() || 'hs-01');
+        const ts = Date.now();
+        const item = {
+          id: String(ev.id || (ts + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 40),
+          kind: String(ev.kind || 'hw_answer').slice(0, 24),
+          section: String(ev.section || '').slice(0, 32),
+          topic: String(ev.topic || '').slice(0, 80),
+          qRef: String(ev.qRef || ev.qKey || '').slice(0, 80),
+          qLabel: String(ev.qLabel || '').slice(0, 80),
+          status: String(ev.status || 'ok').slice(0, 20),
+          detail: String(ev.detail || '').slice(0, 240),
+          ans: String(ev.ans || '').slice(0, 160),
+          sec: Math.max(0, Math.min(86400, Number(ev.sec) || 0)),
+          ts,
+        };
+        const cur = loadActCache(sid);
+        const top = cur.activity[0];
+        const dup = top && top.kind === item.kind && top.qRef === item.qRef && top.status === item.status && top.detail === item.detail && Math.abs(ts - (Number(top.ts) || 0)) < 5000;
+        if (!dup) {
+          cur.activity.unshift(item);
+          if (cur.activity.length > 150) cur.activity = cur.activity.slice(0, 150);
+          cur.studentTs = ts;
+          saveActCache(sid, cur);
+          emitActState(sid, cur);
+          if (bc) { try { bc.postMessage({ type: '__pro_act_ev', sender: role, stuId: sid, ev: item, ts }); } catch (_) {} }
+          if (httpApiState === 'yes') {
+            httpPost('log_activity', item, sid);
+          }
+        }
+      }
+      function submitHwPack(pack, overrideStuId) {
+        if (!pack || typeof pack !== 'object') return;
+        const sid = String(overrideStuId || getStuId() || 'hs-01');
+        const ts = Date.now();
+        const pid = String(pack.packId || pack.id || 'hw_default').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'hw_default';
+        const saved = Object.assign({}, pack, { packId: pid, ts });
+        const cur = loadActCache(sid);
+        cur.hwByPack[pid] = saved;
+        cur.studentTs = ts;
+        saveActCache(sid, cur);
+        emitActState(sid, cur);
+        if (bc) { try { bc.postMessage({ type: '__pro_hw_pack', sender: role, stuId: sid, pack: saved, ts }); } catch (_) {} }
+        if (httpApiState === 'yes') {
+          httpPost('submit_hw', { pack: saved }, sid);
+        }
+      }
+      function syncProgressBackup(pb, overrideStuId) {
+        if (!pb || typeof pb !== 'object') return;
+        const sid = String(overrideStuId || getStuId() || 'hs-01');
+        const ts = Date.now();
+        const saved = Object.assign({}, pb, { ts });
+        const cur = loadActCache(sid);
+        cur.progressBackup = saved;
+        saveActCache(sid, cur);
+        if (httpApiState === 'yes') {
+          httpPost('sync_progress', { progressBackup: saved }, sid);
+        }
+      }
+
       function getTransportMode() {
+        if (httpApiState === 'yes') return 'online_room';
         const cfg = getCloudCfg();
         if (cfg.url && cfg.anonKey) {
           if (ws && wsOpen) return 'online_ws';
           return 'online_poll';
         }
         if (SUBTLE && roomCode && !skipRoomWs) {
-          if (mqWs && mqConnacked && mqWs.readyState === 1) return 'online_room';
+          if (mqHopping || (mqWs && mqConnacked && mqWs.readyState === 1)) return 'online_room';
           if (mqConnecting || mqWs || mqReconTimer) return 'connecting_room';
         }
         return 'local';
@@ -25710,6 +26120,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             const verified = await verifyTeacherEnvelope(leaf, decrypted, ctx.roomCode);
             if (!verified) return;
             pkt = verified;
+            mqTeacherAt = Date.now();
+            mqSeekHops = 0;
+            if (leaf === 'msg' && pkt.type === 'mq_pong') { mqTeacherPongs = true; return; }
+            if (leaf === 'msg' && pkt.type === 'mq_ack') {
+              const i = mqOutbox.findIndex((it) => it.m._mid === pkt.ref);
+              if (i >= 0) mqOutbox.splice(i, 1);
+              return;
+            }
           } else {
             return;
           }
@@ -25752,6 +26170,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           }
         } else if (leaf === 'msg') {
           if (pkt.sender === role) return;
+          if (role === 'teacher' && pkt.type === 'mq_ping') {
+            if (pkt.stuId) publishEncrypted(pkt.stuId, 'msg', { type: 'mq_pong', sender: 'teacher', stuId: pkt.stuId, ts: Date.now(), _mid: 'pong_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) }, true).catch(() => {});
+            return;
+          }
+          if (role === 'teacher' && MQ_KEEP[pkt.type] && pkt._mid && pkt.stuId) {
+            publishEncrypted(pkt.stuId, 'msg', { type: 'mq_ack', sender: 'teacher', stuId: pkt.stuId, ref: pkt._mid, ts: Date.now(), _mid: 'ack_' + pkt._mid + '_' + Math.random().toString(36).slice(2, 6) }, true).catch(() => {});
+            if (mqKeptSeen.includes(pkt._mid)) return;
+            mqKeptSeen.push(pkt._mid);
+            if (mqKeptSeen.length > 400) mqKeptSeen.shift();
+          }
           if (pkt._mid && !markSeen(pkt._mid)) return;
           if (role === 'teacher' && (pkt.type === 'hello' || pkt.type === 'student_hello')) {
             const targetSid = pkt.stuId || getStuId();
@@ -25795,16 +26223,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
               mqConnacked = true;
               mqConnecting = false;
               mqFailedCount = 0;
-              mqReconDelay = 1800;
+              mqReconDelay = 1000;
+              mqWasUp = true; mqStreak = 0; mqHopping = false;
+              mqUpAt = mqLastRx = Date.now(); mqPingAt = 0; mqAskAt = 0;
               const subTopic = role === 'teacher'
                 ? (ctx.prefix + 's/#')
                 : (ctx.prefix + 's/' + myHash + '/#');
               mqSubTopic = subTopic;
               mqSendRaw(buildSubscribe(mqPktId++, subTopic));
               if (mqPingTimer) clearInterval(mqPingTimer);
-              mqPingTimer = setInterval(() => {
-                if (mqWs && mqWs.readyState === 1 && mqConnacked) mqSendRaw(buildPing());
-              }, 22000);
+              mqPingTimer = setInterval(mqCheckAlive, 15000);
               if (role === 'teacher') {
                 const targets = getTeacherTargetStuIds();
                 targets.forEach((sid) => {
@@ -25823,6 +26251,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                     const sPkt = buildStudentHubPkt();
                     lastRetainedStuHub = sPkt;
                     publishEncrypted(sPkt.stuId, 'shub', sPkt, false).catch(() => {});
+                    if (lastRetainedNote && lastRetainedNote.stuId) publishEncrypted(lastRetainedNote.stuId, 'note', lastRetainedNote, false).catch(() => {});
+                    setTimeout(mqFlushOutbox, 150);
                   }
                 }, 120);
               }
@@ -25914,6 +26344,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         };
         sock.onmessage = (ev) => {
           if (mqWs !== sock) return;
+          mqLastRx = Date.now();
           if (ev.data instanceof ArrayBuffer) {
             feedMqBytes(new Uint8Array(ev.data), sock);
           } else if (typeof Blob !== 'undefined' && ev.data instanceof Blob) {
@@ -25925,23 +26356,87 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         sock.onerror = () => {};
         sock.onclose = () => {
           if (mqWs !== sock) return;
-          const wasAcked = mqConnacked;
-          cleanupMq();
-          if (!wasAcked) {
-            mqFailedCount++;
-            if (role === 'teacher' && !pinnedBroker && MQTT_BROKERS.length > 1) {
-              brokerIdx = (brokerIdx + 1) % MQTT_BROKERS.length;
-            }
-          }
-          emitStatus();
-          const c = getCloudCfg();
-          if (SUBTLE && !skipRoomWs && roomCode && !(c.url && c.anonKey)) {
-            if (mqReconTimer) clearTimeout(mqReconTimer);
-            mqReconTimer = setTimeout(() => { connectMq(); }, mqReconDelay);
-            mqReconDelay = Math.min(20000, Math.round(mqReconDelay * 1.6));
-          }
+          mqDropped(mqConnacked);
         };
       }
+
+      function mqDropped(wasAcked) {
+        cleanupMq();
+        mqHopping = false;
+        if (!wasAcked) {
+          mqFailedCount++;
+          // no network at all says nothing about the server
+          if (navigator.onLine !== false) mqStreak++;
+          const patience = mqWasUp ? 5 : (role === 'teacher' ? 1 : 2);
+          if (mqStreak >= patience && !(pinnedBroker && role === 'teacher') && MQTT_BROKERS.length > 1) {
+            brokerIdx = (brokerIdx + 1) % MQTT_BROKERS.length;
+            mqStreak = 0;
+            mqWasUp = false;
+          }
+        }
+        const c = getCloudCfg();
+        if (SUBTLE && !skipRoomWs && roomCode && !(c.url && c.anonKey)) {
+          if (mqReconTimer) clearTimeout(mqReconTimer);
+          mqReconTimer = setTimeout(() => { mqReconTimer = null; connectMq(); }, mqReconDelay);
+          mqReconDelay = Math.min(10000, Math.round(mqReconDelay * 1.6));
+        }
+        emitStatus();
+      }
+
+      /* A phone that slept, or changed from Wi-Fi to 4G, keeps a socket that looks open but is dead. */
+      function mqCheckAlive() {
+        if (!mqWs || mqWs.readyState !== 1 || !mqConnacked) return;
+        if (mqPingAt && mqLastRx < mqPingAt && Date.now() - mqPingAt > 8000) { mqDropped(true); return; }
+        mqPingAt = Date.now();
+        mqSendRaw(buildPing());
+      }
+      function mqWake() {
+        if (skipRoomWs || !roomCode) return;
+        if (mqWs && mqWs.readyState === 1 && mqConnacked) {
+          const at = mqPingAt = Date.now();
+          mqSendRaw(buildPing());
+          setTimeout(() => { if (mqPingAt === at && mqLastRx < at && mqConnacked) { mqReconDelay = 300; mqDropped(true); } }, 4000);
+        } else if (mqReconTimer) {
+          clearTimeout(mqReconTimer);
+          mqReconTimer = null;
+          mqReconDelay = 1000;
+          connectMq();
+        }
+      }
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('online', mqWake);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { mqSeekHops = Math.min(mqSeekHops, MQTT_BROKERS.length); mqWake(); } });
+      }
+
+      /* Student: is the teacher on this server? If not, look on the others, then come back to the first one. */
+      function mqSeekTick() {
+        if (role !== 'student' || skipRoomWs || !roomCode || MQTT_BROKERS.length < 2 || document.hidden) return;
+        if (!mqWs || !mqConnacked || mqWs.readyState !== 1) return;
+        const now = Date.now(), n = MQTT_BROKERS.length;
+        if (mqTeacherAt >= mqUpAt) {
+          if (!mqTeacherPongs || now - mqTeacherAt < 20000) {
+            if (!mqTeacherPongs && now - mqAskAt > 20000) mqAsk(now);
+            return;
+          }
+          if (now - mqAskAt > 9000) mqAsk(now);
+          if (now - mqTeacherAt < 45000) return;
+        } else {
+          const atBase = brokerIdx === mqBaseIdx;
+          const dwell = (mqSeekHops < 2 * n || !atBase) ? 9000 : (mqSeekHops < 6 * n ? 40000 : 120000);
+          if (now - mqUpAt < dwell) return;
+        }
+        mqSeekHops++;
+        brokerIdx = (brokerIdx + 1) % n;
+        cleanupMq();
+        mqHopping = true;
+        mqWasUp = false;
+        connectMq();
+      }
+      function mqAsk(now) {
+        mqAskAt = now;
+        publishEncrypted(getStuId(), 'msg', { type: 'mq_ping', sender: 'student', stuId: String(getStuId() || ''), ts: now, _mid: 'ping_' + now + '_' + Math.random().toString(36).slice(2, 6) }, false).catch(() => {});
+      }
+      if (role === 'student') setInterval(() => { mqFlushOutbox(); mqSeekTick(); }, 3000);
 
       /* ---- Layer 2A: Supabase Realtime WebSocket ---- */
       function cleanupWs() {
@@ -25955,6 +26450,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
 
       function connectWs() {
+        if (httpApiState === 'yes') {
+          cleanupMq();
+          cleanupWs();
+          emitStatus();
+          return;
+        }
         const cfg = getCloudCfg();
         if (!cfg.url || !cfg.anonKey || typeof WebSocket === 'undefined') {
           cleanupWs();
@@ -26022,6 +26523,28 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         bc.onmessage = (ev) => {
           const msg = ev && ev.data;
           if (!msg || msg.sender === role) return;
+          if (msg.type === '__pro_act_ev' && msg.ev) {
+            const sid = String(msg.stuId || getStuId() || 'hs-01');
+            const cur = loadActCache(sid);
+            const top = cur.activity[0];
+            if (!top || top.id !== msg.ev.id) {
+              cur.activity.unshift(msg.ev);
+              if (cur.activity.length > 150) cur.activity = cur.activity.slice(0, 150);
+              cur.studentTs = msg.ts || Date.now();
+              saveActCache(sid, cur);
+              emitActState(sid, cur);
+            }
+            return;
+          }
+          if (msg.type === '__pro_hw_pack' && msg.pack && msg.pack.packId) {
+            const sid = String(msg.stuId || getStuId() || 'hs-01');
+            const cur = loadActCache(sid);
+            cur.hwByPack[msg.pack.packId] = msg.pack;
+            cur.studentTs = msg.ts || Date.now();
+            saveActCache(sid, cur);
+            emitActState(sid, cur);
+            return;
+          }
           if (msg._mid && !markSeen(msg._mid)) return;
           onMessage(msg, 'bc');
         };
@@ -26044,6 +26567,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         });
         markSeen(full._mid);
         if (bc) { try { bc.postMessage(full); } catch (_) {} }
+        if (httpApiState === 'yes' && full.type !== 'stroke_pt') {
+          if (role === 'teacher') {
+            httpPost('teacher_push', { msg: full }, stuId);
+          } else {
+            httpPost('student_msg', { msg: full }, stuId);
+          }
+          return full;
+        }
         if (ws && wsOpen && ws.readyState === 1) {
           try {
             ws.send(JSON.stringify({
@@ -26054,7 +26585,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             }));
           } catch (_) {}
         }
-        if (!skipRoomWs && roomCode && mqWs && mqConnacked && mqWs.readyState === 1) {
+        if (role === 'student' && !skipRoomWs && roomCode && MQ_KEEP[full.type]) {
+          mqOutbox.push({ m: full, sentAt: 0 });
+          if (mqOutbox.length > 40) mqOutbox.shift();
+          mqFlushOutbox();
+        } else if (!skipRoomWs && roomCode && mqWs && mqConnacked && mqWs.readyState === 1) {
           if (full.type === 'stroke_pt' && full.strokeId && full.pt) {
             let rec = pendingStrokePts.get(full.strokeId);
             if (!rec) {
@@ -26110,6 +26645,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         if (!stuId || !liveState) return;
         const pkt = { stuId, state: liveState, updatedAt: liveState.updatedAt || Date.now(), ts: Date.now(), sender: role };
         lastRetainedLive = pkt;
+        if (httpApiState === 'yes' && role === 'teacher') {
+          if (mqLiveDebounce) clearTimeout(mqLiveDebounce);
+          mqLiveDebounce = setTimeout(() => {
+            mqLiveDebounce = null;
+            if (lastRetainedLive) httpPost('teacher_push', { liveState: lastRetainedLive.state }, lastRetainedLive.stuId);
+          }, 90);
+          return;
+        }
         if (roomCode && !skipRoomWs && role === 'teacher') {
           if (mqLiveDebounce) clearTimeout(mqLiveDebounce);
           mqLiveDebounce = setTimeout(() => {
@@ -26233,6 +26776,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const stuChanged = (nextSan !== curStuId);
         if (stuChanged) {
           curStuId = nextSan;
+          httpVer = 0;
+          if (httpAbort) { try { httpAbort.abort(); } catch (_) {} }
           cleanupWs();
           connectWs();
         }
@@ -26255,9 +26800,15 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const clean = sanitizeRoom(nextCode);
         if (!clean) return '';
         roomCode = clean;
+        mqTeacherAt = 0; mqTeacherPongs = false; mqSeekHops = 0;
         if (optTk) pinTeacherTk(clean, optTk);
         if (!skipRoomWs) {
           try { localStorage.setItem(PRO_ROOM_KEY, clean); } catch (_) {}
+        }
+        if (httpApiState === 'yes') {
+          httpVer = 0;
+          if (httpAbort) { try { httpAbort.abort(); } catch (_) {} }
+          return roomCode;
         }
         cleanupMq();
         connectMq();
@@ -26283,6 +26834,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
 
       function destroy() {
+        httpDestroyed = true;
+        if (httpAbort) { try { httpAbort.abort(); } catch (_) {} httpAbort = null; }
+        if (httpPingTimer) { clearInterval(httpPingTimer); httpPingTimer = null; }
         cleanupWs();
         cleanupMq();
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
@@ -26305,7 +26859,9 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
 
       attachTrackHook();
-      connectWs();
+      probeHttpApi().then((ok) => {
+        if (!ok && !httpDestroyed) connectWs();
+      });
 
       return {
         send,
@@ -26324,6 +26880,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         setRoom,
         regenerateRoom,
         getBrokerIdx: () => brokerIdx,
+        logActivity,
+        submitHwPack,
+        syncProgressBackup,
+        getActivityState,
+        onActivityUpdate,
+        isHttpLive,
         destroy,
       };
     };
@@ -27289,7 +27851,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           const hq = qByRef[hRef];
           if (!hq) return;
           const pool = sortSkillQs(getTopicQList(hq._topic, topicsMap).filter((q) => q && q.ty === hq.ty && q._ref !== hRef && !m.bySkill[sk.skillId].cleanRefs.includes(q._ref)), topicsMap, hwDiffOrd);
-          const sib = pool.find((q) => q.pt && hq.pt && q.pt === hq.pt && !picked.includes(q._ref))
+          const sib = pool.find((q) => (hq.pt ? q.pt === hq.pt : (q.ci || 0) === (hq.ci || 0)) && !picked.includes(q._ref))
             || pool.find((q) => !picked.includes(q._ref));
           const targetRef = (sib && sib._ref) || hRef;
           if (targetRef && !picked.includes(targetRef)) {
@@ -27534,6 +28096,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     };
     const cleanStem = (q) => String((q && q.stem) || '').replace(/^\s*(?:<b>)?\[(?=[^\]]*\d)[^\]]+\](?:<\/b>)?\s*/i, '').trim();
     const prettyCodeOfQ = (q, secL) => {
+      // in a Live Stage lesson: the same name as on the teacher's screen ("23B.1 · Câu E2")
+      if (typeof SUI !== 'undefined' && SUI && SUI.live && SUI.live.lsv4 && SUI.live.lsvLbl && q && SUI.live.lsvQRef === q._ref) return SUI.live.lsvLbl;
       const raw = codeOfQ(q).replace(/^C\d+_/, '');
       const m = raw.match(/^([A-Za-z0-9.]+?)[_\s]+Q?0*(\d+[a-z]*(?:[._][ivx\d]+)?)$/i);
       if (m) {
@@ -27992,10 +28556,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
       if (btn) btn.classList.toggle('is-online', !!SUI.connected);
       if (dot) dot.classList.toggle('on', !!SUI.connected);
-      if (lbl) lbl.textContent = SUI.connected ? '📡 Thầy đang live!' : '📡 Học Live';
+      const isTeaching = SUI.connected && SUI.teaching !== false;
+      if (lbl) lbl.textContent = isTeaching ? '📡 Thầy đang live!' : (SUI.connected ? '📡 Học Live · Thầy online' : '📡 Học Live');
 
       if (banner) {
-        if (SUI.connected && !SUI.isOpen && !SUI.bannerDismissed) {
+        if (isTeaching && !SUI.isOpen && !SUI.bannerDismissed) {
           banner.hidden = false;
           banner.innerHTML = `
             <div><b>📡 Thầy đang dạy trực tiếp</b><div style="font-size:11.5px;color:#94a3b8">Bấm để theo dõi bài &amp; bảng nháp đồng bộ.</div></div>
@@ -28612,7 +29177,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         : '<span style="color:#64748b">Đang cập nhật các bước giải chi tiết...</span>';
       const weSvg = safeRenderSvg(mergeStepGraph(baseG, steps)) || boardHtmlStr;
       const weGraphHtml = weSvg ? `<div class="pro-th-graph">${weSvg}${cur.thGraphNote ? `<div class="pro-th-gnote">${M(cur.thGraphNote)}</div>` : ''}</div>` : '';
-      const leftSteps = `<div style="display:flex;flex-direction:column;gap:8px">${exText ? `<div style="font-size:15.5px;line-height:1.5"><b>🌟 WORKED EXAMPLE:</b> ${M(exText)}</div>` : ''}${stepsHtml}</div>`;
+      const leftSteps = `<div style="display:flex;flex-direction:column;gap:8px">${exText ? `<div style="font-size:15.5px;line-height:1.5"><b>🌟 WORKED EXAMPLE:</b> ${M(exText)}</div>` : ''}${stepsHtml}${cur.ans ? `<div class="spro-we-ans"><b>Answer</b><span>${M(cur.ans)}</span></div>` : ''}${cur.watch ? `<div class="spro-we-ans is-watch"><b>Watch out</b><span>${M(cur.watch)}</span></div>` : ''}</div>`;
       const workedBlockHtml = `<div class="pro-th-grid${weSvg ? '' : ' is-one'}">${leftSteps}${weGraphHtml}</div>`;
       if (mode === 'learn') {
         const leadTxt = ki.lead || thObj.summary || sk.how || '';
@@ -28663,10 +29228,13 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       const savedNotes = listNotesForStu(stuId);
       const trkMode = sproSync ? sproSync.getTransportMode() : 'local';
       const curRoom = (sproSync && sproSync.getRoom) ? sproSync.getRoom() : '';
-      const connText = SUI.connected
+      // same browser as the teacher (split screen) needs no network; otherwise tell the student when the network is gone
+      const sameBrowser = !!(SUI.lastBcPeerAt && Date.now() - SUI.lastBcPeerAt < 120000);
+      const netLost = SUI.connected && !sameBrowser && trkMode === 'connecting_room';
+      const connText = netLost ? 'Mất mạng · đang kết nối lại…' : SUI.connected
         ? (trkMode === 'online_room' && curRoom ? `Online · Phòng ${curRoom}` : (trkMode === 'local' ? 'Đang kết nối trực tiếp với Thầy (0ms)' : 'Đang kết nối trực tiếp Online (☁)'))
         : (trkMode === 'online_room' && curRoom ? `Online (${curRoom}) · Chờ Thầy...` : (trkMode === 'connecting_room' && curRoom ? `Đang kết nối phòng ${curRoom}...` : (trkMode !== 'local' ? 'Đang chờ tín hiệu Thầy (Online)...' : 'Đang chờ màn hình Giáo viên...')));
-      const connPillCls = SUI.connected ? ' on' : (trkMode === 'connecting_room' ? ' connecting' : '');
+      const connPillCls = netLost ? ' connecting' : SUI.connected ? ' on' : (trkMode === 'connecting_room' ? ' connecting' : '');
 
       const liveTabLbl = SUI.connected
         ? (IS_EMBED ? 'Đang học' : 'Đang học cùng Thầy')
@@ -28707,7 +29275,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const tdObj = D.topics && tid && D.topics[tid];
         const skObj = tdObj && tdObj.types && scode && tdObj.types[scode];
         const itemKey = isLearn ? ((tid && scode) ? ('learn:' + tid + ':' + scode) : '') : (q ? ('q:' + q._ref) : '');
-        const itemLabel = isLearn ? (secL ? `Learn ${secL}` : 'Learn') : (q ? codeOfQ(q) : 'Buổi học');
+        const itemLabel = isLearn ? (secL ? `Learn ${secL}` : 'Learn') : (q ? ((lv.lsv4 && lv.lsvLbl && lv.lsvQRef === q._ref) ? lv.lsvLbl : codeOfQ(q)) : 'Buổi học');
         const note = itemKey ? getNote(stuId, itemKey) : { strokes: [], text: '', updatedAt: 0 };
         const strokeCnt = (note.strokes || []).length;
         const showBoard = !!((lv.boardOpen && lv.boardShare !== false) || SUI.showLocalBoard || strokeCnt > 0 || (note.text && note.text.trim()));
@@ -28749,12 +29317,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const solSteps = (q && Array.isArray(q.sol)) ? q.sol.filter(Boolean) : [];
         const solKeyStr = (q && q.key != null) ? String(q.key).trim() : '';
         const solVennHtml = (q && typeof window.__proShadedVennForQ === 'function') ? window.__proShadedVennForQ(q) : '';
+        const solWatchStr = (q && q.watch) || ((typeof secL !== 'undefined' && secL && secL.watch) || '');
         const solBoxHtml = (!isLearn && q && lv.showSol && (solSteps.length || solKeyStr || solVennHtml))
           ? `<div class="spro-sol-box">
-              <b>📘 Lời giải &amp; Đáp án chuẩn (Thầy vừa mở):</b>
-              ${solSteps.length ? `<div style="display:flex;flex-direction:column;gap:3px">${solSteps.map((s) => `<div>${M(s)}</div>`).join('')}</div>` : ''}
+              <div class="vsol-hd">✓ Lời giải chi tiết từng bước (Thầy vừa mở)</div>
+              ${solSteps.length ? `<ol class="vsol-steps">${solSteps.map((s, idx) => `<li class="vsol-step"><span class="vsol-step-num">${idx + 1}</span><div class="vsol-step-txt">${M(s)}</div></li>`).join('')}</ol>` : ''}
               ${solVennHtml}
-              ${solKeyStr ? `<div class="spro-sol-ans">Đáp án: ${M(solKeyStr)}</div>` : ''}
+              ${solKeyStr ? `<div class="spro-sol-ans">Đáp án cuối cùng: ${M(solKeyStr)}</div>` : ''}
+              ${solWatchStr ? `<div class="vsol-watch-card"><b>⚠ Lưu ý hay nhầm:</b> ${M(solWatchStr)}</div>` : ''}
             </div>`
           : '';
 
@@ -28790,7 +29360,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           ${(!isLearn && q) ? `<button type="button" class="spro-peek-btn${curPeekView === 'active' ? ' on' : ''}" data-spro-peek="active">✏️ Bài tập (${escH(prettyCodeOfQ(q, secL).replace(/^Câu\s*/i, ''))})</button>` : ''}
         </div>`;
 
-        const ap = (!isLearn && q && lv.adaptivePrompt && lv.adaptivePrompt.caseKey === (tid + ':' + scode + ':' + (lv.caseIdx || 0))) ? lv.adaptivePrompt : null;
+        const ap = (!isLearn && q && !lv.lsv4 && lv.adaptivePrompt && lv.adaptivePrompt.caseKey === (tid + ':' + scode + ':' + (lv.caseIdx || 0))) ? lv.adaptivePrompt : null;
         const adaptBannerHtml = ap ? (() => {
           const hdTxt = ap.headline || `🎉 Tuyệt vời! Bạn đã đúng ${ap.count}/${ap.threshold} câu ${ap.tierLabel || ''}!`;
           const autoSub = ap.autoAdv && ap.nextTargetLabel
@@ -28843,7 +29413,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             : `<div class="spro-hd">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                   <b style="font-size:15px">${escH(prettyCodeOfQ(q, secL))}</b>
-                  ${q._isTwin ? `<span class="spro-twin-pill">↻ Câu luyện tương tự #${q._twinSeq || 1}</span>` : ''}
+                  ${q._isTwin ? `<span class="spro-twin-pill">↻ Câu luyện tương tự${q._twinDisp ? '' : ' #' + (q._twinSeq || 1)}</span>` : ''}
                   <span style="color:#6b7280;font-size:12px">Mục ${escH(secL)}${(!q._isTwin && q.page) ? ' · tr.' + q.page : ''}</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
@@ -28905,7 +29475,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
             if ((lv.showScan || qCtx.needsScan) && q.page) {
               qStripBody += `<div style="margin-top:6px"><img class="spro-scan-img" src="pg/${escH(q.page)}.webp" alt="Trang SGK ${escH(q.page)}"></div>`;
             }
-            fsQRefHtml = `<div class="spro-fs-qref-row"><span class="spro-fs-qbadge">${escH(prettyCodeOfQ(q, secL))}${q._isTwin ? ' · #' + (q._twinSeq || 1) : ''}</span><div class="spro-fs-qbody">${qStripBody}</div></div>`;
+            fsQRefHtml = `<div class="spro-fs-qref-row"><span class="spro-fs-qbadge">${escH(prettyCodeOfQ(q, secL))}${(q._isTwin && !q._twinDisp) ? ' · #' + (q._twinSeq || 1) : ''}</span><div class="spro-fs-qbody">${qStripBody}</div></div>`;
           } else {
             const kiObj = (skObj && skObj.ki) || {};
             const kiCases = Array.isArray(kiObj.cases) ? kiObj.cases : [];
@@ -29109,6 +29679,12 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
         const usedHint = !!SUI.live.showHint;
         const usedAnswer = !!SUI.live.showSol;
+        const emitAct = (ev) => {
+          if (sproSync && typeof sproSync.logActivity === 'function') {
+            sproSync.logActivity(Object.assign({ stuId }, ev));
+          }
+          scheduleProgressBackup(stuId);
+        };
         if (isSC) {
           const st = 'ylw';
           const attemptId = recordStudentLiveAttempt(stu, q, st, { answer: ansClean, tries, sec, usedHint, usedAnswer });
@@ -29116,6 +29692,17 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           SUI.live.stuSubmits[q._ref] = { answer: ansClean, st: 'pending', selfCheck: true, tries, sec, at: Date.now() };
           saveLiveForStu(stuId, SUI.live);
           SUI.localFeedback = { cls: 'info', msg: `📨 Đã ghi nhận bài làm "${ansClean}"!` };
+          emitAct({
+            kind: 'class_answer',
+            section: q._topic || '',
+            topic: q.ty || q._topic || '',
+            qRef: q._ref,
+            qLabel: (q._lsvLbl ? (q._lsvLbl + ' · ') : '') + (typeof codeOfQ === 'function' ? codeOfQ(q) : q._ref),
+            status: 'written',
+            detail: 'Tự luận · Chờ Thầy chấm',
+            ans: ansClean,
+            sec,
+          });
           postRt({ type: 'stu_submit', stuId, qRef: q._ref, answer: ansClean, st: 'pending', selfCheck: true, tries, sec, usedHint, usedAnswer, attemptId });
           renderLive();
           return;
@@ -29131,6 +29718,17 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         SUI.localFeedback = ok
           ? { cls: tries === 1 ? 'ok' : 'ylw', msg: `✓ Chính xác${tries > 1 ? ` (lần ${tries})` : ''}! Hệ thống đã tự động ghi nhận kết quả "${ansClean}".` }
           : { cls: 'bad', msg: chkRes.hint ? `✕ Chưa đúng ("${ansClean}") — 💡 ${chkRes.hint}` : `✕ Chưa đúng ("${ansClean}") — thử kiểm tra lại hoặc xem gợi ý nhé.` };
+        emitAct({
+          kind: 'class_answer',
+          section: q._topic || '',
+          topic: q.ty || q._topic || '',
+          qRef: q._ref,
+          qLabel: (q._lsvLbl ? (q._lsvLbl + ' · ') : '') + (typeof codeOfQ === 'function' ? codeOfQ(q) : q._ref),
+          status: ok ? (tries === 1 ? 'ok' : 'fixed') : 'wrong',
+          detail: ok ? (tries > 1 ? `Sửa lại đúng (lần ${tries})` : 'Đúng ngay lần đầu') : (chkRes.hint || 'Chưa đúng'),
+          ans: ansClean,
+          sec,
+        });
         postRt({ type: 'stu_submit', stuId, qRef: q._ref, answer: ansClean, st, hint: chkRes.hint || '', tries, sec, usedHint, usedAnswer, attemptId });
         renderLive();
       };
@@ -29152,6 +29750,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const m = b.dataset.sproPeek;
         SUI.localPeek = (m === 'active') ? null : m;
         postRt({ type: 'stu_peek', stuId, peek: SUI.localPeek });
+        if ((m === 'learn' || m === 'example') && sproSync && typeof sproSync.logActivity === 'function') {
+          const pq = SUI.live.twinQ || Q_BY_REF[SUI.live.qRef] || Q_BY_ALIAS[SUI.live.qRef];
+          sproSync.logActivity({
+            stuId, kind: 'open_revision', section: (pq && pq._topic) || '',
+            topic: (pq && pq.ty) || '', qRef: (pq && pq._ref) || '',
+            qLabel: pq ? codeOfQ(pq) : '', status: 'revision',
+            detail: m === 'learn' ? 'Mở tab Lý thuyết (Learn)' : 'Mở tab Ví dụ mẫu',
+            sec: 0,
+          });
+        }
         renderLive();
       });
       const peekBackBtn = document.getElementById('spro-peek-back');
@@ -29178,6 +29786,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (askHelpBtn) askHelpBtn.onclick = () => {
         const q = SUI.live.twinQ || Q_BY_REF[SUI.live.qRef] || Q_BY_ALIAS[SUI.live.qRef];
         postRt({ type: 'stu_help', stuId, qRef: (q && q._ref) || SUI.live.qRef || '', label: q ? codeOfQ(q) : '' });
+        if (sproSync && typeof sproSync.logActivity === 'function') {
+          sproSync.logActivity({
+            stuId, kind: 'open_revision', section: (q && q._topic) || '',
+            topic: (q && q.ty) || '', qRef: (q && q._ref) || '',
+            qLabel: q ? codeOfQ(q) : '', status: 'revision',
+            detail: 'Bấm xin Gợi ý từ Thầy', sec: 0,
+          });
+        }
         SUI.localFeedback = { cls: 'info', msg: '✋ Đã báo Thầy — chờ gợi ý nhé!' };
         renderLive();
       };
@@ -29306,6 +29922,10 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       if (isActivePeer) {
         SUI.lastTeacherSeenAt = nowMs;
         if (via === 'bc') SUI.lastBcPeerAt = nowMs;
+        if (typeof msg.teaching === 'boolean') {
+          if (msg.teaching && SUI.teaching === false) SUI.bannerDismissed = false;
+          SUI.teaching = msg.teaching;
+        }
       }
 
       if (msg.type === 'hello' || msg.type === 'ack') {
@@ -29354,7 +29974,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         const hasUnsavedTyped = !!(SUI.isOpen && SUI.tab === 'live' && SUI.live.mode === 'question' && SUI.draftAns && SUI.draftAns.trim() && !(SUI.live.stuSubmits && SUI.live.stuSubmits[SUI.live.qRef] && SUI.live.stuSubmits[SUI.live.qRef].answer === SUI.draftAns.trim()));
         if (isDiffItem && hasUnsavedTyped && !msg.force && !isTeachingStage) {
           const [t, s] = String(incoming.secKey || '').split(':');
-          const lbl = isTeachingStage ? ((t && s) ? ('Learn ' + sectionTagOf(t, s)) : 'Learn') : (Q_BY_REF[incoming.qRef] ? codeOfQ(Q_BY_REF[incoming.qRef]) : 'Bài mới');
+          const lbl = isTeachingStage ? ((t && s) ? ('Learn ' + sectionTagOf(t, s)) : 'Learn') : ((incoming.lsv4 && incoming.lsvLbl) ? incoming.lsvLbl : (Q_BY_REF[incoming.qRef] ? codeOfQ(Q_BY_REF[incoming.qRef]) : 'Bài mới'));
           SUI.pendingSwitch = { state: incoming, label: lbl };
           renderLive();
           return;
@@ -29606,6 +30226,51 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       }
     }
 
+    let pbTimer = null;
+    let cloudHydratedOnce = false;
+    function scheduleProgressBackup(stuId) {
+      if (pbTimer) clearTimeout(pbTimer);
+      pbTimer = setTimeout(() => {
+        pbTimer = null;
+        if (!sproSync || typeof sproSync.syncProgressBackup !== 'function') return;
+        const sid = stuId || getLiveStuId();
+        const raw = loadJson(STORE_KEY, {}) || {};
+        const myAtts = (Array.isArray(raw.attempts) ? raw.attempts : []).filter((a) => a && a.student_id === sid).slice(-200);
+        if (!myAtts.length) return;
+        sproSync.syncProgressBackup({
+          student_id: sid,
+          answeredCount: myAtts.length,
+          attempts: myAtts,
+        }, sid);
+      }, 1800);
+    }
+    function maybeHydrateProgressBackup(actState, stuId) {
+      if (cloudHydratedOnce || !actState || !actState.progressBackup) return;
+      const pb = actState.progressBackup;
+      const remoteCnt = Number(pb.answeredCount) || (Array.isArray(pb.attempts) ? pb.attempts.length : 0);
+      if (remoteCnt <= 0 || !Array.isArray(pb.attempts) || !pb.attempts.length) return;
+      cloudHydratedOnce = true;
+      const sid = stuId || getLiveStuId();
+      const raw = loadJson(STORE_KEY, {}) || {};
+      raw.attempts = Array.isArray(raw.attempts) ? raw.attempts : [];
+      const localMine = raw.attempts.filter((a) => a && a.student_id === sid);
+      if (localMine.length > 0) return;
+      const seen = new Set(raw.attempts.map((a) => a && a.id).filter(Boolean));
+      let added = 0;
+      pb.attempts.forEach((a) => {
+        if (a && a.id && !seen.has(a.id)) {
+          raw.attempts.push(Object.assign({}, a, { student_id: sid }));
+          seen.add(a.id);
+          added++;
+        }
+      });
+      if (added > 0) {
+        saveJson(STORE_KEY, raw);
+        showToast(`☁️ Đã khôi phục tiến độ học của bạn (${added} câu)!`);
+        try { if (window.SAT_TRACK && SAT_TRACK.notify) SAT_TRACK.notify('remote'); } catch (_) {}
+      }
+    }
+
     if (window.__createProSync) {
       sproSync = window.__createProSync({
         role: 'student',
@@ -29640,11 +30305,79 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         },
         onRoomConnect: () => {
           postRt({ type: 'student_hello', stuId: getLiveStuId() });
-          if (SUI.isOpen) renderLive(); else updateOuterHeaderTrigger();
         },
-        onStatusChange: () => { if (SUI.isOpen) renderLive(); else updateOuterHeaderTrigger(); }
+        // redraw only when the state really changes: a redraw would cut a line the student is drawing
+        onStatusChange: (mode) => { if (mode === SUI.lastNetMode) return; SUI.lastNetMode = mode; if (SUI.isOpen) renderLive(); else updateOuterHeaderTrigger(); }
       });
       sproSync.startPolling(() => SUI.activeItemKey, () => true);
+      if (typeof sproSync.onActivityUpdate === 'function') {
+        sproSync.onActivityUpdate((actState, sid) => {
+          maybeHydrateProgressBackup(actState, sid);
+        });
+      }
+      if (window.SAT_TRACK && typeof SAT_TRACK.subscribe === 'function') {
+        let lastSeenAttCnt = 0;
+        try {
+          const r0 = loadJson(STORE_KEY, {}) || {};
+          lastSeenAttCnt = Array.isArray(r0.attempts) ? r0.attempts.length : 0;
+        } catch (_) {}
+        SAT_TRACK.subscribe((reason) => {
+          if (reason === 'remote' || reason === 'storage' || reason === 'cloud_status' || reason === 'cloud_pulled') return;
+          const sid = getLiveStuId();
+          const raw = loadJson(STORE_KEY, {}) || {};
+          const atts = Array.isArray(raw.attempts) ? raw.attempts : [];
+          if (atts.length > lastSeenAttCnt) {
+            const added = atts.slice(lastSeenAttCnt).filter((a) => a && a.student_id === sid);
+            lastSeenAttCnt = atts.length;
+            added.forEach((a) => {
+              if (a.source === 'live_stage' || a.source === 'live_student') return;
+              const isHw = a.source === 'homework' || !!a.assignment_id;
+              const stVal = a.is_correct ? (a.first_try === false ? 'fixed' : 'ok') : 'wrong';
+              if (sproSync && typeof sproSync.logActivity === 'function') {
+                sproSync.logActivity({
+                  stuId: sid,
+                  kind: isHw ? 'hw_answer' : 'class_answer',
+                  section: a.topic_id || '',
+                  topic: a.skill_code || a.topic_id || '',
+                  qRef: a.question_id || '',
+                  qLabel: String(a.question_id || '').slice(0, 32),
+                  status: stVal,
+                  detail: isHw ? 'Làm BTVN' : 'Tự luyện',
+                  ans: String(a.student_answer || '').slice(0, 120),
+                  sec: Number(a.duration_sec) || 0,
+                });
+              }
+              if (isHw && sproSync && typeof sproSync.submitHwPack === 'function') {
+                const aid = String(a.assignment_id || ('hw_' + (a.topic_id || 'mix')));
+                const grp = atts.filter((x) => x && x.student_id === sid && String(x.assignment_id || ('hw_' + (x.topic_id || 'mix'))) === aid);
+                const firstOk = grp.filter((x) => x.is_correct && x.first_try !== false).length;
+                const wrongCnt = grp.filter((x) => !x.is_correct).length;
+                const totSec = grp.reduce((acc, x) => acc + (Number(x.duration_sec) || 0), 0);
+                sproSync.submitHwPack({
+                  packId: aid,
+                  packTitle: String(a.topic_id ? ('BTVN · ' + a.topic_id) : 'BTVN'),
+                  status: 'in_progress',
+                  done: grp.length,
+                  total: Math.max(grp.length, 1),
+                  firstTryOk: firstOk,
+                  wrongCount: wrongCnt,
+                  totalSec: totSec,
+                  items: grp.slice(-40).map((x) => ({
+                    qRef: x.question_id || '',
+                    label: String(x.question_id || '').slice(0, 24),
+                    status: x.is_correct ? (x.first_try === false ? 'fixed' : 'ok') : 'wrong',
+                    tries: x.first_try === false ? 2 : 1,
+                    firstOk: !!(x.is_correct && x.first_try !== false),
+                    sec: Number(x.duration_sec) || 0,
+                    ans: String(x.student_answer || '').slice(0, 80),
+                  })),
+                }, sid);
+              }
+            });
+            scheduleProgressBackup(sid);
+          }
+        });
+      }
     }
 
     window.addEventListener('storage', (e) => {
@@ -29769,7 +30502,7 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
       <main class="spro-par-main">
         ${comment ? `<section class="spro-par-card spro-par-note-card"><b>💬 Nhận xét của Giáo viên</b><div style="white-space:pre-wrap;font-size:14px">${escH(comment)}</div></section>` : ''}
         <section class="spro-par-kpis">
-          <div class="spro-par-kpi"><span>Số câu đã hoàn thành</span><b>${ovQ}</b><span>Từ giáo trình Haese MYP 5</span></div>
+          <div class="spro-par-kpi"><span>Số câu đã hoàn thành</span><b>${ovQ}</b><span>Câu luyện trong chương trình MYP 5</span></div>
           <div class="spro-par-kpi"><span>Độ chính xác lần 1</span><b>${ovAcc != null ? ovAcc + '%' : '–'}</b><span>Mục tiêu Grade ${tg}: ≥ ${rep && rep.tier ? rep.tier.accThreshold : 75}%</span></div>
           <div class="spro-par-kpi"><span>Thời gian luyện tập</span><b>${escH(timeLabel)}</b><span>Ghi nhận trên hệ thống</span></div>
           <div class="spro-par-kpi"><span>Bài tập về nhà (BTVN)</span><b>${hwDoneCnt}/${hwItems.length}</b><span>Bài đã hoàn thành</span></div>
@@ -29783,13 +30516,14 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
           <b style="font-size:14.5px">🏠 Tình hình Bài tập về nhà (BTVN)</b>
           ${hwItems.length ? hwItems.map((h) => {
             const stCls = h.st === 'done' ? ' is-done' : h.st === 'prog' ? ' is-prog' : '';
-            const stLbl = h.st === 'done' ? '✓ Hoàn thành' : h.st === 'prog' ? '⏳ Đang làm' : '○ Chưa làm';
+            const overdue = h.st !== 'done' && !!(h.late || (h.due && h.due < dtStr));
+            const stLbl = h.st === 'done' ? '✓ Hoàn thành' : overdue ? '⚠ Quá hạn' : h.st === 'prog' ? '⏳ Đang làm' : '○ Chưa làm';
             return `<div class="spro-par-row">
               <div style="min-width:0"><b>${escH(h.t)}</b>${h.due ? `<div style="font-size:11.5px;color:#64748b">Hạn nộp: ${escH(h.due.split('-').reverse().join('/'))}</div>` : ''}</div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                 <div class="spro-par-bar${h.st === 'done' ? ' is-done' : ''}"><i style="width:${h.p || 0}%"></i></div>
                 <span style="font-size:12px;color:#334155">${h.d}/${h.tot} câu</span>
-                <span class="spro-par-badge${stCls}">${stLbl}</span>
+                <span class="spro-par-badge${stCls}"${overdue ? ' style="background:#fef2f2;color:#b91c1c"' : ''}>${stLbl}</span>
               </div>
             </div>`;
           }).join('') : '<div style="color:#64748b;font-size:13px">Hiện chưa có BTVN được giao.</div>'}

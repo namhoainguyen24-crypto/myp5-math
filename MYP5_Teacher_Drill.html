@@ -5815,6 +5815,145 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
     .stu-m-del { color: #b91c1c !important; border-color: #fecaca !important; background: #fef2f2 !important; }
     .stu-m-del.armed { background: #dc2626 !important; color: #fff !important; border-color: #dc2626 !important; }
 
+  
+
+    /* ===== Biology-Ch02-style Student Activity Tracker ===== */
+    .ov-act-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; border-radius: 13px;
+      padding: 10px 14px; margin: 10px 0 12px;
+      font-family: var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
+    }
+    .ov-act-left { display: flex; flex-direction: column; gap: 5px; min-width: 220px; flex: 1; }
+    .ov-act-eyebrow {
+      font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: #1d4ed8;
+      text-transform: uppercase;
+    }
+    .ov-act-kpis {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 12.5px; color: #475569;
+    }
+    .ov-act-kpis b { color: #0f172a; font-weight: 800; }
+    .ov-act-btn {
+      appearance: none; border: 1px solid #bfdbfe; background: #ffffff; color: #1d4ed8;
+      font: 700 12px/1.2 var(--font, system-ui, sans-serif); padding: 7px 13px; border-radius: 9px;
+      cursor: pointer; white-space: nowrap; transition: background 120ms ease, border-color 120ms ease;
+    }
+    .ov-act-btn:hover { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+
+    /* Live Stage topbar compact Student Status Pill (replaces cluttered split iframe button) */
+    #lsV4Root .lsv-stu-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 30px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+      font: 700 11.5px/1 var(--font, system-ui, sans-serif); cursor: pointer;
+      white-space: nowrap; max-width: 230px; overflow: hidden; text-overflow: ellipsis;
+    }
+    #lsV4Root .lsv-stu-pill:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    #lsV4Root .lsv-stu-pill.is-online { background: #ecfdf5; border-color: #86efac; color: #065f46; }
+    #lsV4Root .lsv-stu-pill.is-typing { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+    #lsV4Root .lsv-stu-pill.is-bad { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    #lsV4Root .lsv-stu-pill.is-help { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    #lsV4Root .lsv-stu-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; flex: none;
+    }
+    #lsV4Root .lsv-stu-pill.is-online .lsv-stu-dot { background: #10b981; }
+    #lsV4Root .lsv-stu-pill.is-typing .lsv-stu-dot { background: #2563eb; }
+    #lsV4Root .lsv-stu-pill.is-bad .lsv-stu-dot { background: #dc2626; }
+    #lsV4Root .lsv-stu-pill.is-help .lsv-stu-dot { background: #d97706; }
+
+    /* Full Activity Tracker Modal */
+    .myp5-act-bg {
+      position: fixed; inset: 0; z-index: 1450; background: rgba(15, 23, 42, .48);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+    .myp5-act-dlg {
+      width: min(860px, 100%); max-height: min(88vh, 840px);
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px;
+      box-shadow: 0 28px 60px -18px rgba(15, 23, 42, .35);
+      display: flex; flex-direction: column; overflow: hidden;
+      font-family: var(--font, 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif);
+    }
+    .myp5-act-hd {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding: 15px 18px; border-bottom: 1px solid #e2e8f0; background: #f8fafc;
+    }
+    .myp5-act-hd h3 { margin: 2px 0 0; font-size: 16px; font-weight: 800; color: #0f172a; }
+    .myp5-act-ey { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: #1d4ed8; text-transform: uppercase; }
+    .myp5-act-hd-acts { display: inline-flex; gap: 7px; align-items: center; flex: none; }
+    .myp5-act-body {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 13px;
+    }
+    .act-kpi-row {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    }
+    @media (max-width: 680px) { .act-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .act-kpi {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .act-kpi span { font-size: 11px; font-weight: 600; color: #64748b; }
+    .act-kpi strong { font-size: 18px; font-weight: 800; color: #0f172a; }
+    .act-packs-row {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px;
+    }
+    .act-pack-card {
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 11px;
+      display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #475569;
+    }
+    .act-pack-card b { color: #0f172a; font-size: 12.5px; }
+    .act-weak-strip {
+      background: #fffbeb; border: 1px solid #fcd34d; border-radius: 11px;
+      padding: 9px 12px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+      font-size: 12px; color: #92400e;
+    }
+    .act-weak-chip {
+      background: #ffffff; border: 1px solid #fbbf24; color: #78350f;
+      padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 11.5px;
+    }
+    .act-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .act-flt-btn {
+      appearance: none; border: 1px solid #cbd5e1; background: #ffffff; color: #475569;
+      font: 700 11.5px/1.2 var(--font, system-ui, sans-serif); padding: 6px 11px;
+      border-radius: 999px; cursor: pointer;
+    }
+    .act-flt-btn.on { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+    .act-day-grp { display: flex; flex-direction: column; gap: 6px; }
+    .act-day-hd {
+      font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase;
+      letter-spacing: .05em; padding-top: 4px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;
+    }
+    .act-item {
+      display: grid; grid-template-columns: 52px 112px minmax(0, 1fr) auto;
+      gap: 9px; align-items: center; padding: 8px 10px;
+      border: 1px solid #f1f5f9; border-radius: 10px; background: #ffffff;
+      font-size: 12.5px; color: #334155;
+    }
+    @media (max-width: 640px) { .act-item { grid-template-columns: 48px 100px minmax(0, 1fr); } .act-item-dur { display: none; } }
+    .act-item:hover { background: #f8fafc; border-color: #e2e8f0; }
+    .act-item-time { font-variant-numeric: tabular-nums; font-size: 11.5px; color: #64748b; font-weight: 600; }
+    .act-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .act-badge.is-ok { background: #dcfce7; color: #166534; }
+    .act-badge.is-fixed { background: #dbeafe; color: #1e40af; }
+    .act-badge.is-wrong { background: #fee2e2; color: #991b1b; }
+    .act-badge.is-written { background: #ede9fe; color: #5b21b6; }
+    .act-badge.is-revision { background: #fef3c7; color: #92400e; }
+    .act-badge.is-submitted { background: #ccfbf1; color: #115e59; }
+    .act-item-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .act-item-main b { color: #0f172a; font-weight: 700; }
+    .act-item-sub { font-size: 11.5px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .act-item-dur { font-size: 11.5px; color: #64748b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .act-empty {
+      text-align: center; padding: 28px 14px; color: #64748b; font-size: 13px;
+      background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px;
+    }
+
 
 /* ==== MYP 5 Drill Edition — Live Stage Workspace (#lsV4Root) ==== */
 #lsV4Root {
@@ -5925,6 +6064,7 @@ body.lsv-active #st-toast-el { z-index: 1350 !important; }
   border: 1px solid #cbd5e1; background: #fff; color: #334155;
   font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; flex: none;
 }
+#lsV4Root .lsv-room-btn.is-lost { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
 #lsV4Root .lsv-room-btn:hover { border-color: #818cf8; color: var(--pri); background: #f8faff; }
 #lsV4Root .lsv-sp { flex: 1; min-width: 4px; }
 #lsV4Root .lsv-tbtn {
@@ -5936,7 +6076,7 @@ body.lsv-active #st-toast-el { z-index: 1350 !important; }
 }
 #lsV4Root .lsv-tbtn:hover { border-color: #a5b4fc; color: var(--pri); background: #f8faff; }
 #lsV4Root .lsv-tbtn.on { background: var(--pri-bg); border-color: #818cf8; color: var(--pri-dk); }
-#lsV4Root .lsv-tbtn.back { border-color: #cbd5e1; background: #f8fafc; }
+#lsV4Root .lsv-tbtn.back { border-color: #cbd5e1; background: #f8fafc; margin: 0; }
 #lsV4Root .lsv-tbtn.hw .cnt {
   background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8;
   font-size: 10px; font-weight: 800; padding: 0 5px; border-radius: 999px;
@@ -6068,6 +6208,10 @@ body.lsv-active #st-toast-el { z-index: 1350 !important; }
   font-family: var(--ui); font-size: 12.5px; line-height: 1.5; color: var(--ink); background: #f8fafc;
 }
 #lsV4Root .wrap-zalo-ta:focus { outline: none; border-color: #6366f1; background: #fff; }
+#lsV4Root .lsv-rep-row { text-align: left; border: 1px solid #e2e8f0; background: #fff; border-radius: 10px; padding: 9px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; font-family: inherit; color: #1e293b; }
+#lsV4Root .lsv-rep-row b { font-size: 13px; }
+#lsV4Root .lsv-rep-row span { font-size: 12px; color: #475569; line-height: 1.4; }
+#lsV4Root .lsv-rep-row.on { border-color: #4f46e5; box-shadow: 0 0 0 1px #4f46e5 inset; }
 #lsV4Root .lsv-wrap-ft {
   padding: 11px 18px; border-top: 1px solid var(--line); background: #f8fafc;
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -6888,27 +7032,38 @@ body.lsv-split-open #lsV4Root .lsv-tbtn { padding: 0 7px; font-size: 10.5px; }
 #lsV4Root .abtn.focus-tog.on { background: #3730a3; border-color: #3730a3; color: #fff; }
 #lsV4Root .abtn.icon { width: 32px; padding: 0; justify-content: center; }
 
-/* Private Teacher Answer Popover */
+/* Private Teacher Answer Popover — Detailed Step-by-Step Card */
 #lsV4Root .ans-popover {
-  position: absolute; left: 12px; right: 12px; bottom: 8px; max-height: 68%;
-  background: #fff; border: 1px solid #cbd5e1; border-radius: 14px;
-  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, .3); z-index: 20;
+  position: absolute; left: 12px; right: 12px; bottom: 8px; max-height: 74%;
+  background: #fff; border: 1.5px solid #a7f3d0; border-radius: 15px;
+  box-shadow: 0 22px 46px -14px rgba(15, 23, 42, .32); z-index: 20;
   display: flex; flex-direction: column; overflow: hidden;
 }
 #lsV4Root .ans-pop-hd {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+  padding: 10px 14px; background: linear-gradient(135deg, #f8fafc 0%, #ecfdf5 100%);
+  border-bottom: 1px solid #d1fae5; flex-wrap: wrap;
 }
-#lsV4Root .ans-pop-ttl { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 800; flex-wrap: wrap; }
-#lsV4Root .ans-pop-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+#lsV4Root .ans-pop-ttl { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #065f46; flex-wrap: wrap; }
+#lsV4Root .ans-pop-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 #lsV4Root .sol-line {
-  display: flex; align-items: flex-start; gap: 7px; padding: 6px 8px;
-  border: 1px solid #eef2f8; border-radius: 9px; background: #fbfcfe;
+  display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px;
+  border: 1px solid #e2e8f0; border-radius: 11px; background: #f8fafc;
 }
-#lsV4Root .sol-line.is-shown { border-color: #86efac; background: #ecfdf5; }
+#lsV4Root .sol-line.is-shown { border-color: #6ee7b7; background: #ecfdf5; }
 #lsV4Root .sol-num {
-  width: 19px; height: 19px; border-radius: 50%; background: #e2e8f0; color: #334155;
-  font-size: 10px; font-weight: 800; display: grid; place-items: center; flex: none; margin-top: 1px;
+  width: 23px; height: 23px; border-radius: 7px; background: #dbeafe; color: #1d4ed8;
+  font-size: 11.5px; font-weight: 800; display: grid; place-items: center; flex: none; margin-top: 1px;
+}
+#lsV4Root .ans-pop-final {
+  padding: 10px 13px; border-radius: 11px; background: #ecfdf5;
+  border: 1px solid #6ee7b7; border-left: 4px solid #059669;
+  font-size: 15px; font-weight: 700; color: #065f46; line-height: 1.5;
+}
+#lsV4Root .ans-pop-watch {
+  padding: 9px 12px; border-radius: 11px; background: #fffbeb;
+  border: 1px solid #fcd34d; border-left: 4px solid #d97706;
+  font-size: 13px; font-weight: 500; color: #92400e; line-height: 1.5;
 }
 #lsV4Root .mark-tag {
   font-size: 9.5px; font-weight: 800; padding: 1.5px 5px; border-radius: 4px;
@@ -7371,8 +7526,8 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
             const code = q.ty;
             const num = q.num || (typeof q.n === 'string' && q.n.includes('_') ? +q.n.split('_')[1] : q.n);
             const mir = 'Haese ' + t.id + ' Q' + num;
-            const qid = t.id === 'A3' ? String(q.n) : (typeof q.n === 'string' && q.n.startsWith(t.id + '_') ? q.n : t.id + '_' + q.n);
-            const lv = ownByMir[mir] || (num && num > 65 ? 'Hard' : num && num > 25 ? 'Medium' : 'Easy');
+            const qid = (t.id === 'A3' || q._isDrill) ? String(q.n) : (typeof q.n === 'string' && q.n.startsWith(t.id + '_') ? q.n : t.id + '_' + q.n);
+            const lv = (q._isDrill && /^(?:Easy|Medium|Hard)$/.test(q.lv || '')) ? q.lv : (ownByMir[mir] || (num && num > 65 ? 'Hard' : num && num > 25 ? 'Medium' : 'Easy'));
             qDiff[qid] = lv;
             const sb = getSb(code);
             sb.total++; sb[lv] = (sb[lv] || 0) + 1; sb.qRefs.push(t.id + ':' + qid);
@@ -7448,7 +7603,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const hasRealStu = Object.values(stChk.students || {}).some((s) => s && !s.is_demo);
       const hasAnyDemo = Object.values(stChk.students || {}).some((s) => s && s.is_demo);
       const isEmptyTch = (typeof window !== 'undefined' && window.MYP5_APP_ROLE === 'teacher' && Object.keys(stChk.students || {}).length === 0 && (!stChk.attempts || stChk.attempts.length === 0) && !stChk.demo_dismissed);
-      if (!hasRealStu && ((hasAnyDemo && stChk.demo_seed_v !== 4) || isEmptyTch)) {
+      if ((hasAnyDemo && stChk.demo_seed_v !== 'drill-1') || (!hasRealStu && isEmptyTch)) {
         seedDemoClass(true);
       }
     }
@@ -8686,7 +8841,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     st.studyLogs = (st.studyLogs || []).filter((x) => !x.is_demo);
     st.testResults = st.testResults.filter((t) => !t.is_demo);
     st.assignments = (st.assignments || []).filter((h) => !h.is_demo);
-    st.demo_seed_v = 4;
+    st.demo_seed_v = 'drill-1';
     st.demo_dismissed = false;
 
     const d2 = shiftDateISO(2);
@@ -8807,9 +8962,9 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       [4, [true], 30, 'Easy'],
       [5, [false, true], 44, 'Easy'],
       [6, [true], 46, 'Easy'],
-      [13, [true], 55, 'Medium'],
-      [14, [false, false], 64, 'Medium'],
-      [20, [false, false], 68, 'Medium'],
+      [7, [true], 55, 'Medium'],
+      [9, [false, false], 64, 'Medium'],
+      [10, [false, false], 68, 'Medium'],
     ], d1, 18, 22, 'in_class');
     demoMinStep = 0;
     addTimedTries(demos[0], 'C12:CTS', [
@@ -8818,7 +8973,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     addTimedTries(demos[0], 'C20:QFN', [
       [3, [true], 38, 'Medium'],
       [8, [false, false, true], 44, 'Medium'],
-      [15, [false, false], 45, 'Medium'],
+      [11, [false, false], 45, 'Medium'],
     ], d1, 20, 30, 'homework');
 
     // An: Aim Grade 6 -> Steady fluency across d2, d1, and today
@@ -8847,11 +9002,11 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 
     // Pre-seeded Today lesson plan for Minh so Today prep shows clean grouped beads immediately
     const todayPlanRefs = [
-      refAt('C20:QFN', 15),
-      refAt('C20:QFN', 21),
-      refAt('C20:QFN', 25),
-      refAt('C20:QFN', 26),
+      refAt('C20:QFN', 11),
+      refAt('C20:QFN', 12),
       refAt('C20:QIN', 1),
+      refAt('C20:QIN', 2),
+      refAt('C20:QIN', 3),
     ].filter(Boolean);
     if (todayPlanRefs.length) {
       st.assignments.push({
@@ -8901,9 +9056,9 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       refAt('C12:CTS', 4),
       refAt('C20:QFN', 3),
       refAt('C20:QFN', 8),
-      refAt('C20:QFN', 15),
+      refAt('C20:QFN', 11),
       refAt('C12:CTS', 5),
-      refAt('C20:QFN', 21),
+      refAt('C20:QFN', 12),
     ].filter(Boolean);
     if (hwD1Refs.length) {
       st.assignments.push({
@@ -12013,7 +12168,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 })();
 
 </script>
-<script src="data/myp5_drill_all.js?v=20261222b"></script>
+<script src="data/myp5_drill_all.js?v=20261225a"></script>
 <script>
 /* IB MYP 5 Math route engine. Data: window.SAT = {topic, lessons, types, qs, check, img}. */
 (function () {
@@ -17612,7 +17767,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const pgMetaChip = q.page ? `<button type="button" class="st-qmeta-pill is-pg" onclick="window.SATTEST&&SATTEST.openCbImgModal&&SATTEST.openCbImgModal('pg/${escH(q.page)}.webp','Haese MYP 5 · Trang ${escH(q.page)}')" title="Mở ảnh trang ${escH(q.page)} sách giáo khoa">📖 tr.${escH(q.page)}</button>` : '';
       const leftHead = `<span class="st-qhead-l">${ptMetaCard
         ? `<span class="pt-badge" title="${escH(ptMetaCard.code + ' · ' + ptMetaCard.short)}" style="--pt:${ptMetaCard.color};--pt-bg:${ptMetaCard.bg};--pt-bd:${ptMetaCard.bd};--pt-ink:${ptMetaCard.ink}"><i></i><b>${escH(ptMetaCard.code)}</b><span class="pt-badge-txt"> · ${escH(ptMetaCard.short)}</span></span>`
-        : `<span class="sub-id">${escH(q.qid ? q.qid.replace(/^C\d{2}_/, '') : (q.title || ''))}</span>`}${codeMetaChip}${lvMetaChip}${pgMetaChip}</span>`;
+        : `<span class="sub-id">${escH(q.qid ? window.__drillCode(q) : (q.title || ''))}</span>`}${codeMetaChip}${lvMetaChip}${pgMetaChip}</span>`;
       const ptHead = el('div', 'pt-qcard-head', leftHead);
       if (cwQBtn || hwQBtn) {
         const pickGrp = el('span', 'qcard-pick-btns');
@@ -22145,7 +22300,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         const sk = td && td.types ? td.types[q.ty] : null;
         const pm = (q.pt && sk && Array.isArray(sk.microPatterns)) ? sk.microPatterns.find((p) => p.id === q.pt) : null;
         const secL = typeof sectionTagOf === 'function' ? sectionTagOf(q._topic, q.ty) : (q.ty || '');
-        const cleanC = q.qid ? q.qid.replace(/^C\d{2}_/, '') : String(q.n || '');
+        const cleanC = q.qid ? window.__drillCode(q) : String(q.n || '');
         const cleanStem = q.stem ? String(q.stem).replace(/^\s*<b>\[[^\]]+\]<\/b>\s*/i, '') : '';
         const eqArr = (Array.isArray(q.eqsTop) ? q.eqsTop : []).concat(Array.isArray(q.eqs) ? q.eqs : []);
         const eqHtml = eqArr.length ? `<div class="qhp-eqs">${eqArr.slice(0, 2).map((e) => M(e)).join('<br>')}</div>` : '';
@@ -22197,7 +22352,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     };
     const codeOfQ = (qObj, tid, qid) => (
       (qObj && qObj.qid)
-        ? qObj.qid.replace(/^C\d{2}_/, '')
+        ? window.__drillCode(qObj)
         : String(qid || '').replace(/^C\d{2}_/, 'Q')
     );
     const patOfQ = (tid, scode, qObj) => {
@@ -23083,7 +23238,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
             <b>Chưa có bài trong Nội dung học hôm nay</b>
             <span>Kéo thả hoặc bấm từng skill / viên tròn trong Bảng tóm tắt Skill, hoặc điền nhanh:</span>
             <div class="prep-empty-acts">
-              <button type="button" class="btn pri pill sm" data-plan-autoprep="1">✨ Tự động điền bài (6 câu)</button>
+              <button type="button" class="btn pri pill sm" data-plan-autoprep="1">✨ Tự động điền bài</button>
               <button type="button" class="btn pill sm" data-plan-tab="chapter">📚 Chọn từ 25 Chapter</button>
             </div>
           </div>`;
@@ -23800,7 +23955,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const pgQs = skQs.filter((q) => +q.page === activePg);
       const pgChipsHtml = pgQs.map((q) => {
         const qRef = q._ref || (tid + ':' + q.n);
-        const cCode = q.qid ? q.qid.replace(/^C\d{2}_/, '') : ('Q' + (q.num || q.n));
+        const cCode = q.qid ? window.__drillCode(q) : ('Q' + (q.num || q.n));
         const inPl = planSet.has(qRef);
         return `<button type="button" class="psec-pg-qchip${inPl ? ' on' : ''}" data-psec-togcw="${escH(qRef)}" data-psec-qdrag="${escH(qRef)}" title="Bấm thêm/bỏ Hôm nay · Kéo sang trái">${inPl ? '✓ ' : '+ '}${escH(cCode)}</button>`;
       }).join('');
@@ -23854,7 +24009,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const qListHtml = shownGrps.map((gr) => {
         const qCards = (gr.qs || []).map((q, kIdx) => {
           const qRef = q._ref || (tid + ':' + q.n);
-          const cCode = q.qid ? q.qid.replace(/^C\d{2}_/, '') : ('Q' + (q.num || q.n));
+          const cCode = q.qid ? window.__drillCode(q) : ('Q' + (q.num || q.n));
           const st = stMap.stateOf(q, tid);
           const inf = stMap.attInfoOf ? stMap.attInfoOf(q, tid) : {};
           const inPlan = planSet.has(qRef);
@@ -24104,7 +24259,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         if (isTeacherView) {
           tvState.tab = 'hw';
           tvState.expandedHwId = b.dataset.dayTvhw;
-          renderTeacherView();
+          onChangeDate(tvState.dashDate || today());
         }
       };
     });
@@ -26560,7 +26715,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const basePage = basePageUrl.toString();
       const buildLink = (id, nm, tg, ex, mn, lockMode) => {
         const p = new URLSearchParams();
-        p.set('v', '20261222b');
+        p.set('v', '20261225a');
         const sIdClean = (id || '').trim();
         if (sIdClean) p.set('student', sIdClean);
         if (nm) p.set('name', nm.trim());
@@ -26624,6 +26779,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn pill sm" id="inv-save-stu" title="Lưu học sinh này thành thẻ trực tiếp trên danh sách lớp">💾 Lưu HS vào danh sách lớp</button>
           </div>
+          ${/^(localhost|127\.|\[::1\])|^$/.test(location.hostname) ? '<p class="note" id="inv-local" style="margin:0;padding:9px 12px;border-radius:10px;background:#fffbeb;color:#92400e;font-weight:600">⚠ Đang mở bản trên máy: các link này chỉ chạy trên chính máy này. Muốn gửi cho học sinh, hãy tạo link từ bản web.</p>' : ''}
           <p class="note" id="inv-msg" style="margin:0">${baseCfg.url ? '✓ Link đã nhúng sẵn kết nối Supabase Cloud để đồng bộ tự động.' : '💡 Mẹo: Kết nối Supabase Cloud ở nút ☁ Cloud / JSON để dữ liệu từ máy học sinh bay thẳng về máy bạn.'}</p>
         </div>
       </div>`;
@@ -26964,7 +27120,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           const q = Q_BY_REF[r];
           const secCode = q ? (q._subEx || sectionTagOf(q._topic, q.ty)) : '';
           const partLbl = q ? ((q._partLbl && q._partLbl.length <= 10) ? q._partLbl : ('#' + (q.num || q.n))) : r;
-          const lblTxt = q ? `${secCode} · ${partLbl}` : r;
+          const lblTxt = q ? (q._isDrill ? window.__drillCode(q) : `${secCode} · ${partLbl}`) : r;
           return `<span class="tv-qchip" title="${escH(r)}"><b>${escH(lblTxt)}</b><button type="button" data-rm-ref="${escH(r)}" aria-label="Bỏ câu này">×</button></span>`;
         }).join('');
 
@@ -27039,14 +27195,14 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 
         const compHtml = compOpen ? `<div class="panel tv-hw-composer" style="margin-bottom:16px">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
-              <h2 style="margin:0">Soạn &amp; Giao BTVN mới (Câu hỏi gốc Haese MYP 5)</h2>
+              <h2 style="margin:0">Soạn &amp; Giao BTVN mới</h2>
               <button type="button" class="btn pill sm" id="hw-close-comp">Thu gọn ✕</button>
             </div>
             <div class="tv-comp-grid">
               <label><span>Tiêu đề bài tập</span><input id="hw-c-title" placeholder="VD: BTVN Tuần 2 - Hệ phương trình" value="${escH(dr.title)}"></label>
               <label><span>Giao cho</span><select id="hw-c-target"><option value="_all"${dr.target_student === '_all' ? ' selected' : ''}>Cả lớp</option>${students.map((s) => `<option value="${escH(s.student_id)}"${dr.target_student === s.student_id ? ' selected' : ''}>${escH(s.full_name || s.student_id)}</option>`).join('')}</select></label>
               <label><span>Hạn nộp</span><input type="date" id="hw-c-due" value="${escH(dr.due_date)}"></label>
-              <label class="tv-chk-line" style="align-self:end;padding-bottom:6px"><input type="checkbox" id="hw-c-lock" ${dr.lock_answer ? 'checked' : ''}> 🔒 Khóa đáp án &amp; gợi ý khi làm</label>
+              <label class="tv-chk-line" style="align-self:end;padding-bottom:9px;display:flex;flex-direction:row;align-items:center;gap:7px;white-space:nowrap"><input type="checkbox" id="hw-c-lock" ${dr.lock_answer ? 'checked' : ''}> 🔒 Khóa đáp án &amp; gợi ý khi làm</label>
             </div>
             <label class="tv-comp-note"><span>Lời nhắn cho học sinh (tùy chọn)</span><input id="hw-c-note" placeholder="VD: Làm hết không dùng đáp án trước tối thứ 6 nhé!" value="${escH(dr.note)}"></label>
 
@@ -27063,7 +27219,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
                 ${selList.length ? `<div class="tv-qchips">${selChips}</div>` : '<span class="note">Chưa chọn câu nào. Bấm "+ Thêm nhanh" hoặc chọn trực tiếp từ Ngân hàng câu hỏi.</span>'}
               </div>
               <div class="tv-comp-foot">
-                <span>Đang chọn: <b>${selList.length} câu hỏi gốc</b></span>
+                <span>Đang chọn: <b>${selList.length} câu</b></span>
                 ${selList.length ? '<button type="button" class="btn pill sm" id="hw-c-clear">Xóa danh sách câu</button>' : ''}
                 <button type="button" class="btn pri pill" id="hw-c-submit" ${selList.length ? '' : 'disabled'}>📤 Giao BTVN ngay</button>
               </div>
@@ -27182,7 +27338,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           const inToday = bankTodaySet.has(q._ref);
           const isExp = tvState.expandedPreviewRef === q._ref;
           const tMeta = td.types[q.ty] || {};
-          const secTag = q._subEx || sectionTagOf(bTopic, q.ty);
+          const secTag = q._isDrill ? sectionTagOf(bTopic, q.ty) : (q._subEx || sectionTagOf(bTopic, q.ty));
           const pLbl = (q._partLbl && q._partLbl.length <= 8) ? q._partLbl : ('#' + (q.num || q.n));
           const _pm = q.pt && Array.isArray(tMeta.microPatterns) ? tMeta.microPatterns.find((p) => p.id === q.pt) : null;
           const previewRow = isExp ? `<tr class="x"><td colspan="7" class="tv-bank-prev">
@@ -27197,7 +27353,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           </td></tr>` : '';
           return `<tr class="r${checked ? ' is-sel' : ''}" data-bank-ref="${escH(q._ref)}">
             <td class="tv-cb-cell"><input type="checkbox" data-pick-ref="${escH(q._ref)}" ${checked ? 'checked' : ''} aria-label="Chọn BTVN"></td>
-            <td><b class="st-bank-code">${escH(secTag)} · ${escH(pLbl)}</b>${q.page ? `<div class="st-bank-pg">tr. ${escH(q.page)}</div>` : ''}</td>
+            <td><b class="st-bank-code">${escH(q._isDrill ? window.__drillCode(q) : secTag + ' · ' + pLbl)}</b>${q.page ? `<div class="st-bank-pg">tr. ${escH(q.page)}</div>` : ''}</td>
             <td><div class="st-bank-stem">${ostem(q)}</div></td>
             <td><span class="chip ty">${escH(secTag)}</span>${_pm ? ` <span class="pt-mini-chip" style="--pt:${_pm.color};--pt-bg:${_pm.bg};--pt-bd:${_pm.bd};--pt-ink:${_pm.ink}">${escH(_pm.code)}: ${M(_pm.short)}</span>` : ''}</td>
             <td>${escH(q._diff || 'Medium')}</td>
@@ -27249,7 +27405,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const tvTabTitles = {
         dash: ['Chuẩn bị & Dạy theo ngày', 'Chọn học sinh · soạn bài bên trái · bấm ▶ Dạy Live'],
         hw: ['Giao & Theo dõi BTVN', 'Theo dõi tiến độ nộp từng học sinh hoặc soạn bài mới'],
-        skills: ['Tiến độ kỹ năng & Kho', 'Theo dõi từng chương hoặc tra cứu kho 5.438 câu hỏi'],
+        skills: ['Tiến độ kỹ năng & Kho', 'Theo dõi từng chương hoặc tra cứu kho câu Drill và câu SGK'],
         bank: ['Kho câu hỏi (25 chương)', 'Xem đề, lọc theo chương/kỹ năng · đưa nhanh vào Hôm nay hoặc BTVN'],
         vis: ['Quyền truy cập Học sinh', 'Mở/khóa đáp án, gợi ý và từng chương theo lớp hoặc từng em'],
       };
@@ -27447,7 +27603,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           });
           tvState.selectedRefs.clear();
           dr.title = ''; dr.note = '';
-          tvState.toast = `✓ Đã giao "${autoTitle}" (${refs.length} câu hỏi Haese MYP 5)!`;
+          tvState.toast = `✓ Đã giao "${autoTitle}" (${refs.length} câu)!`;
           paintSide(); renderTeacherView();
         };
         V.querySelectorAll('[data-hw-toggle]').forEach((b) => {
@@ -29179,7 +29335,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
             )).join('');
 
             const rowsHtml = sec.items.map(({ r, q, sk, pm }, idx) => {
-              const cleanCode = (q && q.qid) ? q.qid.replace(/^C\d{2}_/, '') : (`#${(q && (q.num || q.n)) || (idx + 1)}`);
+              const cleanCode = (q && q.qid) ? window.__drillCode(q) : (`#${(q && (q.num || q.n)) || (idx + 1)}`);
               const typeHtml = pm
                 ? `<span class="pt-badge" style="--pt:${pm.color};--pt-bg:${pm.bg};--pt-bd:${pm.bd};--pt-ink:${pm.ink}" title="${escH(pm.label || '')}"><i></i><b>${escH(pm.code)}</b> · ${escH(pm.short)}</span>`
                 : `<span class="chip ty">${escH((q && q._topic) || '')} · ${M((sk && sk.name) || (q && q.ty) || '')}</span>`;
@@ -29439,10 +29595,11 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     const TSIG_KEY = 'myp5_drill_tsig_v2';
     const TK_MAP_KEY = 'myp5_drill_tk_v2';
     const MQTT_BROKERS = [
+      'wss://broker.emqx.io:8084/mqtt',
       'wss://broker.hivemq.com:8884/mqtt',
       'wss://test.mosquitto.org:8081/mqtt',
-      'wss://broker.emqx.io:8084/mqtt',
     ];
+    const ACT_STORE_PFX = 'myp5_drill_act_v1:';
     const SUBTLE = (typeof crypto !== 'undefined' && crypto.subtle) ? crypto.subtle : null;
 
     function loadJson(k, fb) {
@@ -29845,13 +30002,40 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       let mqPingTimer = null;
       let mqReconTimer = null;
       let mqAckTimer = null;
-      let mqReconDelay = 1800;
+      let mqReconDelay = 1000;
       let mqPktId = 1;
       let mqRxBuf = new Uint8Array(0);
       let mqSubTopic = '';
       let mqActiveCrypto = null;
       let mqMyStuHash = '';
       let mqFailedCount = 0;
+      /* Staying together after a network drop:
+         - both sides first go back to the server that already worked (a drop of a few seconds used to send the teacher
+           to another server while the student stayed on the first one, and they never met again);
+         - a student who hears nothing from the teacher looks for the teacher on the other servers;
+         - answers stay in mqOutbox until the teacher page confirms them (mq_ack), so an answer sent
+           into a dead connection is sent again, and the teacher counts it once. */
+      let mqWasUp = false, mqStreak = 0, mqUpAt = 0, mqLastRx = 0, mqPingAt = 0;
+      let mqTeacherAt = 0, mqTeacherPongs = false, mqSeekHops = 0, mqHopping = false, mqAskAt = 0;
+      const mqBaseIdx = brokerIdx;
+      const mqOutbox = [];
+      const MQ_KEEP = { stu_submit: 30 * 60000, stu_help: 60000, stu_adaptive_act: 60000 }; // how long each one is still useful
+      const mqKeptSeen = [];
+      let mqFlushing = false;
+      async function mqFlushOutbox() {
+        if (mqFlushing || role !== 'student' || skipRoomWs || !roomCode) return;
+        mqFlushing = true;
+        try {
+          for (const it of mqOutbox.slice()) {
+            const now = Date.now();
+            if (now - it.m.ts > MQ_KEEP[it.m.type]) { mqOutbox.splice(mqOutbox.indexOf(it), 1); continue; }
+            // an older teacher page does not confirm: send once only
+            if (it.sentAt && (!mqTeacherPongs || now - it.sentAt < 4000)) continue;
+            if (await publishEncrypted(it.m.stuId, 'msg', it.m, false)) it.sentAt = Date.now();
+          }
+        } catch (_) {}
+        mqFlushing = false;
+      }
       let mqLiveDebounce = null;
       const mqNoteDebounces = {};
       let lastRetainedLive = null;
@@ -30175,14 +30359,265 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         }
       }
 
+      /* ---- Biology-Ch02-Style Split HTTPS Long-Poll Transport (/api/live) ---- */
+      let httpApiState = 'unknown'; // 'unknown' | 'yes' | 'no'
+      let httpVer = 0;
+      let httpPollActive = false;
+      let httpAbort = null;
+      let httpPingTimer = null;
+      let httpDestroyed = false;
+      let httpErrStreak = 0;
+      let httpTeacherKey = '';
+      try { httpTeacherKey = String(getUrlParam('key') || '').trim(); } catch (_) {}
+      const actListeners = new Set();
+      let lastActState = null;
+
+      function actCacheKey(sid) {
+        return ACT_STORE_PFX + String(sid || getStuId() || 'hs-01');
+      }
+      function loadActCache(sid) {
+        const fb = { activity: [], hwByPack: {}, progressBackup: null, studentStatus: null, teacherTs: 0, studentTs: 0, mode: 'local' };
+        const raw = loadJson(actCacheKey(sid), null);
+        if (!raw || typeof raw !== 'object') return fb;
+        return {
+          activity: Array.isArray(raw.activity) ? raw.activity.slice(0, 150) : [],
+          hwByPack: (raw.hwByPack && typeof raw.hwByPack === 'object') ? raw.hwByPack : {},
+          progressBackup: (raw.progressBackup && typeof raw.progressBackup === 'object') ? raw.progressBackup : null,
+          studentStatus: (raw.studentStatus && typeof raw.studentStatus === 'object') ? raw.studentStatus : null,
+          teacherTs: Number(raw.teacherTs) || 0,
+          studentTs: Number(raw.studentTs) || 0,
+          mode: String(raw.mode || 'local'),
+        };
+      }
+      function saveActCache(sid, st) {
+        if (!st || typeof st !== 'object') return;
+        saveJson(actCacheKey(sid), st);
+      }
+      function emitActState(sid, st) {
+        lastActState = st;
+        actListeners.forEach((fn) => { try { fn(st, sid); } catch (_) {} });
+        try {
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('myp5:activity-update', { detail: { stuId: sid, state: st } }));
+          }
+        } catch (_) {}
+      }
+      function getActivityState(sid) {
+        const target = String(sid || getStuId() || 'hs-01');
+        return loadActCache(target);
+      }
+      function onActivityUpdate(fn) {
+        if (typeof fn === 'function') actListeners.add(fn);
+        return () => { actListeners.delete(fn); };
+      }
+      function isHttpLive() {
+        return httpApiState === 'yes';
+      }
+      function httpBaseUrl(sid) {
+        const r = encodeURIComponent(sanitizeRoom(roomCode) || 'default');
+        const s = encodeURIComponent(sanitizeChan(sid || getStuId() || 'hs-01'));
+        return '/api/live?room=' + r + '&stu=' + s;
+      }
+      function applyHttpPayload(data, targetStu) {
+        if (!data || typeof data !== 'object') return;
+        const incVer = Number(data.ver) || 0;
+        if (incVer < httpVer) return;
+        httpVer = incVer;
+        const sid = String(targetStu || data.stuId || getStuId() || 'hs-01');
+        const actObj = {
+          activity: Array.isArray(data.activity) ? data.activity.slice(0, 150) : [],
+          hwByPack: (data.hwByPack && typeof data.hwByPack === 'object') ? data.hwByPack : {},
+          progressBackup: (data.progressBackup && typeof data.progressBackup === 'object') ? data.progressBackup : null,
+          studentStatus: (data.studentStatus && typeof data.studentStatus === 'object') ? data.studentStatus : null,
+          teacherTs: Number(data.teacherTs) || 0,
+          studentTs: Number(data.studentTs) || 0,
+          mode: String(data.mode || 'longpoll'),
+        };
+        saveActCache(sid, actObj);
+        emitActState(sid, actObj);
+
+        if (role === 'student') {
+          if (data.liveState && typeof data.liveState === 'object') {
+            const lKey = 'h_live_' + (data.liveState.updatedAt || data.teacherTs || 0);
+            if (markSeen(lKey)) {
+              onMessage({
+                type: 'focus',
+                state: data.liveState,
+                stuId: sid,
+                sender: 'teacher',
+                force: false,
+                _mid: lKey,
+              }, 'http');
+            }
+          }
+          (Array.isArray(data.teacherMsgs) ? data.teacherMsgs : []).forEach((m) => {
+            if (!m || m.sender === 'student') return;
+            if (m._mid && !markSeen(m._mid)) return;
+            onMessage(m, 'http');
+          });
+        } else if (role === 'teacher') {
+          (Array.isArray(data.studentMsgs) ? data.studentMsgs : []).forEach((m) => {
+            if (!m || m.sender === 'teacher') return;
+            if (m._mid && !markSeen(m._mid)) return;
+            onMessage(m, 'http');
+          });
+        }
+      }
+      async function httpPost(action, body, targetStu) {
+        if (httpApiState !== 'yes' || httpDestroyed) return null;
+        const sid = String(targetStu || getStuId() || 'hs-01');
+        const hdrs = { 'Content-Type': 'application/json' };
+        if (role === 'teacher' && httpTeacherKey) hdrs['X-Teacher-Key'] = httpTeacherKey;
+        try {
+          const res = await fetch(httpBaseUrl(sid), {
+            method: 'POST',
+            headers: hdrs,
+            body: JSON.stringify(Object.assign({ action }, body || {})),
+            cache: 'no-store',
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          applyHttpPayload(data, sid);
+          return data;
+        } catch (_) {
+          return null;
+        }
+      }
+      async function httpPollLoop() {
+        if (httpPollActive || httpApiState !== 'yes' || httpDestroyed) return;
+        httpPollActive = true;
+        while (httpApiState === 'yes' && !httpDestroyed) {
+          const sid = String(getStuId() || 'hs-01');
+          const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+          httpAbort = ac;
+          try {
+            const url = httpBaseUrl(sid) + '&since=' + httpVer;
+            const res = await fetch(url, { cache: 'no-store', signal: ac ? ac.signal : undefined });
+            if (res.ok) {
+              httpErrStreak = 0;
+              const data = await res.json();
+              applyHttpPayload(data, sid);
+              if (data.mode === 'serverless') {
+                await new Promise((r) => setTimeout(r, role === 'teacher' ? 1200 : 900));
+              }
+            } else {
+              httpErrStreak++;
+              await new Promise((r) => setTimeout(r, Math.min(8000, 1000 * httpErrStreak)));
+            }
+          } catch (err) {
+            if (httpDestroyed || (err && err.name === 'AbortError')) continue;
+            httpErrStreak++;
+            await new Promise((r) => setTimeout(r, Math.min(8000, 1200 * httpErrStreak)));
+          }
+        }
+        httpPollActive = false;
+      }
+      async function probeHttpApi() {
+        if (typeof location === 'undefined' || !/^https?:$/i.test(location.protocol || '')) {
+          httpApiState = 'no';
+          return false;
+        }
+        if (skipRoomWs) {
+          httpApiState = 'no';
+          return false;
+        }
+        try {
+          const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+          const tm = ac ? setTimeout(() => { try { ac.abort(); } catch (_) {} }, 1800) : null;
+          const res = await fetch('/api/live?ping=1', { cache: 'no-store', signal: ac ? ac.signal : undefined });
+          if (tm) clearTimeout(tm);
+          if (res.ok) {
+            const info = await res.json().catch(() => null);
+            if (info && info.ok) {
+              httpApiState = 'yes';
+              cleanupMq();
+              cleanupWs();
+              if (!httpPingTimer && role === 'teacher') {
+                httpPingTimer = setInterval(() => {
+                  if (httpApiState === 'yes' && !httpDestroyed) httpPost('teacher_ping', {});
+                }, 15000);
+              }
+              emitStatus();
+              httpPollLoop();
+              try { onRoomConnect(roomCode); } catch (_) {}
+              return true;
+            }
+          }
+        } catch (_) {}
+        httpApiState = 'no';
+        return false;
+      }
+
+      function logActivity(ev) {
+        if (!ev || typeof ev !== 'object') return;
+        const sid = String(ev.stuId || getStuId() || 'hs-01');
+        const ts = Date.now();
+        const item = {
+          id: String(ev.id || (ts + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 40),
+          kind: String(ev.kind || 'hw_answer').slice(0, 24),
+          section: String(ev.section || '').slice(0, 32),
+          topic: String(ev.topic || '').slice(0, 80),
+          qRef: String(ev.qRef || ev.qKey || '').slice(0, 80),
+          qLabel: String(ev.qLabel || '').slice(0, 80),
+          status: String(ev.status || 'ok').slice(0, 20),
+          detail: String(ev.detail || '').slice(0, 240),
+          ans: String(ev.ans || '').slice(0, 160),
+          sec: Math.max(0, Math.min(86400, Number(ev.sec) || 0)),
+          ts,
+        };
+        const cur = loadActCache(sid);
+        const top = cur.activity[0];
+        const dup = top && top.kind === item.kind && top.qRef === item.qRef && top.status === item.status && top.detail === item.detail && Math.abs(ts - (Number(top.ts) || 0)) < 5000;
+        if (!dup) {
+          cur.activity.unshift(item);
+          if (cur.activity.length > 150) cur.activity = cur.activity.slice(0, 150);
+          cur.studentTs = ts;
+          saveActCache(sid, cur);
+          emitActState(sid, cur);
+          if (bc) { try { bc.postMessage({ type: '__pro_act_ev', sender: role, stuId: sid, ev: item, ts }); } catch (_) {} }
+          if (httpApiState === 'yes') {
+            httpPost('log_activity', item, sid);
+          }
+        }
+      }
+      function submitHwPack(pack, overrideStuId) {
+        if (!pack || typeof pack !== 'object') return;
+        const sid = String(overrideStuId || getStuId() || 'hs-01');
+        const ts = Date.now();
+        const pid = String(pack.packId || pack.id || 'hw_default').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'hw_default';
+        const saved = Object.assign({}, pack, { packId: pid, ts });
+        const cur = loadActCache(sid);
+        cur.hwByPack[pid] = saved;
+        cur.studentTs = ts;
+        saveActCache(sid, cur);
+        emitActState(sid, cur);
+        if (bc) { try { bc.postMessage({ type: '__pro_hw_pack', sender: role, stuId: sid, pack: saved, ts }); } catch (_) {} }
+        if (httpApiState === 'yes') {
+          httpPost('submit_hw', { pack: saved }, sid);
+        }
+      }
+      function syncProgressBackup(pb, overrideStuId) {
+        if (!pb || typeof pb !== 'object') return;
+        const sid = String(overrideStuId || getStuId() || 'hs-01');
+        const ts = Date.now();
+        const saved = Object.assign({}, pb, { ts });
+        const cur = loadActCache(sid);
+        cur.progressBackup = saved;
+        saveActCache(sid, cur);
+        if (httpApiState === 'yes') {
+          httpPost('sync_progress', { progressBackup: saved }, sid);
+        }
+      }
+
       function getTransportMode() {
+        if (httpApiState === 'yes') return 'online_room';
         const cfg = getCloudCfg();
         if (cfg.url && cfg.anonKey) {
           if (ws && wsOpen) return 'online_ws';
           return 'online_poll';
         }
         if (SUBTLE && roomCode && !skipRoomWs) {
-          if (mqWs && mqConnacked && mqWs.readyState === 1) return 'online_room';
+          if (mqHopping || (mqWs && mqConnacked && mqWs.readyState === 1)) return 'online_room';
           if (mqConnecting || mqWs || mqReconTimer) return 'connecting_room';
         }
         return 'local';
@@ -30237,6 +30672,14 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
             const verified = await verifyTeacherEnvelope(leaf, decrypted, ctx.roomCode);
             if (!verified) return;
             pkt = verified;
+            mqTeacherAt = Date.now();
+            mqSeekHops = 0;
+            if (leaf === 'msg' && pkt.type === 'mq_pong') { mqTeacherPongs = true; return; }
+            if (leaf === 'msg' && pkt.type === 'mq_ack') {
+              const i = mqOutbox.findIndex((it) => it.m._mid === pkt.ref);
+              if (i >= 0) mqOutbox.splice(i, 1);
+              return;
+            }
           } else {
             return;
           }
@@ -30279,6 +30722,16 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           }
         } else if (leaf === 'msg') {
           if (pkt.sender === role) return;
+          if (role === 'teacher' && pkt.type === 'mq_ping') {
+            if (pkt.stuId) publishEncrypted(pkt.stuId, 'msg', { type: 'mq_pong', sender: 'teacher', stuId: pkt.stuId, ts: Date.now(), _mid: 'pong_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) }, true).catch(() => {});
+            return;
+          }
+          if (role === 'teacher' && MQ_KEEP[pkt.type] && pkt._mid && pkt.stuId) {
+            publishEncrypted(pkt.stuId, 'msg', { type: 'mq_ack', sender: 'teacher', stuId: pkt.stuId, ref: pkt._mid, ts: Date.now(), _mid: 'ack_' + pkt._mid + '_' + Math.random().toString(36).slice(2, 6) }, true).catch(() => {});
+            if (mqKeptSeen.includes(pkt._mid)) return;
+            mqKeptSeen.push(pkt._mid);
+            if (mqKeptSeen.length > 400) mqKeptSeen.shift();
+          }
           if (pkt._mid && !markSeen(pkt._mid)) return;
           if (role === 'teacher' && (pkt.type === 'hello' || pkt.type === 'student_hello')) {
             const targetSid = pkt.stuId || getStuId();
@@ -30322,16 +30775,16 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
               mqConnacked = true;
               mqConnecting = false;
               mqFailedCount = 0;
-              mqReconDelay = 1800;
+              mqReconDelay = 1000;
+              mqWasUp = true; mqStreak = 0; mqHopping = false;
+              mqUpAt = mqLastRx = Date.now(); mqPingAt = 0; mqAskAt = 0;
               const subTopic = role === 'teacher'
                 ? (ctx.prefix + 's/#')
                 : (ctx.prefix + 's/' + myHash + '/#');
               mqSubTopic = subTopic;
               mqSendRaw(buildSubscribe(mqPktId++, subTopic));
               if (mqPingTimer) clearInterval(mqPingTimer);
-              mqPingTimer = setInterval(() => {
-                if (mqWs && mqWs.readyState === 1 && mqConnacked) mqSendRaw(buildPing());
-              }, 22000);
+              mqPingTimer = setInterval(mqCheckAlive, 15000);
               if (role === 'teacher') {
                 const targets = getTeacherTargetStuIds();
                 targets.forEach((sid) => {
@@ -30350,6 +30803,8 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
                     const sPkt = buildStudentHubPkt();
                     lastRetainedStuHub = sPkt;
                     publishEncrypted(sPkt.stuId, 'shub', sPkt, false).catch(() => {});
+                    if (lastRetainedNote && lastRetainedNote.stuId) publishEncrypted(lastRetainedNote.stuId, 'note', lastRetainedNote, false).catch(() => {});
+                    setTimeout(mqFlushOutbox, 150);
                   }
                 }, 120);
               }
@@ -30441,6 +30896,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         };
         sock.onmessage = (ev) => {
           if (mqWs !== sock) return;
+          mqLastRx = Date.now();
           if (ev.data instanceof ArrayBuffer) {
             feedMqBytes(new Uint8Array(ev.data), sock);
           } else if (typeof Blob !== 'undefined' && ev.data instanceof Blob) {
@@ -30452,23 +30908,87 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         sock.onerror = () => {};
         sock.onclose = () => {
           if (mqWs !== sock) return;
-          const wasAcked = mqConnacked;
-          cleanupMq();
-          if (!wasAcked) {
-            mqFailedCount++;
-            if (role === 'teacher' && !pinnedBroker && MQTT_BROKERS.length > 1) {
-              brokerIdx = (brokerIdx + 1) % MQTT_BROKERS.length;
-            }
-          }
-          emitStatus();
-          const c = getCloudCfg();
-          if (SUBTLE && !skipRoomWs && roomCode && !(c.url && c.anonKey)) {
-            if (mqReconTimer) clearTimeout(mqReconTimer);
-            mqReconTimer = setTimeout(() => { connectMq(); }, mqReconDelay);
-            mqReconDelay = Math.min(20000, Math.round(mqReconDelay * 1.6));
-          }
+          mqDropped(mqConnacked);
         };
       }
+
+      function mqDropped(wasAcked) {
+        cleanupMq();
+        mqHopping = false;
+        if (!wasAcked) {
+          mqFailedCount++;
+          // no network at all says nothing about the server
+          if (navigator.onLine !== false) mqStreak++;
+          const patience = mqWasUp ? 5 : (role === 'teacher' ? 1 : 2);
+          if (mqStreak >= patience && !(pinnedBroker && role === 'teacher') && MQTT_BROKERS.length > 1) {
+            brokerIdx = (brokerIdx + 1) % MQTT_BROKERS.length;
+            mqStreak = 0;
+            mqWasUp = false;
+          }
+        }
+        const c = getCloudCfg();
+        if (SUBTLE && !skipRoomWs && roomCode && !(c.url && c.anonKey)) {
+          if (mqReconTimer) clearTimeout(mqReconTimer);
+          mqReconTimer = setTimeout(() => { mqReconTimer = null; connectMq(); }, mqReconDelay);
+          mqReconDelay = Math.min(10000, Math.round(mqReconDelay * 1.6));
+        }
+        emitStatus();
+      }
+
+      /* A phone that slept, or changed from Wi-Fi to 4G, keeps a socket that looks open but is dead. */
+      function mqCheckAlive() {
+        if (!mqWs || mqWs.readyState !== 1 || !mqConnacked) return;
+        if (mqPingAt && mqLastRx < mqPingAt && Date.now() - mqPingAt > 8000) { mqDropped(true); return; }
+        mqPingAt = Date.now();
+        mqSendRaw(buildPing());
+      }
+      function mqWake() {
+        if (skipRoomWs || !roomCode) return;
+        if (mqWs && mqWs.readyState === 1 && mqConnacked) {
+          const at = mqPingAt = Date.now();
+          mqSendRaw(buildPing());
+          setTimeout(() => { if (mqPingAt === at && mqLastRx < at && mqConnacked) { mqReconDelay = 300; mqDropped(true); } }, 4000);
+        } else if (mqReconTimer) {
+          clearTimeout(mqReconTimer);
+          mqReconTimer = null;
+          mqReconDelay = 1000;
+          connectMq();
+        }
+      }
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('online', mqWake);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { mqSeekHops = Math.min(mqSeekHops, MQTT_BROKERS.length); mqWake(); } });
+      }
+
+      /* Student: is the teacher on this server? If not, look on the others, then come back to the first one. */
+      function mqSeekTick() {
+        if (role !== 'student' || skipRoomWs || !roomCode || MQTT_BROKERS.length < 2 || document.hidden) return;
+        if (!mqWs || !mqConnacked || mqWs.readyState !== 1) return;
+        const now = Date.now(), n = MQTT_BROKERS.length;
+        if (mqTeacherAt >= mqUpAt) {
+          if (!mqTeacherPongs || now - mqTeacherAt < 20000) {
+            if (!mqTeacherPongs && now - mqAskAt > 20000) mqAsk(now);
+            return;
+          }
+          if (now - mqAskAt > 9000) mqAsk(now);
+          if (now - mqTeacherAt < 45000) return;
+        } else {
+          const atBase = brokerIdx === mqBaseIdx;
+          const dwell = (mqSeekHops < 2 * n || !atBase) ? 9000 : (mqSeekHops < 6 * n ? 40000 : 120000);
+          if (now - mqUpAt < dwell) return;
+        }
+        mqSeekHops++;
+        brokerIdx = (brokerIdx + 1) % n;
+        cleanupMq();
+        mqHopping = true;
+        mqWasUp = false;
+        connectMq();
+      }
+      function mqAsk(now) {
+        mqAskAt = now;
+        publishEncrypted(getStuId(), 'msg', { type: 'mq_ping', sender: 'student', stuId: String(getStuId() || ''), ts: now, _mid: 'ping_' + now + '_' + Math.random().toString(36).slice(2, 6) }, false).catch(() => {});
+      }
+      if (role === 'student') setInterval(() => { mqFlushOutbox(); mqSeekTick(); }, 3000);
 
       /* ---- Layer 2A: Supabase Realtime WebSocket ---- */
       function cleanupWs() {
@@ -30482,6 +31002,12 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       }
 
       function connectWs() {
+        if (httpApiState === 'yes') {
+          cleanupMq();
+          cleanupWs();
+          emitStatus();
+          return;
+        }
         const cfg = getCloudCfg();
         if (!cfg.url || !cfg.anonKey || typeof WebSocket === 'undefined') {
           cleanupWs();
@@ -30549,6 +31075,28 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         bc.onmessage = (ev) => {
           const msg = ev && ev.data;
           if (!msg || msg.sender === role) return;
+          if (msg.type === '__pro_act_ev' && msg.ev) {
+            const sid = String(msg.stuId || getStuId() || 'hs-01');
+            const cur = loadActCache(sid);
+            const top = cur.activity[0];
+            if (!top || top.id !== msg.ev.id) {
+              cur.activity.unshift(msg.ev);
+              if (cur.activity.length > 150) cur.activity = cur.activity.slice(0, 150);
+              cur.studentTs = msg.ts || Date.now();
+              saveActCache(sid, cur);
+              emitActState(sid, cur);
+            }
+            return;
+          }
+          if (msg.type === '__pro_hw_pack' && msg.pack && msg.pack.packId) {
+            const sid = String(msg.stuId || getStuId() || 'hs-01');
+            const cur = loadActCache(sid);
+            cur.hwByPack[msg.pack.packId] = msg.pack;
+            cur.studentTs = msg.ts || Date.now();
+            saveActCache(sid, cur);
+            emitActState(sid, cur);
+            return;
+          }
           if (msg._mid && !markSeen(msg._mid)) return;
           onMessage(msg, 'bc');
         };
@@ -30571,6 +31119,14 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         });
         markSeen(full._mid);
         if (bc) { try { bc.postMessage(full); } catch (_) {} }
+        if (httpApiState === 'yes' && full.type !== 'stroke_pt') {
+          if (role === 'teacher') {
+            httpPost('teacher_push', { msg: full }, stuId);
+          } else {
+            httpPost('student_msg', { msg: full }, stuId);
+          }
+          return full;
+        }
         if (ws && wsOpen && ws.readyState === 1) {
           try {
             ws.send(JSON.stringify({
@@ -30581,7 +31137,11 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
             }));
           } catch (_) {}
         }
-        if (!skipRoomWs && roomCode && mqWs && mqConnacked && mqWs.readyState === 1) {
+        if (role === 'student' && !skipRoomWs && roomCode && MQ_KEEP[full.type]) {
+          mqOutbox.push({ m: full, sentAt: 0 });
+          if (mqOutbox.length > 40) mqOutbox.shift();
+          mqFlushOutbox();
+        } else if (!skipRoomWs && roomCode && mqWs && mqConnacked && mqWs.readyState === 1) {
           if (full.type === 'stroke_pt' && full.strokeId && full.pt) {
             let rec = pendingStrokePts.get(full.strokeId);
             if (!rec) {
@@ -30637,6 +31197,14 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         if (!stuId || !liveState) return;
         const pkt = { stuId, state: liveState, updatedAt: liveState.updatedAt || Date.now(), ts: Date.now(), sender: role };
         lastRetainedLive = pkt;
+        if (httpApiState === 'yes' && role === 'teacher') {
+          if (mqLiveDebounce) clearTimeout(mqLiveDebounce);
+          mqLiveDebounce = setTimeout(() => {
+            mqLiveDebounce = null;
+            if (lastRetainedLive) httpPost('teacher_push', { liveState: lastRetainedLive.state }, lastRetainedLive.stuId);
+          }, 90);
+          return;
+        }
         if (roomCode && !skipRoomWs && role === 'teacher') {
           if (mqLiveDebounce) clearTimeout(mqLiveDebounce);
           mqLiveDebounce = setTimeout(() => {
@@ -30760,6 +31328,8 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         const stuChanged = (nextSan !== curStuId);
         if (stuChanged) {
           curStuId = nextSan;
+          httpVer = 0;
+          if (httpAbort) { try { httpAbort.abort(); } catch (_) {} }
           cleanupWs();
           connectWs();
         }
@@ -30782,9 +31352,15 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         const clean = sanitizeRoom(nextCode);
         if (!clean) return '';
         roomCode = clean;
+        mqTeacherAt = 0; mqTeacherPongs = false; mqSeekHops = 0;
         if (optTk) pinTeacherTk(clean, optTk);
         if (!skipRoomWs) {
           try { localStorage.setItem(PRO_ROOM_KEY, clean); } catch (_) {}
+        }
+        if (httpApiState === 'yes') {
+          httpVer = 0;
+          if (httpAbort) { try { httpAbort.abort(); } catch (_) {} }
+          return roomCode;
         }
         cleanupMq();
         connectMq();
@@ -30810,6 +31386,9 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       }
 
       function destroy() {
+        httpDestroyed = true;
+        if (httpAbort) { try { httpAbort.abort(); } catch (_) {} httpAbort = null; }
+        if (httpPingTimer) { clearInterval(httpPingTimer); httpPingTimer = null; }
         cleanupWs();
         cleanupMq();
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
@@ -30832,7 +31411,9 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       }
 
       attachTrackHook();
-      connectWs();
+      probeHttpApi().then((ok) => {
+        if (!ok && !httpDestroyed) connectWs();
+      });
 
       return {
         send,
@@ -30851,6 +31432,12 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         setRoom,
         regenerateRoom,
         getBrokerIdx: () => brokerIdx,
+        logActivity,
+        submitHwPack,
+        syncProgressBackup,
+        getActivityState,
+        onActivityUpdate,
+        isHttpLive,
         destroy,
       };
     };
@@ -30891,6 +31478,371 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       }
       return { lead, parts: rems, isCompact: compactCheck(rems) };
     };
+  })();
+
+</script>
+<script>
+
+  (function () {
+    'use strict';
+    if (window.MYP5_ACTIVITY_UI) return;
+
+    const ACT_PFX = (window.__PRO_SHARED_KEYS && window.__PRO_SHARED_KEYS.LIVE && String(window.__PRO_SHARED_KEYS.LIVE).includes('drill'))
+      ? 'myp5_drill_act_v1:'
+      : 'myp5_drill_act_v1:';
+    let curFilter = 'all';
+    let curStuId = 'hs-01';
+    let modalEl = null;
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function fmtDur(sec) {
+      sec = Math.max(0, Math.round(Number(sec) || 0));
+      if (!sec) return '—';
+      if (sec < 60) return sec + 's';
+      const m = Math.floor(sec / 60), r = sec % 60;
+      return r ? `${m}p ${r}s` : `${m}p`;
+    }
+    function fmtClock(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    function fmtDay(ts) {
+      if (!ts) return 'Chưa có';
+      const d = new Date(ts);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const target = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      if (target === today) return 'Hôm nay';
+      if (target === today - 86400000) return 'Hôm qua';
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+    function badgeOf(st) {
+      if (st === 'ok') return { cls: 'is-ok', txt: '✓ Đúng ngay' };
+      if (st === 'fixed') return { cls: 'is-fixed', txt: '✓ Sửa lại đúng' };
+      if (st === 'wrong') return { cls: 'is-wrong', txt: '✗ Chưa đúng' };
+      if (st === 'written') return { cls: 'is-written', txt: '✍️ Tự luận' };
+      if (st === 'revision') return { cls: 'is-revision', txt: '📖 Lý thuyết/Gợi ý' };
+      if (st === 'submitted') return { cls: 'is-submitted', txt: '✅ Nộp BTVN' };
+      return { cls: 'is-ok', txt: String(st || 'Đã làm') };
+    }
+    function loadCache(stuId) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ACT_PFX + stuId) || 'null');
+        if (raw && typeof raw === 'object') return raw;
+      } catch (_) {}
+      return { activity: [], hwByPack: {}, progressBackup: null, studentStatus: null };
+    }
+    function getMergedData(stuId) {
+      const sid = stuId || curStuId || 'hs-01';
+      const cache = loadCache(sid);
+      const byKey = new Map();
+      const list = [];
+      (Array.isArray(cache.activity) ? cache.activity : []).forEach((ev) => {
+        if (!ev) return;
+        const k = ev.id || `${ev.ts}_${ev.kind}_${ev.qRef}`;
+        if (!byKey.has(k)) { byKey.set(k, 1); list.push(ev); }
+      });
+      // Merge existing SAT_TRACK attempts so every student immediately shows rich history
+      try {
+        if (window.SAT_TRACK && typeof SAT_TRACK.analyzeStudent === 'function') {
+          const rep = SAT_TRACK.analyzeStudent(sid);
+          ((rep && rep.attempts) || []).slice(-120).forEach((a) => {
+            if (!a || !a.created_at) return;
+            const ts = new Date(a.created_at).getTime() || 0;
+            const qRef = String(a.question_id || '');
+            const dup = list.some((e) => e.qRef === qRef && Math.abs((e.ts || 0) - ts) < 6000);
+            if (dup) return;
+            const isHw = a.source === 'homework' || !!a.assignment_id;
+            const st = a.is_correct ? (a.first_try === false ? 'fixed' : 'ok') : 'wrong';
+            list.push({
+              id: a.id || ('att_' + ts + '_' + qRef),
+              kind: isHw ? 'hw_answer' : 'class_answer',
+              section: String(a.topic_id || ''),
+              topic: String(a.skill_code || a.topic_id || 'Toán MYP 5'),
+              qRef,
+              qLabel: String(a.question_id || '').slice(0, 36),
+              status: st,
+              detail: isHw ? 'Bài tập về nhà' : (a.source === 'mini_test' ? 'Kiểm tra nhanh' : 'Luyện tập / Live'),
+              ans: String(a.student_answer || '').slice(0, 100),
+              sec: Number(a.duration_sec) || 0,
+              ts,
+            });
+          });
+        }
+      } catch (_) {}
+      list.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+      const trimmed = list.slice(0, 150);
+
+      const hwByPack = (cache.hwByPack && typeof cache.hwByPack === 'object') ? cache.hwByPack : {};
+      const packs = Object.values(hwByPack).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+
+      const graded = trimmed.filter((e) => e.status === 'ok' || e.status === 'fixed' || e.status === 'wrong');
+      const okCnt = graded.filter((e) => e.status === 'ok' || e.status === 'fixed').length;
+      const accPct = graded.length ? Math.round((okCnt * 100) / graded.length) : null;
+      const mistakes = trimmed.filter((e) => e.status === 'wrong' || e.status === 'fixed').length;
+      const revCnt = trimmed.filter((e) => e.status === 'revision' || e.kind === 'open_revision').length;
+      const totalSec = trimmed.reduce((s, e) => s + (Number(e.sec) || 0), 0);
+      const lastTs = trimmed.length ? (Number(trimmed[0].ts) || 0) : 0;
+
+      const weakMap = {};
+      trimmed.forEach((e) => {
+        const tp = String(e.topic || e.section || '').trim();
+        if (!tp) return;
+        if (e.status === 'wrong' || e.status === 'fixed' || e.status === 'revision' || e.kind === 'open_revision') {
+          if (!weakMap[tp]) weakMap[tp] = { topic: tp, wrong: 0, rev: 0 };
+          if (e.status === 'wrong' || e.status === 'fixed') weakMap[tp].wrong++;
+          if (e.status === 'revision' || e.kind === 'open_revision') weakMap[tp].rev++;
+        }
+      });
+      const weak = Object.values(weakMap)
+        .sort((a, b) => (b.wrong * 2 + b.rev) - (a.wrong * 2 + a.rev))
+        .slice(0, 6);
+
+      return {
+        stuId: sid,
+        activity: trimmed,
+        packs,
+        weak,
+        kpis: { total: trimmed.length, accPct, mistakes, revCnt, totalSec, lastTs },
+        studentStatus: cache.studentStatus || null,
+      };
+    }
+
+    function buildSummaryText(stuName, data) {
+      const k = data.kpis;
+      const lines = [
+        `📊 Tóm tắt hoạt động học tập — ${stuName}`,
+        `• Hoạt động gần nhất: ${k.lastTs ? `${fmtDay(k.lastTs)} ${fmtClock(k.lastTs)}` : 'Chưa có'}`,
+        `• Tổng lượt tương tác: ${k.total} | Độ chính xác: ${k.accPct !== null ? k.accPct + '%' : '—'} | Thời lượng: ${fmtDur(k.totalSec)}`,
+        `• Sai / Sửa lại: ${k.mistakes} lượt | Mở Lý thuyết / Gợi ý: ${k.revCnt} lần`,
+      ];
+      if (data.weak.length) {
+        lines.push('• Chủ đề cần ôn thêm: ' + data.weak.map((w) => `${w.topic} (${w.wrong} sai/sửa${w.rev ? ', ' + w.rev + ' xem LT' : ''})`).join('; '));
+      }
+      if (data.packs.length) {
+        lines.push('• Gói BTVN: ' + data.packs.slice(0, 4).map((p) => `${p.packTitle}: ${p.done}/${p.total}`).join('; '));
+      }
+      return lines.join('\n');
+    }
+
+    function getStuName(stuId) {
+      try {
+        if (window.__DRILL_STUDIO_BRIDGE && __DRILL_STUDIO_BRIDGE.getStuObj) {
+          const o = __DRILL_STUDIO_BRIDGE.getStuObj(stuId);
+          if (o && o.full_name) return o.full_name;
+        }
+        if (window.SAT_TRACK && SAT_TRACK.getStudent) {
+          const o = SAT_TRACK.getStudent(stuId);
+          if (o && o.full_name) return o.full_name;
+        }
+      } catch (_) {}
+      return stuId || 'Học sinh';
+    }
+
+    function filterEvents(list) {
+      if (curFilter === 'mistakes') return list.filter((e) => e.status === 'wrong' || e.status === 'fixed');
+      if (curFilter === 'written') return list.filter((e) => e.status === 'written');
+      if (curFilter === 'revision') return list.filter((e) => e.status === 'revision' || e.kind === 'open_revision');
+      if (curFilter === 'live') return list.filter((e) => e.kind === 'class_answer');
+      return list;
+    }
+
+    function renderModalContent() {
+      if (!modalEl) return;
+      const data = getMergedData(curStuId);
+      const stuName = getStuName(curStuId);
+      const k = data.kpis;
+      const filtered = filterEvents(data.activity);
+
+      const groups = [];
+      let lastDay = '';
+      filtered.forEach((ev) => {
+        const dLbl = fmtDay(ev.ts);
+        if (dLbl !== lastDay) {
+          groups.push({ day: dLbl, items: [] });
+          lastDay = dLbl;
+        }
+        groups[groups.length - 1].items.push(ev);
+      });
+
+      modalEl.innerHTML = `<div class="myp5-act-dlg" role="dialog" aria-modal="true" aria-label="Nhật ký hoạt động học sinh">
+        <div class="myp5-act-hd">
+          <div>
+            <div class="myp5-act-ey">📊 NHẬT KÝ HOẠT ĐỘNG &amp; LỊCH SỬ HỌC SINH</div>
+            <h3>${esc(stuName)} · Dòng thời gian chi tiết</h3>
+          </div>
+          <div class="myp5-act-hd-acts">
+            <button type="button" class="ov-act-btn" id="myp5ActCopyBtn">📋 Copy tóm tắt gửi PH</button>
+            <button type="button" class="ov-act-btn" id="myp5ActCloseBtn" style="padding:7px 10px">✕</button>
+          </div>
+        </div>
+        <div class="myp5-act-body">
+          <div class="act-kpi-row">
+            <div class="act-kpi"><span>Tổng sự kiện</span><strong>${k.total}</strong></div>
+            <div class="act-kpi"><span>Độ chính xác</span><strong>${k.accPct !== null ? k.accPct + '%' : '—'}</strong></div>
+            <div class="act-kpi"><span>Xem Lý thuyết / Gợi ý</span><strong>${k.revCnt}</strong></div>
+            <div class="act-kpi"><span>Hoạt động gần nhất</span><strong style="font-size:14.5px">${k.lastTs ? `${fmtDay(k.lastTs)} ${fmtClock(k.lastTs)}` : 'Chưa có'}</strong></div>
+          </div>
+          ${data.packs.length ? `<div class="act-packs-row">${data.packs.map((p) => `
+            <div class="act-pack-card">
+              <b>📝 ${esc(p.packTitle || p.packId)}</b>
+              <span>Tiến độ: <b>${p.done}/${p.total}</b> · Đúng lần đầu: <b>${p.firstTryOk || 0}</b></span>
+              <span>Thời lượng: ${fmtDur(p.totalSec)} · ${p.status === 'submitted' ? '✅ Đã nộp' : '⏳ Đang làm'}</span>
+            </div>`).join('')}</div>` : ''}
+          ${data.weak.length ? `<div class="act-weak-strip">
+            <b>⚠️ Chủ đề cần ôn tập:</b>
+            ${data.weak.map((w) => `<span class="act-weak-chip">${esc(w.topic)} (${w.wrong ? `${w.wrong} sai/sửa` : ''}${w.wrong && w.rev ? ' · ' : ''}${w.rev ? `${w.rev} xem LT` : ''})</span>`).join('')}
+          </div>` : ''}
+          <div class="act-filters" role="group" aria-label="Bộ lọc hoạt động">
+            ${[
+              ['all', `Tất cả (${data.activity.length})`],
+              ['mistakes', '✗ Sai & Sửa lại'],
+              ['written', '✍️ Tự luận'],
+              ['revision', '📖 Lý thuyết & Gợi ý'],
+              ['live', '🏫 Trên lớp (Live)'],
+            ].map(([id, lbl]) => `<button type="button" class="act-flt-btn${curFilter === id ? ' on' : ''}" data-act-flt="${id}">${lbl}</button>`).join('')}
+          </div>
+          ${groups.length ? groups.map((g) => `<div class="act-day-grp">
+            <div class="act-day-hd">${esc(g.day)}</div>
+            ${g.items.map((ev) => {
+              const bd = badgeOf(ev.status);
+              return `<div class="act-item">
+                <span class="act-item-time">${fmtClock(ev.ts)}</span>
+                <span class="act-badge ${bd.cls}">${bd.txt}</span>
+                <div class="act-item-main">
+                  <b>${esc(ev.qLabel || ev.qRef || ev.topic || 'Hoạt động')}${ev.topic ? ` · <span style="font-weight:500;color:#475569">${esc(ev.topic)}</span>` : ''}</b>
+                  <span class="act-item-sub">${esc(ev.detail || '')}${ev.ans ? ` · HS gõ: "${esc(ev.ans)}"` : ''}</span>
+                </div>
+                <span class="act-item-dur">${fmtDur(ev.sec)}</span>
+              </div>`;
+            }).join('')}
+          </div>`).join('') : '<div class="act-empty">Chưa có sự kiện nào khớp bộ lọc này.</div>'}
+        </div>
+      </div>`;
+
+      modalEl.querySelector('#myp5ActCloseBtn').onclick = close;
+      modalEl.querySelector('#myp5ActCopyBtn').onclick = () => {
+        const txt = buildSummaryText(stuName, data);
+        const btn = modalEl.querySelector('#myp5ActCopyBtn');
+        const done = () => { if (btn) { btn.textContent = '✓ Đã copy!'; setTimeout(() => { if (btn) btn.textContent = '📋 Copy tóm tắt gửi PH'; }, 1800); } };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(done).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = txt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          ta.remove(); done();
+        }
+      };
+      modalEl.querySelectorAll('[data-act-flt]').forEach((b) => {
+        b.onclick = () => { curFilter = b.dataset.actFlt; renderModalContent(); };
+      });
+    }
+
+    function open(stuId) {
+      curStuId = stuId || curStuId || 'hs-01';
+      if (!modalEl) {
+        modalEl = document.createElement('div');
+        modalEl.className = 'myp5-act-bg';
+        modalEl.onclick = (e) => { if (e.target === modalEl) close(); };
+        document.body.appendChild(modalEl);
+      }
+      renderModalContent();
+      modalEl.style.display = 'flex';
+    }
+    function close() {
+      if (modalEl) modalEl.style.display = 'none';
+    }
+    function renderBannerHtml(stuId) {
+      const data = getMergedData(stuId);
+      const k = data.kpis;
+      const hwTxt = data.packs.length ? `${data.packs[0].done}/${data.packs[0].total}` : '—';
+      return `<div class="ov-act-banner" id="myp5OvActBanner">
+        <div class="ov-act-left">
+          <div class="ov-act-eyebrow">📊 THEO DÕI HOẠT ĐỘNG HỌC SINH</div>
+          <div class="ov-act-kpis">
+            <span>Gần nhất: <b>${k.lastTs ? `${fmtDay(k.lastTs)} ${fmtClock(k.lastTs)}` : 'Chờ học sinh'}</b></span>
+            <span>BTVN: <b>${hwTxt}</b></span>
+            <span>Thời gian: <b>${fmtDur(k.totalSec)}</b></span>
+            <span>Sai / Sửa lại: <b>${k.mistakes}</b></span>
+            <span>Xem Lý thuyết / Gợi ý: <b>${k.revCnt}</b></span>
+          </div>
+        </div>
+        <button type="button" class="ov-act-btn" data-open-myp5-act="${esc(stuId || '')}">📊 Xem Nhật ký Hoạt động ›</button>
+      </div>`;
+    }
+
+    function mountInlineWidgets() {
+      if (document.getElementById('lsV4Root') && getComputedStyle(document.getElementById('lsV4Root')).display !== 'none') return;
+      const stuId = (window.__DRILL_STUDIO_BRIDGE && __DRILL_STUDIO_BRIDGE.getActiveStuId && __DRILL_STUDIO_BRIDGE.getActiveStuId())
+        || (window.__STUDIO_GET_ACTIVE_STU && window.__STUDIO_GET_ACTIVE_STU())
+        || 'hs-01';
+      // 1. Overview Student Activity Banner on the Teacher "Buổi học" (today) view
+      const todayEl = document.querySelector('#view [data-plan-autoprep], #view .prep-goal-panel, #view [data-plan-tab], #view .prep-empty-acts');
+      const todaySec = todayEl ? (todayEl.closest('.tv-section') || document.querySelector('#view .tv-section')) : null;
+      const existingBanner = document.getElementById('myp5OvActBanner');
+      if (todaySec) {
+        if (!existingBanner || existingBanner.dataset.stu !== stuId) {
+          if (existingBanner) existingBanner.remove();
+          const wrap = document.createElement('div');
+          wrap.innerHTML = renderBannerHtml(stuId);
+          const node = wrap.firstElementChild;
+          if (node) {
+            node.dataset.stu = stuId;
+            todaySec.insertBefore(node, todaySec.firstChild);
+          }
+        }
+      } else if (existingBanner) {
+        existingBanner.remove();
+      }
+      // 2. Clean button on the BTVN Tracker Top Bar
+      const hwBar = document.querySelector('.st-hw-top-bar');
+      if (hwBar && !hwBar.querySelector('[data-open-myp5-act]')) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ov-act-btn';
+        b.dataset.openMyp5Act = stuId;
+        b.textContent = '📊 Nhật ký Hoạt động HS';
+        hwBar.appendChild(b);
+      }
+    }
+    let mountRaf = null;
+    function scheduleMount() {
+      if (mountRaf) return;
+      mountRaf = requestAnimationFrame(() => {
+        mountRaf = null;
+        try { mountInlineWidgets(); } catch (_) {}
+      });
+    }
+    if (typeof MutationObserver !== 'undefined') {
+      const startObs = () => {
+        const mo = new MutationObserver(scheduleMount);
+        mo.observe(document.body, { childList: true, subtree: true });
+        scheduleMount();
+      };
+      if (document.body) startObs();
+      else document.addEventListener('DOMContentLoaded', startObs);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalEl && modalEl.style.display === 'flex') close();
+    });
+    window.addEventListener('myp5:activity-update', () => {
+      if (modalEl && modalEl.style.display === 'flex') renderModalContent();
+      const b = document.getElementById('myp5OvActBanner');
+      if (b) { b.removeAttribute('data-stu'); scheduleMount(); }
+    });
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-open-myp5-act]') : null;
+      if (!btn) return;
+      e.preventDefault();
+      open(btn.dataset.openMyp5Act || (window.__DRILL_STUDIO_BRIDGE && __DRILL_STUDIO_BRIDGE.getActiveStuId && __DRILL_STUDIO_BRIDGE.getActiveStuId()) || 'hs-01');
+    });
+
+    window.MYP5_ACTIVITY_UI = { open, close, getMergedData, renderBannerHtml, buildSummaryText };
   })();
 
 </script>
@@ -32314,6 +33266,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         const q0 = qByRef[curPlan.q_refs[0]];
         if (q0 && q0._topic && topicsMap[q0._topic]) primaryTid = q0._topic;
       }
+      if (!primaryTid && topicsMap.C01 && topicsMap.C01._isDrill) primaryTid = 'C01';
       if (!primaryTid && topicsMap.C20) primaryTid = 'C20';
       if (!primaryTid) primaryTid = Object.keys(topicsMap)[0] || 'C12';
 
@@ -32373,7 +33326,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         if (kind === 'new' && cleanSolvedSet.has(ref)) return false;
         if ((kind === 'prereq' || kind === 'fix') && fixItemsAdded >= maxFixItems) return false;
         const patKey = q._topic + ':' + q.ty + ':' + (q.pt || q.ci || 0);
-        const maxPat = allowDuplicatePat ? 2 : 1;
+        const maxPat = typeof allowDuplicatePat === 'number' ? allowDuplicatePat : (allowDuplicatePat ? 2 : 1);
         if ((patCount[patKey] || 0) >= maxPat) return false;
         const qMin = estMinForQ(q, m);
         if (picked.length >= 1 && (usedMin + qMin) > Math.min(goalMin, budgetCeiling || goalMin)) return false;
@@ -32575,6 +33528,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         });
       }
 
+      let drillNewCases = 0;
       // Pass 1: 1 representative question per micro-pattern chosen by Grade difficulty mix
       prioSkCodes.forEach((sc) => {
         const skM = m.bySkill[primaryTid + ':' + sc];
@@ -32585,6 +33539,21 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           if (!byPat.has(pk)) byPat.set(pk, []);
           byPat.get(pk).push(q);
         });
+        if (tdPrim && tdPrim._isDrill) {
+          const want = gradeKey >= 7 ? ['Medium', 'Hard', 'Hard'] : (gradeKey <= 5 ? ['Easy', 'Easy', 'Medium'] : ['Easy', 'Medium', 'Hard']);
+          [...byPat.values()].sort((x, y) => (x[0].ci || 0) - (y[0].ci || 0)).forEach((list) => {
+            if (drillNewCases >= 3) return;
+            const left = list.filter((q) => q._ref && !cleanSolvedSet.has(q._ref) && !picked.includes(q._ref));
+            if (!left.length || list.length - left.length >= 4) return;
+            let took = 0;
+            want.forEach((d) => {
+              const c = left.find((q) => normDiff(q) === d && !picked.includes(q._ref)) || left.find((q) => !picked.includes(q._ref));
+              if (c && tryAdd(c._ref, 'new', (goalMode === 'exam_prep' ? 'Đề ôn · ' : 'Mới · ') + normDiff(c), 'Tiếp nối mạch ' + sectionTagOf(primaryTid, sc, topicsMap), 4, goalMin)) took++;
+            });
+            if (took) drillNewCases++;
+          });
+          return;
+        }
         byPat.forEach((list) => {
           const cand = pickByGradeMix(list, targetMix, diffCounts, goalMode, skM, gradeKey, cleanSolvedSet, picked);
           if (cand && cand._ref) {
@@ -32709,7 +33678,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           const hq = qByRef[hRef];
           if (!hq) return;
           const pool = sortSkillQs(getTopicQList(hq._topic, topicsMap).filter((q) => q && q.ty === hq.ty && q._ref !== hRef && !m.bySkill[sk.skillId].cleanRefs.includes(q._ref)), topicsMap, hwDiffOrd);
-          const sib = pool.find((q) => q.pt && hq.pt && q.pt === hq.pt && !picked.includes(q._ref))
+          const sib = pool.find((q) => (hq.pt ? q.pt === hq.pt : (q.ci || 0) === (hq.ci || 0)) && !picked.includes(q._ref))
             || pool.find((q) => !picked.includes(q._ref));
           const targetRef = (sib && sib._ref) || hRef;
           if (targetRef && !picked.includes(targetRef)) {
@@ -33270,6 +34239,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           needTwin: !!needTwin,
           secL: sectionTagOf(qObj._topic, qObj.ty),
           partLbl: qObj._partLbl || String(qObj.num || qObj.qid || ''),
+          codeLbl: (window.__drillCode && qObj._isDrill) ? window.__drillCode(qObj) : '',
           reason,
         });
       };
@@ -33373,6 +34343,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
             q: qObj,
             secL: qObj ? sectionTagOf(qObj._topic, qObj.ty) : '',
             partLbl: qObj ? (qObj._partLbl || String(qObj.num || qObj.qid || '')) : ref,
+            codeLbl: (window.__drillCode && qObj && qObj._isDrill) ? window.__drillCode(qObj) : '',
             reason: rsn.label || 'Củng cố',
             kind: rsn.kind || 'fix',
           });
@@ -33407,7 +34378,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
               </div>`).join('')
           : '<div class="st-coach-empty">Chưa ghi nhận lỗi lặp lại trong 14 ngày gần đây.</div>';
         const remChipsHtml = hwItems.length
-          ? hwItems.map((it) => `<span class="st-coach-pill" title="${escH(it.reason)}"><span class="st-rsn-tag is-${escH(it.kind || 'fix')}">${escH(String(it.reason || '').split('·')[0].trim())}</span>${escH(it.secL)} · Câu ${escH(it.partLbl)}</span>`).join('')
+          ? hwItems.map((it) => `<span class="st-coach-pill" title="${escH(it.reason)}"><span class="st-rsn-tag is-${escH(it.kind || 'fix')}">${escH(String(it.reason || '').split('·')[0].trim())}</span>${escH(it.codeLbl || (it.secL + ' · Câu ' + it.partLbl))}</span>`).join('')
           : '<div class="st-coach-empty">Chưa có câu đến hạn hoặc câu vừa sai để gom.</div>';
 
         modal.innerHTML = `
@@ -33570,7 +34541,18 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         if (!qs.length && window.SATTEST && SATTEST.loadTopic) {
           try { SATTEST.loadTopic(tid); qs = allQListFor(tid, scode); } catch (_) {}
         }
+        if (qs.length && qs[0]._isDrill) {
+          // one test row stands for one type of question: a medium and a hard one from every case
+          const byCase = new Map();
+          qs.forEach((q) => { const k = q.ci || 0; if (!byCase.has(k)) byCase.set(k, []); byCase.get(k).push(q); });
+          return [...byCase.keys()].sort((a, b) => a - b).flatMap((k) => ['Medium', 'Hard'].map((d) => byCase.get(k).find((q) => q.lv === d)).filter(Boolean));
+        }
         return qs.slice(0, 12);
+      };
+      const mtNameOf = (q) => {
+        const sk = D.topics[q._topic] && D.topics[q._topic].types && D.topics[q._topic].types[q.ty];
+        const c = sk && sk.ki && sk.ki.cases && sk.ki.cases[q.ci || 0];
+        return cleanCaseTitleStr((c && c.tab) || (sk && sk.name) || q.ty);
       };
 
       const renderMt = () => {
@@ -33580,7 +34562,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         if (!sks.some((s) => s.code === curScode)) curScode = (sks[0] || {}).code || '';
         const qs = loadQuestionsFor(curTid, curScode);
         qs.forEach((q) => {
-          if (!rowState[q._ref]) rowState[q._ref] = { isOk: true, errorTag: 'concept', sec: sectionTagOf(curTid, q.ty || curScode) };
+          if (!rowState[q._ref]) rowState[q._ref] = { st: '', errorTag: 'concept', sec: sectionTagOf(curTid, q.ty || curScode) };
         });
         const chapOpts = chaps.map((t) => {
           const td = D.topics[t] || {};
@@ -33591,16 +34573,16 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           ? qs.map((q) => {
               const st = rowState[q._ref];
               const pLbl = q._partLbl || String(q.num || q.qid || '');
-              const tMeta = TIER_LBL_MAP[q.tier] || TIER_LBL_MAP.med;
+              const tMeta = TIER_LBL_MAP[q.tier || q._effTier || ({ Easy: 'easy', Hard: 'hard' })[q.lv]] || TIER_LBL_MAP.med;
               const errOpts = ERR_OPTS.map(([val, lbl]) => `<option value="${val}"${st.errorTag === val ? ' selected' : ''}>${escH(lbl)}</option>`).join('');
-              return `<div class="st-mt-row${st.isOk ? '' : ' is-wrong'}" data-mt-ref="${escH(q._ref)}">
-                <div style="min-width:160px">
-                  <b>${escH(st.sec)} · Câu ${escH(pLbl)}</b>
+              return `<div class="st-mt-row${st.st === 'bad' ? ' is-wrong' : ''}" data-mt-ref="${escH(q._ref)}">
+                <div style="min-width:160px;flex:1 1 200px">
+                  <b>${q._isDrill ? escH(window.__drillCode(q).split(' ')[0]) + ' · ' + escH(mtNameOf(q)) : escH(st.sec) + ' · Câu ' + escH(pLbl)}</b>
                   <span style="margin-left:6px;font-size:11px;color:#64748b">${tMeta.icon} ${tMeta.name}</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                  <button type="button" class="st-mt-tgl ${st.isOk ? 'is-ok' : 'is-bad'}" data-mt-tgl="${escH(q._ref)}">${st.isOk ? '✓ Đúng' : '✕ Sai'}</button>
-                  <select class="st-mt-err" data-mt-err="${escH(q._ref)}" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:11.5px;${st.isOk ? 'opacity:.45' : ''}"${st.isOk ? ' disabled' : ''}>${errOpts}</select>
+                  <button type="button" class="st-mt-tgl${st.st === 'ok' ? ' is-ok' : st.st === 'bad' ? ' is-bad' : ''}" data-mt-tgl="${escH(q._ref)}" title="Bấm để đổi: không có trong đề → đúng → sai">${st.st === 'ok' ? '✓ Đúng' : st.st === 'bad' ? '✕ Sai' : '– Không thi'}</button>
+                  <select class="st-mt-err" data-mt-err="${escH(q._ref)}" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:11.5px;${st.st !== 'bad' ? 'opacity:.45' : ''}"${st.st !== 'bad' ? ' disabled' : ''}>${errOpts}</select>
                 </div>
               </div>`;
             }).join('')
@@ -33625,6 +34607,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
             <div style="display:flex;flex-direction:column;gap:6px">${rowsHtml}</div>
           </div>
           <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;flex-wrap:wrap">
+            <span style="margin-right:auto;align-self:center;font:600 12px/1.3 var(--font,system-ui,sans-serif);color:#475569">${(() => { const a = Object.values(rowState).filter((x) => x.st); return a.length ? `Đã nhập ${a.length} câu · đúng ${a.filter((x) => x.st === 'ok').length}` : 'Bấm vào từng dòng có trong đề: Đúng hoặc Sai'; })()}</span>
             <button type="button" class="st-ad-btn" id="st-mt-cancel">Hủy</button>
             <button type="button" class="st-ad-btn primary" id="st-mt-save">💾 Lưu KQ Test</button>
             <button type="button" class="st-ad-btn grn" id="st-mt-save-hw">⚡ Lưu &amp; Giao BTVN chữa lỗi</button>
@@ -33637,7 +34620,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         modal.querySelectorAll('[data-mt-tgl]').forEach((btn) => {
           btn.onclick = () => {
             const r = btn.getAttribute('data-mt-tgl');
-            if (rowState[r]) { rowState[r].isOk = !rowState[r].isOk; renderMt(); }
+            if (rowState[r]) { rowState[r].st = ({ '': 'ok', ok: 'bad', bad: '' })[rowState[r].st || '']; const bd = modal.querySelector('.st-mt-body'), y = bd ? bd.scrollTop : 0; renderMt(); const nb = modal.querySelector('.st-mt-body'); if (nb) nb.scrollTop = y; }
           };
         });
         modal.querySelectorAll('[data-mt-err]').forEach((sel) => {
@@ -33649,10 +34632,9 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 
         const commitSave = (openHw) => {
           const ttl = ((document.getElementById('st-mt-title') || {}).value || '').trim() || ('Kiểm tra trên lớp · ' + dmNice);
-          const items = qs.map((q) => {
-            const st = rowState[q._ref] || { isOk: true, errorTag: 'concept', sec: sectionTagOf(curTid, curScode) };
-            return { qRef: q._ref, isOk: !!st.isOk, errorTag: st.errorTag || 'concept', sec: st.sec };
-          });
+          // every section the teacher has filled in, not only the one on screen; untouched rows are not part of the test
+          const items = Object.keys(rowState).filter((r) => rowState[r].st).map((r) => ({ qRef: r, isOk: rowState[r].st === 'ok', errorTag: rowState[r].errorTag || 'concept', sec: rowState[r].sec }));
+          if (!items.length) { showToast('Chưa nhập câu nào: bấm vào "– Không thi" để chọn Đúng hoặc Sai.'); return; }
           let res = null;
           if (window.MYP5_ADAPTIVE && typeof MYP5_ADAPTIVE.recordMiniTestResult === 'function') {
             res = MYP5_ADAPTIVE.recordMiniTestResult(sid, { title: ttl, items });
@@ -33660,7 +34642,16 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           bg.remove();
           const scTxt = (res && res.summary) ? `${res.summary.score}/${res.summary.total} câu (${res.summary.pct}%)` : `${items.length} câu`;
           if (openHw) {
-            const targetRefs = (res && res.smartHw && Array.isArray(res.smartHw.q_refs) && res.smartHw.q_refs.length)
+            // homework that repairs this test: two other questions of the same type for every wrong answer
+            const repair = [];
+            items.filter((x) => !x.isOk).forEach((x) => {
+              const q0 = findQByRef(x.qRef, curTid);
+              if (!q0) return;
+              const sibs = caseQuestionsOf(q0._topic, q0.ty, q0.ci || 0).filter((q) => q._ref !== x.qRef && (!q0.pt || q.pt === q0.pt) && !repair.includes(q._ref));
+              ['Easy', 'Medium', 'Hard'].map((d) => sibs.find((q) => q.lv === d)).filter(Boolean).slice(0, 2).forEach((q) => { if (repair.length < 10) repair.push(q._ref); });
+              if (!sibs.length && repair.length < 10) repair.push(x.qRef);
+            });
+            const targetRefs = repair.length ? repair : (res && res.smartHw && Array.isArray(res.smartHw.q_refs) && res.smartHw.q_refs.length)
               ? res.smartHw.q_refs
               : items.filter((x) => !x.isOk).map((x) => x.qRef);
             if (targetRefs.length && window.hwCartAdd) window.hwCartAdd(targetRefs);
@@ -33893,11 +34884,16 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       return true;
     }
 
+    let passiveRedraw = false;
+    const liveStageOpen = () => !!(window.__MYP5_LIVE_STAGE && window.__MYP5_LIVE_STAGE.state().open);
     function syncPractiseCounterFromStu(stuId, replaceMode) {
       if (typeof window.__STUDIO_SYNC_OK_FOR_STU !== 'function') return;
       const lv = getLiveForStu(stuId || getActiveStuId());
       const subs = (lv && (lv.stuSubmits || lv.submissions)) || {};
-      window.__STUDIO_SYNC_OK_FOR_STU(subs, !!replaceMode);
+      // This only refreshes the ticks. The page under the Live Stage redraws its own question here, and that must not
+      // move the lesson (it used to send teacher and student back to the first question after every right answer).
+      passiveRedraw = true;
+      try { window.__STUDIO_SYNC_OK_FOR_STU(subs, !!replaceMode); } finally { passiveRedraw = false; }
     }
 
     function priorCleanCountFor(stuId, tid, scode, ci, tierId, exceptRef) {
@@ -34232,7 +35228,8 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       }
 
       ST.adaptivePrompt = prompt;
-      if (ST.autoAdvance && prompt && prompt.actionType && !prompt.blockAuto) {
+      // the Live Stage has its own suggestions: the page under it must not move the lesson
+      if (ST.autoAdvance && !liveStageOpen() && prompt && prompt.actionType && !prompt.blockAuto) {
         prompt.autoAdv = true;
         prompt.delaySec = delaySec;
         ST.autoAdvAct = prompt.actionType === 'next_case' ? 'next_case_prac' : prompt.actionType;
@@ -34426,8 +35423,22 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     /* ---- 3-Layer Sync Engine ---- */
     let sync = null;
     const postRt = (msg) => {
-      if (sync) sync.send(Object.assign({ stuId: getActiveStuId() }, msg));
+      if (sync) sync.send(Object.assign({ stuId: getActiveStuId(), teaching: isTeachingNow() }, msg));
     };
+    // Students only see "Thầy đang dạy trực tiếp" while the teacher is on the teaching screen, not while preparing a lesson.
+    function isTeachingNow() {
+      const c = document.body ? document.body.classList : null;
+      return !!((c && (c.contains('st-zen-active') || c.contains('lsv-active'))) || document.querySelector('#view .stage-card'));
+    }
+    let lastTeachingSent = null;
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      new MutationObserver(() => {
+        const now = isTeachingNow();
+        if (now === lastTeachingSent) return;
+        lastTeachingSent = now;
+        postRt({ type: 'ack' });
+      }).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-view'] });
+    }
 
     function currentItemInfo() {
       const f = ST.focus || {};
@@ -34437,7 +35448,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const secL = sectionTagOf(tid, scode);
       if (f.mode === 'question' && f.qRef) {
         const baseQ = findQByRef(f.qRef, tid);
-        const isTwin = !!(ST.activeTwin && ST.activeTwin.baseRef === f.qRef && ST.activeTwin.q);
+        const isTwin = !!(ST.activeTwin && ST.activeTwin.q && (ST.activeTwin.baseRef === f.qRef || ST.activeTwin.q._ref === f.qRef));
         const q = isTwin ? ST.activeTwin.q : baseQ;
         const code = q && q.qid ? String(q.qid).replace(/^C\d+_/, '') : f.qRef;
         return {
@@ -34462,7 +35473,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const f = ST.focus || {};
       const secKey = (f.topic || 'C20') + ':' + (f.skill || 'QFN');
       const liveMode = f.mode === 'question' ? 'question' : (f.mode === 'example' ? 'example' : 'learn');
-      const activeTwinQ = (liveMode === 'question' && ST.activeTwin && ST.activeTwin.baseRef === f.qRef && ST.activeTwin.q)
+      const activeTwinQ = (liveMode === 'question' && ST.activeTwin && ST.activeTwin.q && (ST.activeTwin.baseRef === f.qRef || ST.activeTwin.q._ref === f.qRef))
         ? ST.activeTwin.q
         : null;
       const curInfo = currentItemInfo();
@@ -34863,7 +35874,8 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 
     function allQListFor(tid, scode) {
       const refMap = (window.SATTEST && SATTEST.Q_BY_REF) ? SATTEST.Q_BY_REF : {};
-      return Object.values(refMap).filter((q) => q && q._topic === tid && (!scode || q.ty === scode));
+      // drill edition: textbook questions are kept apart (they have their own list), never mixed into suggestions
+      return Object.values(refMap).filter((q) => q && !q._isSgk && q._topic === tid && (!scode || q.ty === scode));
     }
     function pickSectionPriorityRefs(tid, scode, stuId, count) {
       const qs = allQListFor(tid, scode);
@@ -37289,7 +38301,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       if (bIdx > 0) p.set('b', String(bIdx));
       const cfg = (window.SAT_TRACK && SAT_TRACK.getCloudConfig) ? SAT_TRACK.getCloudConfig() : {};
       if (cfg.url && cfg.anonKey) { p.set('sb_url', cfg.url); p.set('sb_key', cfg.anonKey); }
-      p.set('v', '20261222b');
+      p.set('v', '20261225a');
       return 'MYP5_Student_Drill.html?' + p.toString();
     }
 
@@ -37339,7 +38351,10 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       else if (sync) sync.pushLive(stuId, getLiveForStu(stuId));
       const fullUrl = new URL(buildStudentUrl(stuId, stuObj, false, true), location.href).href;
       const room = (sync && sync.getRoom) ? sync.getRoom() : '';
-      const doneMsg = room
+      const onlyHere = /^(localhost|127\.|\[::1\])|^$/.test(location.hostname);
+      const doneMsg = onlyHere
+        ? '⚠ Đã copy, nhưng link này chỉ mở được trên máy này. Muốn gửi học sinh, hãy tạo link từ bản web.'
+        : room
         ? `✓ Đã copy link phòng Live (${room}) — gửi cho HS mở trên máy khác là sync ngay!`
         : '✓ Đã copy link Màn hình Học sinh!';
       const fallbackCopy = () => {
@@ -37630,6 +38645,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 
     window.__STUDIO_ON_FOCUS = function (info) {
       if (!info) return;
+      if (passiveRedraw && liveStageOpen()) return;
       const isTeachingStage = (info.mode === 'learn' || info.mode === 'example');
       const stageOrCaseChanged = (info.mode !== ST.focus.mode) || (isTeachingStage && ((info.caseIdx || 0) !== (ST.focus.caseIdx || 0)));
       const changedQ = info.qRef && info.qRef !== ST.focus.qRef;
@@ -37711,7 +38727,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const payload = { v: 1, id: sId, n: stuName, tg, dt, ov: { q: ovQ, acc: ovAcc, min: ovMin, sec: ovSec }, d: { q: dayQ, ok1, mul, wr }, sk: studied, hw: hwList, c: comment };
       const u = new URL('MYP5_Student_Drill.html', location.href);
       u.search = '';
-      u.searchParams.set('v', '20261222b');
+      u.searchParams.set('v', '20261225a');
       u.searchParams.set('student', sId);
       u.searchParams.set('name', stuName);
       u.searchParams.set('target', String(tg));
@@ -37818,7 +38834,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       wrap.className = 'tv-modal-backdrop';
       wrap.innerHTML = `<div class="prof-dialog tv-modal st-par-modal" role="dialog" aria-modal="true" aria-label="Báo cáo gửi Phụ huynh">
         <div class="gr-hd">
-          <div class="gr-title"><b>👪 Báo cáo Phụ huynh · ${escH(init.stuName)}</b><span class="gr-sub">Ngày ${escH(init.dmNice)} · Copy gửi Zalo hoặc mở Link chỉ-xem</span></div>
+          <div class="gr-title"><b>👪 Báo cáo Phụ huynh · ${escH(init.stuName)}</b><span class="gr-sub">Ngày ${escH(init.dmNice)}</span></div>
           <button type="button" class="scan-close" aria-label="Đóng">✕</button>
         </div>
         <div class="prof-form st-par-grid">
@@ -37893,6 +38909,18 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       const enterTeach = e.target.closest && e.target.closest('#pro-enter-teach');
       if (enterTeach) {
         if (!window.SATTEST) return;
+        const lsv = window.__MYP5_LIVE_STAGE && window.__MYP5_LIVE_STAGE.state();
+        const planBtn = Array.from(document.querySelectorAll('[data-st-live-plan]')).find((x) => x.offsetParent && String(x.dataset.stLivePlan).endsWith(':' + todayISO()));
+        const stuNow = planBtn ? String(planBtn.dataset.stLivePlan).split(':')[0] : getActiveStuId();
+        // the lesson of this student is under way: go back to the question that was on screen
+        if (lsv && lsv.stuId === stuNow && lsv.sessionLog && lsv.sessionLog.length && lsv.liveQ) {
+          const backRef = [lsv.liveQ._ref, lsv.liveQ._baseRef].find((r) => r && findQByRef(r, String(r).split(':')[0]));
+          if (backRef) { openLiveAtQuestion(backRef, stuNow, { keepAgenda: true }); return; }
+        }
+        // nothing taught yet and a lesson is planned for today: start with the first planned question
+        const planCol = planBtn && planBtn.closest('.prep-left-col');
+        const planList = planCol && planCol.querySelector('[data-st-agenda]');
+        if (planList && /"/.test(planList.dataset.stAgenda || '')) { planBtn.click(); return; }
         const tid = (ST.focus && ST.focus.topic && D.topics && D.topics[ST.focus.topic]) ? ST.focus.topic : ((D.topics && D.topics.C20) ? 'C20' : sortedTopicIds()[0]);
         const td = (D.topics && D.topics[tid]) || {};
         const scode = (ST.focus && ST.focus.topic === tid && ST.focus.skill && td.types && td.types[ST.focus.skill])
@@ -38311,7 +39339,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
             }
           },
           onCloudPull: () => { renderUi(); },
-          onStatusChange: () => { refreshHdrStuLink(getActiveStuId()); renderUi(); },
+          onStatusChange: () => { refreshHdrStuLink(getActiveStuId()); renderUi(); if (window.__MYP5_LSV_NET) window.__MYP5_LSV_NET(); },
           onRoomConnect: () => {
             const sid = getActiveStuId();
             refreshHdrStuLink(sid);
@@ -39269,8 +40297,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
   let cachedSimQ = {}; // key -> generated twin q for Similar Q in Learn/Example
   let lastSentStateSig = '';
   let lastQStartAt = Date.now();
-  let lastVisitLogIdx = -1;
-  let lastVisitLogRef = '';
+  let visitLogIdx = {}; // question ref -> index in sessionLog, for the current visit
   let lastQueueStuId = '';
   let pendingRenderAfterDraw = false;
 
@@ -39342,6 +40369,8 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     eloNow: {},
     masteryCache: null,
     sessionLog: [],
+    repOpen: false,
+    repSel: '',
     caseStreak: {},
     copilot: null,
     dismissedCopilotIds: new Set(),
@@ -39398,7 +40427,9 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 
       orderedSecs.forEach((scode) => {
         const sk = td.types[scode] || {};
-        const secTag = b.sectionTagOf(tid, scode);
+        // Chapter 12 has two skills in one section (12A = NFL + NMF): number them, or both show "12A.1"
+        const lsOf = (td.lessons || []).find((l) => l && (l.types || []).includes(scode));
+        const secTag = b.sectionTagOf(tid, scode) + (lsOf && lsOf.types.length > 1 ? '.' + (lsOf.types.indexOf(scode) + 1) : '');
         const cases = (sk.ki && Array.isArray(sk.ki.cases) && sk.ki.cases.length) ? sk.ki.cases : [null];
         const secEntry = { sec: secTag, scode, name: stripTags(String(sk.name || scode).replace(/\$[^$]*\$/g, '')), caseIds: [] };
         const baseQs = (b.allQListFor(tid, scode) || []).filter((q) => {
@@ -39494,6 +40525,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     ST_LS.eloBaseline = {};
     ST_LS.eloNow = {};
     ST_LS.masteryCache = null;
+    visitLogIdx = {};
     ST_LS.sessionLog = [];
     ST_LS.caseStreak = {};
     ST_LS.copilot = null;
@@ -39568,20 +40600,41 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       ? `<span class="elo-delta ${el.delta > 0 ? 'up' : 'dn'}">${el.delta > 0 ? '+' : ''}${el.delta}</span>` : '';
     return `<span class="elo-pill ${el.band}" title="Điểm thành thạo Elo của dạng này (khởi điểm buổi: ${el.base})">Elo ${el.rating}${dHtml}</span>`;
   }
-  function applyLocalEloStep(tid, scode, ci, q, ok, usedHint, usedSol) {
-    const skKey = skKeyOf(tid, scode);
-    const ck = caseIdOf(tid, scode, ci);
-    const seed = Number.isFinite(ST_LS.eloBaseline[skKey]) ? ST_LS.eloBaseline[skKey] : 1000;
-    if (ST_LS.eloBaseline[ck] === undefined) ST_LS.eloBaseline[ck] = seed;
-    const before = Number.isFinite(ST_LS.eloNow[ck]) ? ST_LS.eloNow[ck] : ST_LS.eloBaseline[ck];
-    const dNorm = (q && (q._lsvDiff || normDiff(q.lv || q.tag))) || 'med';
-    const qDiff = dNorm === 'easy' ? 850 : (dNorm === 'hard' ? 1180 : 1000);
+  function eloStep(before, diff, ok, usedHint, usedSol) {
+    const qDiff = diff === 'easy' ? 850 : (diff === 'hard' ? 1180 : 1000);
     const expected = 1 / (1 + Math.pow(10, (qDiff - before) / 400));
     const actual = (ok && !usedSol) ? 1 : 0;
     const w = usedSol ? 0.25 : (usedHint ? 0.4 : 0.85);
-    const after = Math.round(Math.max(600, Math.min(1450, before + 36 * w * (actual - expected))));
-    ST_LS.eloNow[ck] = after;
-    return { before: Math.round(before), after, delta: Math.round(after - before) };
+    return Math.round(Math.max(600, Math.min(1450, before + 36 * w * (actual - expected))));
+  }
+  // Elo and streak of one case, worked out again from the session log (so a corrected grade never counts twice)
+  function replayCase(ck, cid) {
+    const seed = ST_LS.eloBaseline[ck.split(':').slice(0, 2).join(':')];
+    if (ST_LS.eloBaseline[ck] === undefined) ST_LS.eloBaseline[ck] = Number.isFinite(seed) ? seed : 1000;
+    let r = ST_LS.eloBaseline[ck];
+    const st = { cleanOk: 0, failRun: 0, lastDiff: 'easy' };
+    ST_LS.sessionLog.forEach((e) => {
+      if (e.ck !== ck) return;
+      e.eloBefore = Math.round(r);
+      r = eloStep(r, e.diff, e.result !== 'bad', e.usedHint, e.usedSol);
+      e.eloAfter = r;
+      e.eloDelta = Math.round(r - e.eloBefore);
+      st.lastDiff = e.diff;
+      if (e.cleanFirstTry) { st.cleanOk++; st.failRun = 0; }
+      else if (e.result === 'bad') { st.failRun++; st.cleanOk = 0; }
+      else { st.cleanOk = 0; st.failRun = 0; }
+    });
+    ST_LS.eloNow[ck] = r;
+    ST_LS.caseStreak[cid] = st;
+  }
+  // every question is in exactly one group, so the numbers always add up to n
+  function tallySession() {
+    const log = latestSessionEntries();
+    const vals = Object.values(ST_LS.qStatus);
+    const n = log.length || vals.length;
+    const self = log.length ? log.filter((e) => e.cleanFirstTry).length : vals.filter((v) => v === 'ok').length;
+    const bad = log.length ? log.filter((e) => e.result === 'bad').length : vals.filter((v) => v === 'bad').length;
+    return { n, self, bad, help: n - self - bad, acc: n ? Math.round((self * 100) / n) : 0 };
   }
   function recordSessionEvent(q, result, opts) {
     if (!q) return null;
@@ -39593,52 +40646,30 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     const ci = (meta && typeof meta.ci === 'number') ? meta.ci : (q.ci || 0);
     const ck = caseIdOf(tid, scode, ci);
     const qRef = q._ref || '';
-    const replaceIdx = (lastVisitLogIdx >= 0 && lastVisitLogRef === qRef && ST_LS.sessionLog[lastVisitLogIdx]) ? lastVisitLogIdx : -1;
-    let prevEntry = null;
-    if (replaceIdx >= 0) {
-      prevEntry = ST_LS.sessionLog[replaceIdx];
-      ST_LS.eloNow[ck] = prevEntry.eloBefore;
-      if (prevEntry.prevStreak) ST_LS.caseStreak[cid] = Object.assign({}, prevEntry.prevStreak);
-    }
-    const prevStreakSnap = ST_LS.caseStreak[cid] ? Object.assign({}, ST_LS.caseStreak[cid]) : { cleanOk: 0, failRun: 0, lastDiff: (q._lsvDiff || normDiff(q.lv || q.tag)) };
-    const ok = result === 'ok' || result === 'help';
+    // the same question graded again during one visit replaces its first entry
+    const idx = visitLogIdx[qRef];
+    const prevEntry = (idx != null && ST_LS.sessionLog[idx] && ST_LS.sessionLog[idx].qRef === qRef) ? ST_LS.sessionLog[idx] : null;
     const usedH = !!opts.usedHint || result === 'help';
     const usedS = !!opts.usedSol;
-    const cleanFT = result === 'ok' && !usedH && !usedS;
-    const eloStep = applyLocalEloStep(tid, scode, ci, q, ok, usedH, usedS);
     const entry = {
       ts: Date.now(),
       qRef,
       baseRef: q._baseRef || qRef,
-      cid, tid, scode,
+      cid, ck, tid, scode,
       code: (meta && meta.code) || q.ty || tid,
       caseName: (meta && meta.name) || scode,
       lbl: q._lsvLbl || 'Q',
       diff: q._lsvDiff || normDiff(q.lv || q.tag),
       result,
-      cleanFirstTry: cleanFT,
+      cleanFirstTry: result === 'ok' && !usedH && !usedS,
       usedHint: usedH,
       usedSol: usedS,
       errTag: result === 'bad' ? (opts.errTag || ST_LS.qErrTag[qRef] || '') : '',
       durSec: opts.durSec || (prevEntry ? prevEntry.durSec : Math.max(2, Math.min(1800, Math.round((Date.now() - lastQStartAt) / 1000)))),
-      eloBefore: eloStep.before,
-      eloAfter: eloStep.after,
-      eloDelta: eloStep.delta,
-      prevStreak: prevStreakSnap,
     };
-    if (replaceIdx >= 0) {
-      ST_LS.sessionLog[replaceIdx] = entry;
-    } else {
-      ST_LS.sessionLog.push(entry);
-      lastVisitLogIdx = ST_LS.sessionLog.length - 1;
-      lastVisitLogRef = qRef;
-    }
-    if (!ST_LS.caseStreak[cid]) ST_LS.caseStreak[cid] = { cleanOk: 0, failRun: 0, lastDiff: entry.diff };
-    const st = ST_LS.caseStreak[cid];
-    st.lastDiff = entry.diff;
-    if (cleanFT) { st.cleanOk++; st.failRun = 0; }
-    else if (result === 'bad') { st.failRun++; st.cleanOk = 0; }
-    else { st.cleanOk = 0; }
+    if (prevEntry) ST_LS.sessionLog[idx] = entry;
+    else { ST_LS.sessionLog.push(entry); visitLogIdx[qRef] = ST_LS.sessionLog.length - 1; }
+    replayCase(ck, cid);
     evaluateCopilot(cid);
     return entry;
   }
@@ -39912,12 +40943,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     const stuName = stuObj.full_name || stuId || 'em';
     const today = (window.SAT_TRACK && SAT_TRACK.todayISO) ? SAT_TRACK.todayISO() : new Date().toISOString().slice(0, 10);
     const elapsedMin = Math.max(1, Math.round((Date.now() - ST_LS.sessionStartAt) / 60000));
-    const log = latestSessionEntries();
-    const totalDone = log.length || Object.keys(ST_LS.qStatus).length;
-    const cleanOk = log.length ? log.filter((e) => e.cleanFirstTry).length : Object.values(ST_LS.qStatus).filter((v) => v === 'ok').length;
-    const helpCnt = log.length ? log.filter((e) => e.result === 'help').length : Object.values(ST_LS.qStatus).filter((v) => v === 'help').length;
-    const badCnt = log.length ? log.filter((e) => e.result === 'bad').length : Object.values(ST_LS.qStatus).filter((v) => v === 'bad').length;
-    const acc = totalDone ? Math.round((cleanOk * 100) / totalDone) : 0;
+    const { n: totalDone, self: cleanOk, help: helpCnt, bad: badCnt, acc } = tallySession();
 
     const lines = [];
     lines.push(`📚 Báo cáo buổi học Toán IB MYP 5 — em ${stuName} (${fmtDateDMY(today)} · ${elapsedMin} phút)`);
@@ -39932,7 +40958,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     lines.push('');
     lines.push('🌟 Kết quả trong buổi:');
     if (totalDone > 0) {
-      lines.push(`• Hoàn thành ${totalDone} câu: ${cleanOk} câu tự làm đúng (${acc}%), ${helpCnt} câu cần gợi ý, ${badCnt} câu cần ôn thêm.`);
+      lines.push(`• Hoàn thành ${totalDone} câu: ${cleanOk} câu tự làm đúng ngay (${acc}%), ${helpCnt} câu đúng khi có gợi ý hoặc sau khi sửa, ${badCnt} câu cần ôn thêm.`);
     } else {
       lines.push('• Thầy và em đã trao đổi lý thuyết và ví dụ trọng tâm của bài.');
     }
@@ -39978,12 +41004,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     const stuObj = (b && b.getStuObj(stuId)) || {};
     const stuName = stuObj.full_name || stuId;
     const elapsedMin = Math.max(1, Math.round((Date.now() - ST_LS.sessionStartAt) / 60000));
-    const log = latestSessionEntries();
-    const totalDone = log.length || Object.keys(ST_LS.qStatus).length;
-    const cleanOk = log.length ? log.filter((e) => e.cleanFirstTry).length : Object.values(ST_LS.qStatus).filter((v) => v === 'ok').length;
-    const helpCnt = log.length ? log.filter((e) => e.result === 'help').length : Object.values(ST_LS.qStatus).filter((v) => v === 'help').length;
-    const badCnt = log.length ? log.filter((e) => e.result === 'bad').length : Object.values(ST_LS.qStatus).filter((v) => v === 'bad').length;
-    const acc = totalDone ? Math.round((cleanOk * 100) / totalDone) : 0;
+    const { n: totalDone, self: cleanOk, help: helpCnt, bad: badCnt, acc } = tallySession();
     const netDelta = ST_LS.skills.reduce((sum, sk) => sum + getSkillEloInfo(sk.tid, sk.scode, sk.ci).delta, 0);
     const errCounts = {};
     (ST_LS.sessionLog || []).forEach((e) => { if (e.result === 'bad' && e.errTag) errCounts[e.errTag] = (errCounts[e.errTag] || 0) + 1; });
@@ -40021,7 +41042,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         </div>
         <div class="lsv-wrap-kpis">
           <div class="wk-box"><span class="wk-lbl">Thời lượng</span><span class="wk-val">${elapsedMin}p</span><span class="wk-sub">Quỹ ${ST_LS.sessionBudgetMin} phút</span></div>
-          <div class="wk-box"><span class="wk-lbl">Câu đã làm</span><span class="wk-val">${totalDone}</span><span class="wk-sub">${cleanOk} đúng · ${helpCnt} giúp · ${badCnt} sai</span></div>
+          <div class="wk-box"><span class="wk-lbl">Câu đã làm</span><span class="wk-val">${totalDone}</span><span class="wk-sub">${cleanOk} tự làm · ${helpCnt} có giúp/sửa lại · ${badCnt} sai</span></div>
           <div class="wk-box"><span class="wk-lbl">Tự làm lần 1</span><span class="wk-val" style="color:${acc >= 70 ? '#059669' : '#d97706'}">${totalDone ? acc + '%' : '—'}</span><span class="wk-sub">Không gợi ý / không đáp án</span></div>
           <div class="wk-box"><span class="wk-lbl">Biến động Elo</span><span class="wk-val" style="color:${netDelta >= 0 ? '#059669' : '#dc2626'}">${netDelta > 0 ? '+' : ''}${netDelta}</span><span class="wk-sub">Tổng qua ${ST_LS.skills.length} dạng học</span></div>
         </div>
@@ -40061,6 +41082,40 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       </div>
     </div>`;
   }
+  function savedReports(stuId) {
+    try {
+      const raw = JSON.parse(localStorage.getItem('myp5_lsv4_reports_v1') || '[]');
+      return (Array.isArray(raw) ? raw : []).filter((r) => r && r.stuId === stuId);
+    } catch (_) { return []; }
+  }
+  function buildReportsHtml() {
+    if (!ST_LS.repOpen) return '';
+    const b = ensureBridge();
+    const stuId = (b && b.getActiveStuId()) || ST_LS.stuId || 'hs-01';
+    const stuName = ((b && b.getStuObj(stuId)) || {}).full_name || stuId;
+    const list = savedReports(stuId);
+    const cur = list.find((r) => r.id === ST_LS.repSel) || list[0] || null;
+    const when = (r) => { const d = new Date(r.ts); return d.toLocaleDateString('vi-VN') + ' · ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); };
+    return `<div class="lsv-wrap-bg" id="lsvRepModal">
+      <div class="lsv-wrap-card">
+        <div class="lsv-wrap-hd">
+          <div><h3>🗂 Báo cáo buổi trước · ${escH(stuName)}</h3><small>Lưu trên máy này, tối đa 60 buổi gần nhất</small></div>
+          <button type="button" class="abtn icon" data-lsv-rep-close="1" title="Đóng">✕</button>
+        </div>
+        ${list.length ? `<div class="lsv-wrap-body">
+          <div style="display:flex;flex-direction:column;gap:8px;min-width:0">${list.map((r) => `<button type="button" class="lsv-rep-row${cur && r.id === cur.id ? ' on' : ''}" data-lsv-rep="${escH(r.id)}">
+            <b>${escH(when(r))}</b>
+            <span>${r.elapsedMin} phút · ${r.totalDone} câu: ${r.cleanOk} tự làm, ${r.helpCnt} có giúp/sửa lại, ${r.badCnt} sai${r.hwSent ? ` · đã giao ${r.hwCount} câu BTVN` : ''}</span>
+          </button>`).join('')}</div>
+          <div class="wrap-sec" style="min-width:0">
+            <div class="wrap-sec-ttl"><span>💬 Tin nhắn đã soạn</span></div>
+            <textarea class="wrap-zalo-ta" id="lsvRepTa" readonly>${escH((cur && cur.zaloText) || '')}</textarea>
+            <button type="button" class="abtn ok" style="justify-content:center;height:36px" data-lsv-rep-copy="1">📋 Copy tin nhắn Zalo</button>
+          </div>
+        </div>` : '<div style="padding:28px 20px;font-size:13.5px;color:#475569">Chưa có báo cáo nào. Bấm “Kết buổi” rồi “Kết thúc buổi &amp; Lưu báo cáo” để lưu buổi đầu tiên.</div>'}
+      </div>
+    </div>`;
+  }
   function buildCopilotHtml() {
     const cp = ST_LS.copilot;
     if (!cp) return '';
@@ -40097,16 +41152,98 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     return ST_LS.liveQ ? ('q:' + ST_LS.liveQ._ref) : ('learn:' + ((curCaseMeta() && (curCaseMeta().tid + ':' + curCaseMeta().scode)) || 'empty'));
   }
 
+  /* ---- Keep the running lesson: reload, closed tab, or a switch to another student and back ---- */
+  const SNAP_KEY = 'myp5_lsv4_session_v1:';
+  const SNAP_IDLE_MS = 90 * 60000;
+  const jumpParam = () => { try { return new URLSearchParams(location.search).get('jump') || ''; } catch (_) { return ''; } };
+  let snapTimer = null;
+  let ignoreFocusUntil = 0;
+  function saveSnap() {
+    if (snapTimer) { clearTimeout(snapTimer); snapTimer = null; }
+    if (!ST_LS.stuId || !ST_LS.skills.length) return;
+    const pack = (q) => (q._isTwin ? { t: q } : { r: q._ref, l: q._lsvLbl, d: q._lsvDiff, g: q._isSgk ? 1 : 0 });
+    try {
+      localStorage.setItem(SNAP_KEY + ST_LS.stuId, JSON.stringify({
+        v: 1, at: Date.now(), day: new Date().toDateString(), jump: jumpParam(), elapsed: Date.now() - ST_LS.sessionStartAt,
+        budget: ST_LS.sessionBudgetMin, tab: ST_LS.stageTab, live: ST_LS.liveQ ? ST_LS.liveQ._ref : '',
+        skills: ST_LS.skills.map((sk) => ({ id: sk.id, q: (sk.questions || []).map(pack) })),
+        log: ST_LS.sessionLog, eb: ST_LS.eloBaseline, en: ST_LS.eloNow, streak: ST_LS.caseStreak,
+        qs: ST_LS.qStatus, tags: ST_LS.qErrTag, dis: Array.from(ST_LS.dismissedCopilotIds), disp: twinDisplayCounter,
+        hwSent: ST_LS.wrapHwSent, hwRefs: ST_LS.wrapHwRefs, hwMeta: ST_LS.wrapHwMeta, hwTitle: ST_LS.wrapHwTitle, hwDue: ST_LS.wrapHwDue,
+      }));
+    } catch (_) {}
+  }
+  function saveSnapSoon() { if (!snapTimer) snapTimer = setTimeout(saveSnap, 500); }
+  function dropSnap(stuId) {
+    if (snapTimer) { clearTimeout(snapTimer); snapTimer = null; }
+    try { localStorage.removeItem(SNAP_KEY + stuId); } catch (_) {}
+  }
+  function restoreSnap(stuId, b) {
+    let sn = null;
+    try { sn = JSON.parse(localStorage.getItem(SNAP_KEY + stuId) || 'null'); } catch (_) {}
+    if (!sn || sn.v !== 1 || !(sn.log || []).length || Date.now() - sn.at > SNAP_IDLE_MS || sn.day !== new Date().toDateString()) return null;
+    const skills = [];
+    (sn.skills || []).forEach((k) => {
+      const meta = IDX.casesById[k.id];
+      if (!meta) return;
+      const qs = (k.q || []).map((p) => {
+        if (p.t) return p.t;
+        const base = (meta.poolQs || []).find((x) => x._ref === p.r) || IDX.sgkList.find((x) => x._ref === p.r) || b.findQByRef(p.r, meta.tid);
+        return base ? Object.assign({}, base, { _lsvLbl: p.l || base._lsvLbl, _lsvDiff: p.d || base._lsvDiff }) : null;
+      }).filter(Boolean);
+      if (qs.length) skills.push(cloneSkillFromMeta(meta, qs));
+    });
+    if (!skills.length) return null;
+    ST_LS.skills = skills;
+    ST_LS.sessionStartAt = Date.now() - (sn.elapsed || 0);
+    ST_LS.sessionBudgetMin = sn.budget || ST_LS.sessionBudgetMin;
+    ST_LS.sessionLog = sn.log;
+    Object.assign(ST_LS.eloBaseline, sn.eb || {});
+    Object.assign(ST_LS.eloNow, sn.en || {});
+    ST_LS.caseStreak = sn.streak || {};
+    Object.assign(ST_LS.qStatus, sn.qs || {});
+    ST_LS.qErrTag = sn.tags || {};
+    ST_LS.dismissedCopilotIds = new Set(sn.dis || []);
+    twinDisplayCounter = Math.max(twinDisplayCounter, sn.disp || 0);
+    ST_LS.wrapHwSent = !!sn.hwSent; ST_LS.wrapHwRefs = sn.hwRefs || []; ST_LS.wrapHwMeta = sn.hwMeta || {};
+    ST_LS.wrapHwTitle = sn.hwTitle || ''; ST_LS.wrapHwDue = sn.hwDue || '';
+    return sn;
+  }
+
   function initSessionFromStudio(forceFocusInfo) {
     ensureIndexes();
     const b = ensureBridge();
     if (!b || !IDX.chIds.length) return;
     const stuId = b.getActiveStuId() || 'hs-01';
     const sameStu = ST_LS.stuId === stuId;
+    if (!sameStu && ST_LS.stuId) saveSnap(); // keep the lesson of the student we leave
     ST_LS.stuId = stuId;
     const st = b.getST() || {};
     const f = forceFocusInfo || st.focus || {};
-    if (!sameStu || !ST_LS.skills.length) hydrateHistory(stuId);
+    if (!sameStu || !ST_LS.skills.length) {
+      const cameFromSwitch = !sameStu && lastQueueStuId !== '';
+      hydrateHistory(stuId);
+      const sn = restoreSnap(stuId, b);
+      if (sn) {
+        lastQueueStuId = stuId;
+        const onStop = !!document.querySelector('#view .stage-card');
+        const keepSpot = cameFromSwitch || !onStop || (jumpParam() && jumpParam() === sn.jump);
+        let q = keepSpot ? allSessionQs().find((x) => x._ref === sn.live) : null;
+        if (!q && f.topic && f.skill) { // a new stop was opened: go there, inside the same lesson
+          const sk = ensureCaseInQueue(caseIdOf(f.topic, f.skill, f.caseIdx || 0), true);
+          if (sk) q = sk.questions.find((x) => x._ref === f.qRef) || sk.questions[0];
+        }
+        ST_LS.liveQ = q || allSessionQs()[0] || null;
+        ST_LS.stageTab = keepSpot ? (sn.tab === 'learn' ? 'learn' : 'practise') : ((f.mode === 'learn' || f.mode === 'example') ? 'learn' : 'practise');
+        ignoreFocusUntil = Date.now() + 1500; // the page underneath reports its own question right after this
+        ST_LS.allowHsDraw = st.allowStuDraw !== false;
+        resetPush();
+        lastSentStateSig = '';
+        const nDone = tallySession().n;
+        setTimeout(() => showToast(`↩ Đã khôi phục buổi đang dạy (${Math.max(1, Math.round((sn.elapsed || 0) / 60000))} phút · ${nDone} câu)`), 300);
+        return;
+      }
+    }
     if (sameStu && ST_LS.skills.length && !forceFocusInfo) {
       if (f.qRef) {
         const existingQ = allSessionQs().find((q) => q._ref === f.qRef);
@@ -40229,8 +41366,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     ST_LS.showDiag = false;
     ST_LS.stuHelpRef = '';
     lastQStartAt = Date.now();
-    lastVisitLogIdx = -1;
-    lastVisitLogRef = '';
+    visitLogIdx = {};
   }
 
   function clearLiveStageFlags() {
@@ -40254,6 +41390,30 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     if (sync && sync.pushLive) sync.pushLive(stuId, cleared);
   }
 
+  // the name the teacher says in class ("câu E2"), so both screens show the same one
+  function liveLabelOf(q) {
+    if (!q || q._isSgk || !q._lsvLbl || q._lsvLbl === 'SGK') return '';
+    const m = IDX.casesById[caseIdOf(q._topic, q.ty, q.ci || 0)];
+    return (m && m.code ? m.code + ' · ' : '') + 'Câu ' + q._lsvLbl;
+  }
+
+  // the teacher must see at once that the students' machines are cut off
+  function netLost() {
+    const sy = bridge && bridge.getSync ? bridge.getSync() : null;
+    const md = sy && sy.getTransportMode ? sy.getTransportMode() : '';
+    if (md === 'online_room') netWasUp = true;
+    return md === 'connecting_room';
+  }
+  let netWasUp = false;
+  const lostTxt = () => (netWasUp ? '⟳ Mất mạng · đang nối lại…' : '⟳ Đang kết nối phòng học…');
+  window.__MYP5_LSV_NET = function () {
+    const btn = rootEl && rootEl.querySelector('.lsv-room-btn');
+    if (!btn) return;
+    const lost = netLost();
+    btn.classList.toggle('is-lost', lost);
+    btn.textContent = lost ? lostTxt() : '🔗 ' + (btn.dataset.room || 'Link HS');
+  };
+
   function syncFocusToStudent(force) {
     const b = ensureBridge();
     if (!b || !ST_LS.open) return;
@@ -40266,7 +41426,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     const liveMode = ST_LS.stageTab === 'learn' ? 'learn' : 'question';
     const st = b.getST();
     st.focus = { mode: liveMode, topic: tid, skill: scode, caseIdx: ci, qRef: q ? q._ref : '' };
-    st.activeTwin = (q && q._isTwin) ? { baseRef: q._baseRef || q._ref, q, seqNo: q._twinSeq || 1 } : null;
+    st.activeTwin = (q && (q._isTwin || q._isSgk)) ? { baseRef: q._baseRef || q._ref, q, seqNo: q._twinSeq || 1 } : null;
     st.allowStuDraw = ST_LS.allowHsDraw !== false;
     st.showDiag = !!ST_LS.showDiag;
     st.showHint = ST_LS.pushedHints.length > 0;
@@ -40280,6 +41440,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     const lsvState = {
       lsv4: true,
       lsvQRef: q ? q._ref : '',
+      lsvLbl: liveLabelOf(q),
       pushedHints: ST_LS.pushedHints.slice(),
       pushedHintTexts: ST_LS.pushedHints.map((idx) => qHints[idx]).filter(Boolean),
       pushedStepCount: ST_LS.pushedStepCount,
@@ -40322,6 +41483,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     const cfg = {
       lsv4: true,
       lsvQRef: q ? q._ref : '',
+      lsvLbl: liveLabelOf(q),
       pushedHints: ST_LS.pushedHints.slice(),
       pushedHintTexts: ST_LS.pushedHints.map((idx) => qHints[idx]).filter(Boolean),
       pushedStepCount: ST_LS.pushedStepCount,
@@ -41069,8 +42231,8 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         const rawFig = SATTEST.figHtmlOf(q.fig, false);
         figHtml = `<div class="sb-fig">${rawFig}</div>`;
       }
-      if (q.iwidget && q.iwidget.kind === 'multi_chip' && Array.isArray(q.iwidget.options)) {
-        figHtml += `<div class="sb-iw-wrap" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${q.iwidget.options.map((op) => `<span style="border:1px solid #cbd5e1;background:#f8fafc;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700">${_M(typeof op === 'string' ? op : (op.label || op.id || ''))}</span>`).join('')}</div>`;
+      if (q.iwidget && q.iwidget.kind === 'multi_chip' && window.__MYP5_IW && window.__MYP5_IW.renderChipsStatic) {
+        figHtml += `<div class="sb-iw-wrap">${window.__MYP5_IW.renderChipsStatic(q)}</div>`;
       }
       qBoxHtml = `<div class="sb-qbox">${ctxHtml}<p class="sb-stem">${_M(cleanStemRaw(q))}</p>${eqsHtml}${tblHtml}${figHtml}</div>`;
     }
@@ -41156,6 +42318,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     ensureIndexes();
     const b = ensureBridge();
     if (!b) return;
+    saveSnapSoon();
     if (activeSimCtrl && activeSimCtrl.destroy) { try { activeSimCtrl.destroy(); } catch (_) {} activeSimCtrl = null; }
 
     const stuId = b.getActiveStuId() || 'hs-01';
@@ -41181,20 +42344,27 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     else if (curQ && ST_LS.stuTyping && ST_LS.stuTyping.qRef === curQ._ref && ST_LS.stuTyping.text) stuPillHtml = `<span class="stu-live-pill typing">⌨️ ${escH(ST_LS.stuTyping.text)}</span>`;
     else if (curQ && ST_LS.stuLastSub && ST_LS.stuLastSub.qRef === curQ._ref) {
       const s = ST_LS.stuLastSub;
-      stuPillHtml = `<span class="stu-live-pill ${s.st === 'red' ? 'bad' : 'ok'}">${s.st === 'red' ? '✕ Sai: ' : '✓ Nộp: '}${escH(s.answer)}</span>`;
+      stuPillHtml = s.st === 'pending'
+        ? `<span class="stu-live-pill typing">📨 Chờ Thầy chấm: ${escH(s.answer)}</span>`
+        : `<span class="stu-live-pill ${s.st === 'red' ? 'bad' : 'ok'}">${s.st === 'red' ? '✕ Sai: ' : '✓ Đúng: '}${escH(s.answer)}</span>`;
     }
 
     const qSol = (curQ && Array.isArray(curQ.sol)) ? curQ.sol.filter(Boolean) : [];
     const qHints = hintsOfQ(curQ);
+    const curWatchTxt = (() => {
+      const m = curCaseMeta();
+      const l = m && m.learn;
+      return (curQ && curQ.watch) || (l && l.watch) || '';
+    })();
     const ansPopHtml = (ST_LS.ansOpen && curQ) ? `<div class="ans-popover">
       <div class="ans-pop-hd">
         <div class="ans-pop-ttl">
-          <span>🔒 Đáp án · ${escH(curQ._lsvLbl || '')}</span>
-          <span style="color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;padding:1px 8px;border-radius:999px">${_M(prettyKeyOf(curQ))}</span>
+          <span>🔒 Lời giải chi tiết từng bước · ${escH(curQ._lsvLbl || '')}</span>
+          <span style="color:#065f46;background:#ffffff;border:1px solid #a7f3d0;padding:2px 9px;border-radius:999px">${_M(prettyKeyOf(curQ))}</span>
         </div>
         <div style="display:inline-flex;gap:5px">
-          <button type="button" class="abtn pri" style="height:26px;font-size:10.5px" data-lsv-act="push-sol">${ST_LS.pushedSol ? 'Ẩn LG' : '👁 Chiếu hết'}</button>
-          <button type="button" class="abtn icon" style="height:26px;width:26px" data-lsv-act="toggle-ans">✕</button>
+          <button type="button" class="abtn pri" style="height:28px;font-size:11px" data-lsv-act="push-sol">${ST_LS.pushedSol ? 'Ẩn LG' : '👁 Chiếu hết'}</button>
+          <button type="button" class="abtn icon" style="height:28px;width:28px" data-lsv-act="toggle-ans">✕</button>
         </div>
       </div>
       <div class="ans-pop-body">
@@ -41203,10 +42373,12 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           return `<div class="sol-line ${shown ? 'is-shown' : ''}">
             <span class="sol-num">${i + 1}</span>
             <span class="mark-tag">${i === qSol.length - 1 ? 'A1' : 'M1'}</span>
-            <div style="flex:1;min-width:0;font-size:13.5px;line-height:1.45">${_M(line)}</div>
+            <div style="flex:1;min-width:0;font-size:14.5px;line-height:1.58">${_M(line)}</div>
             <button type="button" class="sol-rev-btn ${shown ? 'on' : ''}" data-lsv-rev="${i + 1}">${shown ? '✓' : '👁'}</button>
           </div>`;
-        }).join('') : '<div style="font-size:12.5px;color:#64748b">Xem đáp án cuối phía trên.</div>'}
+        }).join('') : '<div style="font-size:13px;color:#64748b">Xem đáp án cuối bên dưới.</div>'}
+        <div class="ans-pop-final">Đáp án cuối cùng: ${_M(prettyKeyOf(curQ))}</div>
+        ${curWatchTxt ? `<div class="ans-pop-watch"><b>⚠ Lưu ý hay nhầm:</b> ${_M(curWatchTxt)}</div>` : ''}
       </div>
     </div>` : '';
 
@@ -41225,6 +42397,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       <button type="button" class="more-item" data-lsv-act="toggle-hs-draw">✏️ HS vẽ bảng: ${ST_LS.allowHsDraw ? 'Bật' : 'Tắt'}</button>
       <button type="button" class="more-item" data-lsv-act="spawn-twin">↻ Sinh câu tương tự đổi số</button>
       <button type="button" class="more-item" data-lsv-act="cmd">🔍 Tìm nhanh 25 chương (Ctrl+K)</button>
+      <button type="button" class="more-item" data-lsv-act="open-reports">🗂 Báo cáo buổi trước (${savedReports(stuId).length})</button>
       <button type="button" class="more-item" data-lsv-act="back-plan">← Về Kế hoạch buổi</button>
       <button type="button" class="more-item" data-lsv-act="use-legacy">↺ Dùng giao diện dạy cũ</button>
       <button type="button" class="more-item danger" data-lsv-act="clear-ink">🗑 Xóa nét bảng câu này</button>
@@ -41248,10 +42421,32 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         <div class="lsv-brand"><span class="lsv-dot ${isOnline ? '' : 'off'}"></span><span>Live Stage</span></div>
         <span class="lsv-chip meta">25 chương · 2.526 câu Drill</span>
         <span class="lsv-stu-wrap">👤 <select id="lsvStuSel" class="lsv-stu-sel">${stuSelHtml}</select></span>
-        <button type="button" class="lsv-room-btn" data-lsv-act="copy-room">🔗 ${escH(roomCode || 'Link HS')}</button>
+        <button type="button" class="lsv-room-btn${netLost() ? ' is-lost' : ''}" data-lsv-act="copy-room" data-room="${escH(roomCode || 'Link HS')}">${netLost() ? lostTxt() : '🔗 ' + escH(roomCode || 'Link HS')}</button>
         <div class="lsv-sp"></div>
         <button type="button" id="lsvPaceBtn" class="lsv-pace-btn ${pcNow.status}" data-lsv-act="cycle-budget" title="Quỹ giờ buổi: ${pcNow.budgetMin}p (bấm để đổi 45→60→90p) · Còn ${pcNow.remQs} câu (~${pcNow.estNeedMin}p, TB ${pcNow.estPerQ}p/câu)">⏱ ${pcNow.elapsedMin}/${pcNow.budgetMin}p<span class="pace-sub"> · ${pcNow.status === 'over' ? ('thiếu ~' + pcNow.overMin + 'p') : (pcNow.remQs + ' câu')}</span></button>
-        <button type="button" class="lsv-tbtn ${splitOn ? 'on' : ''}" data-lsv-act="toggle-split" title="Bật/tắt khung Màn Học sinh xem thử bên cạnh">◫ Màn HS</button>
+        ${(() => {
+          const sub = ST_LS.stuLastSub;
+          const typ = ST_LS.stuTyping;
+          const sy = b && b.getSync ? b.getSync() : null;
+          const isOnlineNow = !!(sy && sy.getTransportMode && (sy.getTransportMode() === 'online_room' || sy.getTransportMode() === 'online_ws'));
+          let pCls = '';
+          let pTxt = '📊 Hoạt động HS';
+          if (typ && typ.text && curQ && typ.qRef === curQ._ref) {
+            pCls = 'is-typing';
+            pTxt = 'HS đang gõ: "' + String(typ.text).slice(0, 14) + '"';
+          } else if (ST_LS.stuHelpRef && curQ && ST_LS.stuHelpRef === curQ._ref) {
+            pCls = 'is-help';
+            pTxt = '✋ HS đang xin gợi ý';
+          } else if (sub && curQ && sub.qRef === curQ._ref) {
+            if (sub.st === 'ok' || sub.st === 'ylw') { pCls = 'is-online'; pTxt = '✓ HS vừa làm đúng'; }
+            else if (sub.st === 'red') { pCls = 'is-bad'; pTxt = '✗ HS làm chưa đúng'; }
+            else { pCls = 'is-help'; pTxt = '📨 Chờ Thầy chấm'; }
+          } else if (isOnlineNow) {
+            pCls = 'is-online';
+            pTxt = '📊 Live · Hoạt động HS';
+          }
+          return `<button type="button" class="lsv-stu-pill ${pCls}" data-lsv-act="open-activity" title="Xem Nhật ký Hoạt động chi tiết của học sinh"><span class="lsv-stu-dot"></span>${escH(pTxt)}</button>`;
+        })()}
         <button type="button" class="lsv-tbtn back" data-lsv-act="back-plan">← Kế hoạch buổi</button>
         <button type="button" class="lsv-tbtn hw" data-lsv-act="open-hw">🎒 BTVN <span class="cnt">${hwCnt}</span></button>
         <button type="button" class="lsv-tbtn wrap" data-lsv-act="open-wrap" title="Tổng kết buổi học, tự gom BTVN & tin Zalo PH">🏁 Kết buổi</button>
@@ -41337,7 +42532,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         </section>
       </div>
       ${morePopHtml}
-      ${buildWrapUpHtml()}`;
+      ${buildWrapUpHtml()}${buildReportsHtml()}`;
 
     const nextLeft = rootEl.querySelector('.left-list');
     if (nextLeft) nextLeft.scrollTop = ST_LS.leftScroll;
@@ -41699,15 +42894,30 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     const b = ensureBridge();
     const q = ST_LS.liveQ;
     if (!q || !b) return;
+    if (ST_LS.stageTab === 'learn') { showToast('Đang ở Lý thuyết & Ví dụ — sang Luyện tập rồi mới chấm.'); return; }
     const stuId = b.getActiveStuId() || 'hs-01';
     ST_LS.qStatus[q._ref] = g;
     const stCode = g === 'ok' ? 'ok' : (g === 'help' ? 'ylw' : 'red');
-    const isOverride = !!(ST_LS.stuLastSub && ST_LS.stuLastSub.qRef === q._ref);
+    const isOverride = !!(ST_LS.stuLastSub && ST_LS.stuLastSub.qRef === q._ref && ST_LS.stuLastSub.st !== 'pending');
     const dur = Math.max(2, Math.min(1800, Math.round((Date.now() - lastQStartAt) / 1000)));
     const usedH = g === 'help' || ST_LS.pushedHints.length > 0 || ST_LS.pushedStepCount > 0;
     const usedS = !!ST_LS.pushedSol;
     b.recordStudioAttempt(stuId, q, stCode, { source: isOverride ? 'teacher_override' : 'live_stage', usedHint: usedH, usedAnswer: usedS, duration_sec: dur, ans: g === 'ok' ? 'GV✓' : (g === 'help' ? 'GV🤝' : 'GV✕') });
     recordSessionEvent(q, g, { usedHint: usedH, usedSol: usedS, durSec: dur });
+    try {
+      const sy = b.getSync ? b.getSync() : null;
+      if (sy && typeof sy.logActivity === 'function') {
+        const meta = curCaseMeta();
+        sy.logActivity({
+          stuId, kind: 'class_answer', section: q._topic || '',
+          topic: (meta && meta.code) || q.ty || q._topic || '',
+          qRef: q._ref, qLabel: q._lsvLbl || q._ref,
+          status: g === 'ok' ? (usedH ? 'fixed' : 'ok') : (g === 'help' ? 'fixed' : 'wrong'),
+          detail: g === 'ok' ? 'Thầy chấm: Tự làm đúng' : (g === 'help' ? 'Thầy chấm: Đúng có trợ giúp' : 'Thầy chấm: Chưa đúng'),
+          sec: dur,
+        });
+      }
+    } catch (_) {}
     if (g === 'bad') {
       ST_LS.remedForRef = q._ref;
       if (ST_LS.qErrTag[q._ref]) b.recordErrorRadar(stuId, q, ST_LS.qErrTag[q._ref], false, 'GV✕');
@@ -42119,12 +43329,13 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         showToast('Không thể giao BTVN: ' + (err && err.message || err));
       }
     });
-    rootEl.querySelectorAll('[data-lsv-wrap-copy]').forEach((el) => el.onclick = () => {
-      const txt = ST_LS.wrapZaloText || '';
+    rootEl.querySelectorAll('[data-lsv-rep-close]').forEach((el) => el.onclick = () => { ST_LS.repOpen = false; render(); });
+    rootEl.querySelectorAll('[data-lsv-rep]').forEach((el) => el.onclick = () => { ST_LS.repSel = el.dataset.lsvRep; render(); });
+    const copyZalo = (txt, taId) => {
       const done = () => showToast('📋 Đã copy tin nhắn Zalo gửi Phụ huynh!');
       const fail = () => showToast('Không tự copy được — hãy chọn và nhấn Ctrl+C.');
       const fallback = () => {
-        const ta = document.getElementById('lsvWrapZaloTa');
+        const ta = document.getElementById(taId);
         if (!ta) { fail(); return; }
         ta.select();
         let ok = false;
@@ -42136,11 +43347,13 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       } else {
         fallback();
       }
-    });
+    };
+    rootEl.querySelectorAll('[data-lsv-wrap-copy]').forEach((el) => el.onclick = () => copyZalo(ST_LS.wrapZaloText || '', 'lsvWrapZaloTa'));
+    rootEl.querySelectorAll('[data-lsv-rep-copy]').forEach((el) => el.onclick = () => copyZalo((document.getElementById('lsvRepTa') || {}).value || '', 'lsvRepTa'));
     rootEl.querySelectorAll('[data-lsv-wrap-finish]').forEach((el) => el.onclick = () => {
       const meta = curCaseMeta();
       const stuId = (b && b.getActiveStuId()) || ST_LS.stuId || 'hs-01';
-      const uniq = latestSessionEntries();
+      const tl = tallySession();
       try {
         const raw = JSON.parse(localStorage.getItem('myp5_lsv4_reports_v1') || '[]');
         const list = Array.isArray(raw) ? raw : [];
@@ -42149,10 +43362,10 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           stuId,
           ts: new Date().toISOString(),
           elapsedMin: Math.max(1, Math.round((Date.now() - ST_LS.sessionStartAt) / 60000)),
-          totalDone: uniq.length,
-          cleanOk: uniq.filter((e) => e.cleanFirstTry).length,
-          helpCnt: uniq.filter((e) => e.result === 'help').length,
-          badCnt: uniq.filter((e) => e.result === 'bad').length,
+          totalDone: tl.n,
+          cleanOk: tl.self,
+          helpCnt: tl.help,
+          badCnt: tl.bad,
           netDelta: ST_LS.skills.reduce((sum, sk) => sum + getSkillEloInfo(sk.tid, sk.scode, sk.ci).delta, 0),
           hwSent: !!ST_LS.wrapHwSent,
           hwCount: ST_LS.wrapHwRefs.length,
@@ -42166,6 +43379,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       ST_LS.wrapOpen = false;
       ST_LS.skills = [];
       ST_LS.liveQ = null;
+      dropSnap(stuId);
       hydrateHistory(stuId);
       showToast('✓ Đã lưu báo cáo buổi học!');
       exitToPlan();
@@ -42199,6 +43413,11 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         syncFocusToStudent(true);
         window.open(b.buildStudentUrl(stuId, false, true), 'myp5_student_drill_' + stuId, 'width=1060,height=840');
         render();
+      } else if (a === 'open-activity') {
+        ST_LS.moreOpen = false;
+        if (window.MYP5_ACTIVITY_UI && typeof MYP5_ACTIVITY_UI.open === 'function') {
+          MYP5_ACTIVITY_UI.open(ST_LS.stuId || (b && b.getActiveStuId && b.getActiveStuId()) || 'hs-01');
+        }
       } else if (a === 'toggle-split') {
         ST_LS.moreOpen = false;
         const on = !document.body.classList.contains('lsv-split-open');
@@ -42287,6 +43506,9 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
         render();
       } else if (a === 'open-wrap') {
         openWrapUpModal();
+      } else if (a === 'open-reports') {
+        ST_LS.moreOpen = false; ST_LS.repOpen = true; ST_LS.repSel = '';
+        render();
       } else if (a === 'trim-pace') {
         trimPlanToFitBudget();
       }
@@ -42299,15 +43521,25 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     const ik = curInkKey();
     if (msg.type === 'stu_typing') {
       ST_LS.stuTyping = { qRef: msg.qRef, text: msg.text || '' };
-      if (ST_LS.stageTab === 'practise') {
-        const pill = rootEl && rootEl.querySelector('.practise-qstrip-bar .stu-live-pill, .shared-head .stu-live-pill');
-        if (pill && ST_LS.liveQ && msg.qRef === ST_LS.liveQ._ref) { pill.className = 'stu-live-pill typing'; pill.textContent = '⌨️ ' + (msg.text || ''); }
+      if (ST_LS.stageTab === 'practise' && rootEl && ST_LS.liveQ && msg.qRef === ST_LS.liveQ._ref) {
+        let pill = rootEl.querySelector('.practise-qstrip-bar .stu-live-pill, .shared-head .stu-live-pill');
+        const strip = rootEl.querySelector('.practise-qstrip-left');
+        if (!pill && msg.text && strip) { pill = document.createElement('span'); strip.appendChild(pill); }
+        if (pill && msg.text) { pill.className = 'stu-live-pill typing'; pill.textContent = '⌨️ ' + msg.text; }
+        else if (pill && pill.classList.contains('typing')) pill.remove();
       }
     } else if (msg.type === 'stu_help') {
       ST_LS.stuHelpRef = msg.qRef || '';
       showToast('✋ Học sinh vừa bấm xin gợi ý!');
       render();
     } else if (msg.type === 'stu_submit') {
+      if (msg.st === 'pending' || msg.selfCheck) { // the app cannot mark this answer: wait for the teacher (1 / 2 / 3)
+        ST_LS.stuLastSub = { qRef: msg.qRef, answer: msg.answer || '', st: 'pending', at: Date.now() };
+        ST_LS.stuTyping = null;
+        ST_LS.stuHelpRef = '';
+        render();
+        return;
+      }
       const stMap = (msg.st === 'ok' || msg.st === 'grn') ? 'ok' : (msg.st === 'ylw' ? 'help' : 'bad');
       ST_LS.qStatus[msg.qRef] = stMap;
       ST_LS.stuLastSub = { qRef: msg.qRef, answer: msg.answer || '', st: msg.st, at: Date.now() };
@@ -42315,7 +43547,10 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       ST_LS.stuHelpRef = '';
       if (stMap === 'bad') ST_LS.remedForRef = msg.qRef;
       const qSub = allSessionQs().find((x) => x._ref === msg.qRef) || ((window.SATTEST && SATTEST.Q_BY_REF) && SATTEST.Q_BY_REF[msg.qRef]) || null;
-      if (qSub) recordSessionEvent(qSub, stMap, { usedHint: ST_LS.pushedHints.length > 0 || ST_LS.pushedStepCount > 0, usedSol: !!ST_LS.pushedSol });
+      if (qSub) {
+        const onStage = !!(ST_LS.liveQ && ST_LS.liveQ._ref === msg.qRef);
+        recordSessionEvent(qSub, stMap, { usedHint: !!msg.usedHint || (onStage && (ST_LS.pushedHints.length > 0 || ST_LS.pushedStepCount > 0)), usedSol: !!msg.usedAnswer || (onStage && !!ST_LS.pushedSol) });
+      }
       render();
     } else if (msg.type === 'stroke_start' && msg.stroke) {
       ST_LS.remoteStrokes.set(msg.stroke.id, { itemKey: msg.itemKey, stroke: Object.assign({}, msg.stroke, { pts: (msg.stroke.pts || []).slice() }) });
@@ -42351,6 +43586,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 
   window.__LSV4_ON_FOCUS = function (info) {
     if (disabledByUser || !info || !ST_LS.open) return;
+    if (Date.now() < ignoreFocusUntil) return;
     ensureIndexes();
     const cid = caseIdOf(info.topic, info.skill, info.caseIdx || 0);
     if (!IDX.casesById[cid]) return;
@@ -42393,10 +43629,15 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
     btn.title = 'Mở Sân khấu giảng dạy Live Stage 1:1';
     btn.onclick = () => {
       disabledByUser = false;
-      openLiveStage();
+      // From the plan page the stage has no lesson under it and closed again at once: start the lesson the normal way.
+      const teach = document.getElementById('pro-enter-teach');
+      if (document.body.dataset.view === 'book' && teach) teach.click();
+      else openLiveStage();
     };
+    // The last header item is a link to the textbook edition: a button inside it would open that page too.
     const rBox = hdrIn.querySelector('.rt') || hdrIn.lastElementChild;
-    if (rBox) rBox.insertBefore(btn, rBox.firstChild);
+    if (rBox && rBox.tagName === 'A') hdrIn.insertBefore(btn, rBox);
+    else if (rBox) rBox.insertBefore(btn, rBox.firstChild);
     else hdrIn.appendChild(btn);
   }
 
@@ -42434,12 +43675,17 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
       if (ST_LS.stageTab === 'graph') drawGraph();
     }, { passive: true });
     window.addEventListener('keydown', (e) => {
-      if (!ST_LS.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!ST_LS.open || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape' && ST_LS.repOpen) { e.preventDefault(); ST_LS.repOpen = false; render(); return; }
       if (e.key === 'Escape' && ST_LS.wrapOpen) { e.preventDefault(); ST_LS.wrapOpen = false; render(); return; }
       if (e.key === 'Escape' && ST_LS.fullFocus) { e.preventDefault(); ST_LS.fullFocus = false; render(); return; }
       const tag = (e.target && e.target.tagName) || '';
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
-      if (document.querySelector('.lsv-wrap-bg, .tv-modal-backdrop, .st-cmd-bg:not([hidden]), .scan-modal')) return;
+      if (document.querySelector('.tv-modal-backdrop, .st-cmd-bg:not([hidden]), .scan-modal, .gr-modal')) return;
+      // The textbook page under the Live Stage has its own shortcuts (← → 1 2 3 B C F H V S Enter).
+      // Without this, one press moved the lesson two or three questions.
+      if (e.key.length === 1 || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button, a')))) e.stopImmediatePropagation();
+      if (e.repeat || ST_LS.wrapOpen || ST_LS.repOpen) return;
       if (e.key === '1') { e.preventDefault(); gradeCurrent('ok'); }
       else if (e.key === '2') { e.preventDefault(); gradeCurrent('help'); }
       else if (e.key === '3') { e.preventDefault(); gradeCurrent('bad'); }
@@ -42458,7 +43704,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
           render();
         }
       }
-    });
+    }, true);
     document.addEventListener('click', (e) => {
       if (!ST_LS.open) return;
       if (e.target && e.target.closest && e.target.closest('.tv-modal-backdrop, .hw-modal-btn, [data-hw-save]')) {
@@ -42469,6 +43715,7 @@ body.lsv-split-open #lsV4Root .more-pop { right: calc(var(--st-split-w, 460px) +
 
   function boot() {
     bindGlobalKeys();
+    window.addEventListener('pagehide', () => { if (ST_LS.open) saveSnap(); });
     if (!window.__lsv4PaceTimer) {
       window.__lsv4PaceTimer = setInterval(updatePacingDom, 15000);
     }
