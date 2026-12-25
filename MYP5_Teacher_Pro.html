@@ -5817,6 +5817,16 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
 
   
 
+    .smap-addch-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: #2563eb; color: #fff; border: 0; border-radius: 999px;
+      padding: 3px 9px; font: 700 10.5px/1.2 var(--font, system-ui, sans-serif);
+      cursor: pointer; white-space: nowrap; margin-left: 6px;
+      transition: background 120ms ease;
+    }
+    .smap-addch-btn:hover { background: #1d4ed8; }
+    .smap-addch-btn.is-done { background: #dcfce7; color: #166534; }
+    .smap-addch-btn.is-done:hover { background: #bbf7d0; }
     /* ===== Biology-Ch02-style Student Activity Tracker ===== */
     .ov-act-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -22471,6 +22481,11 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
                 ${midC ? `<span class="smap-cnt is-mid">${midC} tạm</span>` : ''}
                 ${weakC ? `<span class="smap-cnt is-weak">${weakC} yếu</span>` : ''}
                 ${unseenC ? `<span class="smap-cnt is-unseen">${unseenC} mới</span>` : ''}
+                ${(() => {
+                  const _chAll = Array.from(new Set(chapAllRows.flatMap((rr) => (rr.qs || []).map((qq) => qq._ref || (tid + ':' + qq.n))).filter(Boolean)));
+                  const _chRem = _chAll.filter((rr) => !planRefSet.has(rr));
+                  return `<span role="button" tabindex="0" class="smap-addch-btn${_chRem.length ? '' : ' is-done'}" data-plan-addrefs="${escH(JSON.stringify(_chRem))}" title="${escH(_chRem.length ? ('Đưa toàn bộ ' + tid + ' vào buổi học (' + _chRem.length + ' câu)') : ('Đã đưa đủ toàn bộ ' + tid))}">${_chRem.length ? `+ Cả ${escH(tid)} (${_chRem.length})` : `✓ Đủ ${escH(tid)}`}</span>`;
+                })()}
               </div>
             </button>
             ${secBodyHtml}
@@ -23525,7 +23540,8 @@ body.has-psec-sheet .hw-float-dock-wrap{right:calc(min(600px,47vw) + 16px)}
         });
       }
       rootEl.querySelectorAll('[data-plan-addrefs]').forEach((b) => {
-        b.onclick = () => {
+        b.onclick = (e) => {
+          if (e && e.stopPropagation) e.stopPropagation();
           try {
             const arr = JSON.parse(b.dataset.planAddrefs || '[]');
             if (Array.isArray(arr) && arr.length) addPlanRefs(arr);
